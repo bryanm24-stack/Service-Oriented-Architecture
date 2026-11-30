@@ -43,8 +43,7 @@ const register = async (req, res) => {
     password: await hashPassword(values.password),
     role: 'user',
   });
-  res
-    .location(`/api/v1/users/${user.id}`)
+  res.set('Cache-Control', 'no-store, private').location(`/api/v1/users/${user.id}`)
     .status(201)
     .json({ message: 'Akun berhasil didaftarkan. Silakan login.', user: publicUser(user) });
 };
@@ -97,9 +96,11 @@ const logout = async (req, res) => {
     await AuthSession.update({ revoked_at: new Date() }, { where: { token_hash: digest(token) } });
   if (req.user?.sessionId)
     await AuthSession.update({ revoked_at: new Date() }, { where: { id: req.user.sessionId } });
-  res.clearCookie('refreshToken', cookieOptions());
+  res.set('Cache-Control', 'no-store, private').clearCookie('refreshToken', cookieOptions());
   res.status(204).send();
 };
-const getProfile = async (req, res) =>
+const getProfile = async (req, res) => {
+  res.set('Cache-Control', 'no-store, private');
   res.json({ user: publicUser(await User.findByPk(req.user.id)) });
+};
 module.exports = { register, login, refresh, logout, getProfile };

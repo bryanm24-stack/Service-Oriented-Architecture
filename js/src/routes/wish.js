@@ -12,6 +12,10 @@ router.route('/')
   .post(asyncHandler(controller.create))
   .all(methodNotAllowed('GET', 'POST'));
 
+router.route('/:id/down-payment/pay')
+  .post(asyncHandler(controller.payDownPayment))
+  .all(methodNotAllowed('POST'));
+
 router.route('/:id/installments/:installmentId/pay')
   .post(asyncHandler(controller.payInstallment))
   .all(methodNotAllowed('POST'));

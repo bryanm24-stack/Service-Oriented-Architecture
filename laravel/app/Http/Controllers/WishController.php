@@ -48,16 +48,25 @@ class WishController extends Controller
         return to_route('wishes.index')->with('success', 'Wish berhasil dihapus.');
     }
 
-    public function payCash(int $id, FinanceApi $api): RedirectResponse
+    public function payCash(int $id, Request $request, FinanceApi $api): RedirectResponse
     {
-        $api->payCashWish($id);
+        $values = $request->validate(['actual_amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2'], 'idempotency_key' => ['required', 'uuid']]);
+        $api->payCashWish($id, (string) $values['actual_amount'], $values['idempotency_key']);
 
-        return to_route('wishes.index')->with('success', 'Pembayaran cash dicatat sebagai transaksi pengeluaran.');
+        return to_route('wishes.index')->with('success', 'Pembelian cash dicatat sebagai satu transaksi pengeluaran.');
     }
 
-    public function payInstallment(int $id, int $installmentId, FinanceApi $api): RedirectResponse
+    public function payDownPayment(int $id, Request $request, FinanceApi $api): RedirectResponse
     {
-        $api->payInstallment($id, $installmentId);
+        $values = $request->validate(['idempotency_key' => ['required', 'uuid']]);
+        $api->payDownPayment($id, $values['idempotency_key']);
+        return to_route('wishes.index')->with('success', 'Uang muka dicatat sebagai transaksi pengeluaran.');
+    }
+
+    public function payInstallment(int $id, int $installmentId, Request $request, FinanceApi $api): RedirectResponse
+    {
+        $values = $request->validate(['idempotency_key' => ['required', 'uuid']]);
+        $api->payInstallment($id, $installmentId, $values['idempotency_key']);
 
         return to_route('wishes.index')->with('success', 'Pembayaran cicilan dicatat sebagai transaksi pengeluaran.');
     }
@@ -69,6 +78,7 @@ class WishController extends Controller
             'price' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
             'payment_method' => ['required', 'in:cash,installment'],
             'down_payment' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
+            'interest_rate' => ['nullable', 'numeric', 'min:0', 'max:100', 'decimal:0,2'],
             'tenor_type' => ['nullable', 'in:months,years'],
             'tenor_value' => ['nullable', 'integer', 'min:1', 'max:120'],
         ]);
@@ -76,6 +86,7 @@ class WishController extends Controller
         $method = $values['payment_method'];
         if ($method === 'cash') {
             $values['down_payment'] = 0;
+            $values['interest_rate'] = 0;
             unset($values['tenor_type'], $values['tenor_value']);
         } else {
             $down = (float) ($values['down_payment'] ?? 0);
@@ -95,6 +106,7 @@ class WishController extends Controller
                 ]);
             }
             $values['tenor_'.$values['tenor_type']] = (int) $values['tenor_value'];
+            $values['interest_rate'] = (float) ($values['interest_rate'] ?? 0);
             unset($values['tenor_type'], $values['tenor_value']);
         }
 

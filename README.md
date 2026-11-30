@@ -158,3 +158,10 @@ php artisan test
 npm test menjalankan unit/model/evidence; suite DB nyata dilewati tanpa RUN_MYSQL_TESTS. npm run test:mysql menjalankan suite nyata menggunakan DB_HOST/DB_PORT/DB_USER/DB_PASSWORD dari .env. Buat izin CREATE/DROP hanya pada database uji soa_test_*; runner membuat nama unik dan menghapus HANYA database uji itu setelah selesai. TEST_DB_PORT/TEST_DB_HOST/TEST_DB_NAME dapat digunakan untuk server uji terpisah; TEST_DB_NAME wajib berawalan soa_test_. Jangan menunjuk database produksi.
 
 Lihat docs/VERIFIKASI_ARUS_KAS.md untuk hasil aktual dan batas pengujian. Rancangan/matriks akses: RANCANGAN.md. Dokumen M1/wireframe lama di docs/legacy dan frontend adalah referensi historis, bukan status runtime terbaru.
+
+
+## Wish payment confirmation dan audit akses (30 November 2026)
+
+Jalankan migrasi additive terbaru dengan `cd js && npm run db:migrate`. Pembayaran cash kini meminta `actual_amount`; DP dan setiap periode cicilan baru menjadi pengeluaran setelah konfirmasi. Endpoint pembayaran memerlukan header `Idempotency-Key`; Laravel membuat kunci per submit dan menampilkan hasil dari API. Bunga cicilan memakai `interest_rate` nominal flat tahunan (0–100%, default 0), dan pembulatan sisa masuk ke periode terakhir.
+
+Rincian route, matriks peran, batas sesi/logout, dan gap PDF ada di `docs/SOA-20261130-WISH-ACCESS-AUDIT.md`. PDF belum memiliki route aktif sehingga tidak dinyatakan lulus uji lintas pemilik.

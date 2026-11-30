@@ -115,12 +115,19 @@ final class AuthApi
 
     public function logout(): void
     {
-        if (Session::has('soa.access_token')) {
-            $response = $this->authorized('POST', '/auth/logout');
-            $this->validateResponse($response);
+        try {
+            if (Session::has('soa.access_token')) {
+                // Attempt server-side revocation (including one coordinated refresh).
+                // If the API is offline, local browser state is still cleared.
+                $response = $this->authorized('POST', '/auth/logout');
+                $this->validateResponse($response);
+            }
+        } catch (\Throwable $error) {
+            report($error);
+        } finally {
+            Session::invalidate();
+            Session::regenerateToken();
         }
-        Session::invalidate();
-        Session::regenerateToken();
     }
 
     private function endSession(): never

@@ -13,6 +13,10 @@ final class EnsureApiAuthenticated
     {
         app(AuthApi::class)->ensure();
 
-        return $next($request);
+        $response = $next($request);
+        $response->headers->set('Cache-Control', 'no-store, private, max-age=0');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Vary', 'Cookie');
+        return $response;
     }
 }

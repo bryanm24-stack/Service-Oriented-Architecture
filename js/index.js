@@ -21,7 +21,12 @@ app.use('/api/v1/auth', require('./src/routes/auth'));
 app.post('/api/v1/payments/midtrans/notifications', require('./src/utils/asyncHandler')(
   require('./src/controllers/tokenPurchases').notification,
 ));
-app.use('/api/v1', require('./src/middlewares/auth').verifyJWT);
+app.use('/api/v1', require('./src/middlewares/auth').verifyJWT, (req, res, next) => {
+  res.set('Cache-Control', 'no-store, private, max-age=0');
+  res.set('Pragma', 'no-cache');
+  res.set('Vary', 'Authorization, Cookie');
+  next();
+});
 const aiController = require('./src/controllers/ai');
 app.post('/api/v1/ai/api-key', require('./src/utils/asyncHandler')(aiController.apiKey));
 app.post('/api/v1/admin/ai/reconcile-expired', require('./src/middlewares/auth').checkRoles(['admin']), require('./src/utils/asyncHandler')(aiController.reconcileExpired));

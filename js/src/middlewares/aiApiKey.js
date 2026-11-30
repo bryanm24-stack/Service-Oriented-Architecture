@@ -5,7 +5,7 @@ const httpError = require('../utils/httpError');
 const verifyOwnedApiKey = async (req, res, next) => {
   try {
     const raw = req.get('X-API-Key');
-    if (!raw || raw.length < 32 || raw.length > 160) throw httpError(401, 'API key AI tidak tersedia atau tidak valid');
+    if (!raw || raw.length < 32 || raw.length > 160) throw httpError(403, 'API key AI tidak tersedia atau tidak valid');
     const keyHash = crypto.createHash('sha256').update(raw).digest('hex');
     const client = await ApiClient.findOne({ where: { key_hash: keyHash, user_id: req.user.id, is_active: true, revoked_at: null }, include: [{ model: ApiTier, as: 'api_tier', where: { is_active: true } }] });
     if (!client) throw httpError(403, 'API key tidak dimiliki akun ini atau sudah dicabut');

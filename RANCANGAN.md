@@ -8,12 +8,12 @@ Transaksi income/expense, DECIMAL(15,2), operasi uang integer sen. ORM/raw/agreg
 
 ## Entitas saat ini
 
-21 model: User, Category, Transaction, Budget, BudgetCategory, ApiClient, ApiTier, ApiLog, AuthSession, TokenBundle, TokenPurchase, TokenWallet, TokenLedger, AIUsage, Wish, InstallmentSchedule, RecurringCost, RecurringOccurrence, BankConnection, BankImportBatch, BankImportItem.
+22 model: User, Category, Transaction, Budget, BudgetCategory, ApiClient, ApiTier, ApiLog, AuthSession, TokenBundle, TokenPurchase, TokenWallet, TokenLedger, AIUsage, Wish, InstallmentSchedule, WishPayment, RecurringCost, RecurringOccurrence, BankConnection, BankImportBatch, BankImportItem.
 User memiliki transactions/budgets/wishes/recurring_costs/auth_sessions/api_clients/token_purchases/ai_usages/bank_connections/bank_import_batches dan satu TokenWallet. BankConnection memiliki batches/imported_items, Batch memiliki items, Item belongsTo Transaction. Semua hubungan database ditetapkan di js/src/models/index.js dan sql/Gabungan.sql.
 
 ## Status fitur dan batas
 
-CRUD transaksi/kategori/user/Budget dan agregasi aktif; katalog/order snapshot, Midtrans webhook, wallet ledger atomik dan analisis AI telah diimplementasikan pada milestone sebelumnya. Wish pembayaran mencatat expense; recurring masih template/occurrence, belum mesin transaksi otomatis. Tips gratis tidak menggunakan provider atau wallet. Bank memakai impor manual, belum API rekening nyata. PDF belum diimplementasikan.
+CRUD transaksi/kategori/user/Budget dan agregasi aktif; katalog/order snapshot, Midtrans webhook, wallet ledger atomik dan analisis AI telah diimplementasikan pada milestone sebelumnya. Wish Cash/Cicilan mencatat expense hanya setelah konfirmasi, memakai ledger pembayaran idempotent dan menjaga snapshot paid; cicilan mendukung bunga nominal flat dan perubahan hanya pada periode mendatang. Recurring masih template/occurrence, belum mesin transaksi otomatis. Tips gratis tidak menggunakan provider atau wallet. Bank memakai impor manual, belum API rekening nyata. PDF belum diimplementasikan; endpoint report lama belum terpasang dan belum boleh dianggap lulus audit kepemilikan.
 
 ## Keputusan bank: IMPOR MANUAL, bukan sandbox tim yang sudah tersedia
 
@@ -67,3 +67,8 @@ Pemeriksaan ini berlaku untuk endpoint dan data pada eksekusi di atas, bukan jam
 
 Isi baris respons dan kredensial tidak dimasukkan ke laporan.
 <!-- SELESAI BUKTI SQL BUDGET OTOMATIS -->
+
+
+## Milestone 30 November 2026
+
+Implementasi Wish payment confirmation, DP, bunga nominal flat, idempotency, dan audit sesi/akses dirangkum pada [docs/SOA-20261130-WISH-ACCESS-AUDIT.md](docs/SOA-20261130-WISH-ACCESS-AUDIT.md). Audit membedakan pemeriksaan kode dari pengujian langsung MySQL; PDF tetap gap eksplisit karena endpoint aktif belum tersedia.

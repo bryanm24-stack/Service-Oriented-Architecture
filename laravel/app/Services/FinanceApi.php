@@ -108,14 +108,26 @@ final class FinanceApi
         $this->request('DELETE', '/wishes/'.$id);
     }
 
-    public function payCashWish(int $id): array
+    private function wishPayment(string $path, array $values, string $key): array
     {
-        return $this->request('POST', '/wishes/'.$id.'/pay')['data'];
+        $response = $this->auth->authorized('POST', $path, $values, ['Idempotency-Key' => $key]);
+        $this->auth->validateResponse($response);
+        return $response->json('data') ?? [];
     }
 
-    public function payInstallment(int $id, int $installmentId): array
+    public function payCashWish(int $id, string $actualAmount, string $key): array
     {
-        return $this->request('POST', '/wishes/'.$id.'/installments/'.$installmentId.'/pay')['data'];
+        return $this->wishPayment('/wishes/'.$id.'/pay', ['actual_amount' => $actualAmount], $key);
+    }
+
+    public function payDownPayment(int $id, string $key): array
+    {
+        return $this->wishPayment('/wishes/'.$id.'/down-payment/pay', [], $key);
+    }
+
+    public function payInstallment(int $id, int $installmentId, string $key): array
+    {
+        return $this->wishPayment('/wishes/'.$id.'/installments/'.$installmentId.'/pay', [], $key);
     }
 
     public function budgets(int $userId): array

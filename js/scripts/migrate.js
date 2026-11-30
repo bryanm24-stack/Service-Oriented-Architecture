@@ -131,6 +131,15 @@ const main = async () => {
     await connection.query(`INSERT INTO api_tiers (name, rate_limit, window_seconds, is_active)
       SELECT 'AI Basic', 10, 60, 1 WHERE NOT EXISTS (SELECT 1 FROM api_tiers WHERE is_active = 1)`);
 
+    // Wish installment interest is nominal flat annual interest; additive for existing DBs.
+    for (const [name, definition] of [
+      ['interest_rate', 'DECIMAL(5,2) NOT NULL DEFAULT 0'],
+      ['interest_total', 'DECIMAL(15,2) NOT NULL DEFAULT 0'],
+    ]) {
+      const [found] = await connection.query("SHOW COLUMNS FROM wishes LIKE ?", [name]);
+      if (!found.length) await connection.query(`ALTER TABLE wishes ADD COLUMN ${mysql.escapeId(name)} ${definition}`);
+    }
+
     console.log('[migrate] Gabungan.sql selesai. Data lama tidak dikosongkan.');
   } finally {
     await connection.end();

@@ -246,6 +246,8 @@ CREATE TABLE IF NOT EXISTS wishes (
   down_payment DECIMAL(15,2) NOT NULL DEFAULT 0,
   tenor_months INT UNSIGNED NULL,
   installment_amount DECIMAL(15,2) NULL,
+  interest_rate DECIMAL(5,2) NOT NULL DEFAULT 0,
+  interest_total DECIMAL(15,2) NOT NULL DEFAULT 0,
   status ENUM('planned','paid') NOT NULL DEFAULT 'planned',
   paid_transaction_id INT UNSIGNED NULL,
   createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -407,3 +409,45 @@ CREATE TABLE IF NOT EXISTS bank_import_items (
  CONSTRAINT fk_bank_item_connection FOREIGN KEY(connection_id) REFERENCES bank_connections(id) ON DELETE RESTRICT,
  CONSTRAINT fk_bank_item_transaction FOREIGN KEY(transaction_id) REFERENCES transactions(id_transaction) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+
+-- SOA-20261130: idempotency ledger untuk pembayaran Wish yang benar-benar dikonfirmasi.
+CREATE TABLE IF NOT EXISTS wish_payments (
+  id_wish_payment INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  wish_id INT UNSIGNED NOT NULL,
+  user_id INT NOT NULL,
+  payment_type ENUM('cash','down_payment','installment') NOT NULL,
+  installment_id INT UNSIGNED NULL,
+  transaction_id INT UNSIGNED NOT NULL,
+  amount DECIMAL(15,2) NOT NULL,
+  idempotency_key VARCHAR(100) NOT NULL,
+  createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_wish_payment_idempotency (user_id, idempotency_key),
+  UNIQUE KEY uq_wish_payment_installment (installment_id),
+  KEY idx_wish_payment_wish_type (wish_id, payment_type),
+  CONSTRAINT fk_wish_payment_wish FOREIGN KEY (wish_id) REFERENCES wishes(id_wish) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_wish_payment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_wish_payment_installment FOREIGN KEY (installment_id) REFERENCES installment_schedules(id_installment) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_wish_payment_transaction FOREIGN KEY (transaction_id) REFERENCES transactions(id_transaction) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT chk_wish_payment_amount CHECK (amount > 0)
+) ENGINE=InnoDB;
+
+
+-- Backfill riwayat pembayaran lama tanpa menciptakan transaksi baru.
+-- DP historis tidak di-backfill karena versi sebelumnya belum membuat expense DP.
+INSERT IGNORE INTO wish_payments
+  (wish_id, user_id, payment_type, installment_id, transaction_id, amount, idempotency_key, createdAt, updatedAt)
+SELECT w.id_wish, w.user_id, 'cash', NULL, tr.id_transaction, tr.nominal,
+       CONCAT('legacy:cash:', w.id_wish), COALESCE(tr.createdAt, w.updatedAt), NOW()
+FROM wishes w
+JOIN transactions tr ON tr.id_transaction = w.paid_transaction_id
+WHERE w.payment_method = 'cash' AND w.status = 'paid' AND w.paid_transaction_id IS NOT NULL;
+
+INSERT IGNORE INTO wish_payments
+  (wish_id, user_id, payment_type, installment_id, transaction_id, amount, idempotency_key, createdAt, updatedAt)
+SELECT w.id_wish, w.user_id, 'installment', s.id_installment, tr.id_transaction, tr.nominal,
+       CONCAT('legacy:installment:', s.id_installment), COALESCE(tr.createdAt, s.updatedAt), NOW()
+FROM wishes w
+JOIN installment_schedules s ON s.wish_id = w.id_wish AND s.status = 'paid' AND s.transaction_id IS NOT NULL
+JOIN transactions tr ON tr.id_transaction = s.transaction_id;

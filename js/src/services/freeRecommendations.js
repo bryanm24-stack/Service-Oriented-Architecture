@@ -9,7 +9,7 @@ function calculate({period,income,expense,commitments,inputs}) {
  if(!inputs.commitments_confirmed)missing.push('commitments_confirmed');
  if(earned===0n&&!inputs.income_confirmed&&!missing.includes('income_confirmed'))missing.push('income_confirmed');
  const cards=[];
- if(commitments.length)cards.push({kind:'needs',priority:1,amount:fromCents(pending),due_date:commitments[0].due_date,reason:`${commitments.length} kewajiban belum tercatat, total Rp${fromCents(pending)}; sudah dikurangkan dalam proyeksi.`,action:commitments[0].kind==='installment'?'wishes':'commitments'});
+ if(commitments.length)cards.push({kind:'needs',priority:1,amount:fromCents(pending),due_date:commitments[0].due_date,reason:`${commitments.length} kewajiban belum tercatat, total Rp${fromCents(pending)}; sudah dikurangkan dalam proyeksi.`,action:['installment','down_payment'].includes(commitments[0].kind)?'wishes':'commitments'});
  if(missing.length)cards.push({kind:'data',priority:0,amount:null,reason:'Konfirmasikan kelengkapan pemasukan dan kewajiban. Angka nol belum membuktikan tidak ada kebutuhan.',action:'complete_data'});
  else if(surplus<=0n)cards.push({kind:'needs',priority:2,amount:fromCents(-surplus),reason:`Arus kas setelah komitmen ${fromCents(surplus)}. Tinjau pengeluaran dan kewajiban sebelum mengalokasikan tabungan.`,action:'transactions'});
  else {

@@ -17,6 +17,7 @@ const TokenLedger = require('./TokenLedger');
 const AIUsage = require('./AIUsage');
 const Wish = require('./Wish');
 const InstallmentSchedule = require('./InstallmentSchedule');
+const WishPayment = require('./WishPayment');
 const RecurringCost = require('./RecurringCost');
 const RecurringOccurrence = require('./RecurringOccurrence');
 
@@ -29,6 +30,7 @@ const db = {
   AIUsage,
   Wish,
   InstallmentSchedule,
+  WishPayment,
   RecurringCost,
   RecurringOccurrence,
   User,
@@ -134,6 +136,12 @@ Wish.hasMany(InstallmentSchedule, { foreignKey: 'wish_id', as: 'installment_sche
 InstallmentSchedule.belongsTo(Wish, { foreignKey: 'wish_id', as: 'wish', onDelete: 'CASCADE' });
 InstallmentSchedule.belongsTo(Transaction, { foreignKey: 'transaction_id', as: 'transaction', onDelete: 'RESTRICT' });
 Wish.belongsTo(Transaction, { foreignKey: 'paid_transaction_id', as: 'paid_transaction', onDelete: 'RESTRICT' });
+Wish.hasMany(WishPayment, { foreignKey: 'wish_id', as: 'payments', onDelete: 'RESTRICT' });
+WishPayment.belongsTo(Wish, { foreignKey: 'wish_id', as: 'wish', onDelete: 'RESTRICT' });
+User.hasMany(WishPayment, { foreignKey: 'user_id', as: 'wish_payments', onDelete: 'RESTRICT' });
+WishPayment.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'RESTRICT' });
+WishPayment.belongsTo(Transaction, { foreignKey: 'transaction_id', as: 'transaction', onDelete: 'RESTRICT' });
+WishPayment.belongsTo(InstallmentSchedule, { foreignKey: 'installment_id', as: 'installment', onDelete: 'RESTRICT' });
 
 User.hasMany(RecurringCost, { foreignKey: 'user_id', as: 'recurring_costs', onDelete: 'RESTRICT' });
 Category.hasMany(RecurringCost, { foreignKey: 'category_id', as: 'recurring_costs', onDelete: 'RESTRICT' });

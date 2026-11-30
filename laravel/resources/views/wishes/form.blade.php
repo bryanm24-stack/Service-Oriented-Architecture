@@ -39,6 +39,12 @@
                         @error('down_payment')<p class="field-error">{{ $message }}</p>@enderror
                     </div>
                     <div class="field">
+                        <label for="interest_rate">Bunga nominal flat per tahun (%)</label>
+                        <input id="interest_rate" name="interest_rate" type="number" min="0" max="100" step="0.01" value="{{ old('interest_rate', $wish['interest_rate'] ?? '0.00') }}">
+                        <p class="field-help">0% berarti tanpa bunga. Bunga dihitung proporsional terhadap tenor dalam bulan; pembulatan disesuaikan pada cicilan terakhir.</p>
+                        @error('interest_rate')<p class="field-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div class="field">
                         <label for="tenor_type">Jenis tenor</label>
                         <select id="tenor_type" name="tenor_type">
                             <option value="months" @selected(old('tenor_type', 'months') === 'months')>Bulan</option>
@@ -61,7 +67,7 @@
         <aside class="form-aside">
             <span class="aside-icon"><x-icon name="wallet" /></span>
             <h2>Rencanakan sebelum membeli.</h2>
-            <p>Cash menyimpan harga barang sebagai rencana pembayaran. Cicilan menyimpan uang muka, tenor, dan snapshot nominal untuk setiap periode.</p>
+            <p>Cash menyimpan harga barang sebagai rencana pembayaran. Cicilan menyimpan uang muka, tenor, bunga nominal flat tahunan, dan snapshot nominal untuk setiap periode.</p>
             <div class="aside-tip"><x-icon name="info" /><p>Saat tombol Bayar digunakan, aplikasi membuat transaksi pengeluaran dan menyimpan ID transaksi sebagai referensi pembayaran.</p></div>
         </aside>
     </div>

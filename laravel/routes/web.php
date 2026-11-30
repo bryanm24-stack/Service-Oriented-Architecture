@@ -41,6 +41,7 @@ Route::middleware(EnsureApiAuthenticated::class)->group(function () {
     Route::put('/app/wishes/{id}', [WishController::class, 'update'])->whereNumber('id')->name('wishes.update');
     Route::delete('/app/wishes/{id}', [WishController::class, 'destroy'])->whereNumber('id')->name('wishes.destroy');
     Route::post('/app/wishes/{id}/pay', [WishController::class, 'payCash'])->whereNumber('id')->name('wishes.pay');
+    Route::post('/app/wishes/{id}/down-payment/pay', [WishController::class, 'payDownPayment'])->whereNumber('id')->name('wishes.down-payment.pay');
     Route::post('/app/wishes/{id}/installments/{installmentId}/pay', [WishController::class, 'payInstallment'])->whereNumber('id')->whereNumber('installmentId')->name('wishes.installments.pay');
     Route::get('/app/recurring-costs', [RecurringCostController::class, 'index'])->name('recurring.index');
     Route::get('/app/recurring-costs/create', [RecurringCostController::class, 'create'])->name('recurring.create');

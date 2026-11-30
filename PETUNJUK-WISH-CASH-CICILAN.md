@@ -28,11 +28,13 @@ php artisan serve
 Buka aplikasi dan pilih menu **Wish / Cicilan**.
 
 ## Alur fitur
-- Cash: buat Wish dengan harga; klik `Bayar cash` untuk membuat transaksi pengeluaran dan menyimpan `paid_transaction_id`.
-- Cicilan: masukkan harga, uang muka, lalu pilih salah satu tenor bulan atau tahun. Tenor tahun dikonversi ke bulan.
+- Cash: buat Wish dengan harga rencana; masukkan harga aktual saat konfirmasi `Catat Pembelian Cash`. API membuat satu transaksi pengeluaran, menyimpan receipt idempotency, dan menandai Wish purchased. Ini bukan transfer bank.
+- Cicilan: masukkan harga, DP, bunga nominal flat tahunan (0% bila tanpa bunga), lalu pilih tenor bulan atau tahun. Tenor tahun dikonversi ke bulan.
 - Jadwal cicilan menyimpan snapshot nominal, periode, tanggal jatuh tempo, dan status.
-- Tombol `Bayar` pada jadwal akan membuat transaksi pengeluaran serta menyimpan `transaction_id`.
+- Tombol `Catat Pembayaran` pada jadwal akan membuat transaksi pengeluaran serta menyimpan `transaction_id`; DP juga dicatat sebagai pengeluaran setelah dikonfirmasi.
 - Wish menjadi `Paid` setelah seluruh jadwal dibayar.
 
 ## Pemeriksaan
 Periksa `docs/SOA-20261108-06.md` untuk aturan bisnis dan daftar endpoint. Skema berada di `sql/Gabungan.sql` dan bersifat additive; jangan menjalankan reset database.
+
+Rincian implementasi dan batas audit akses terbaru: `docs/SOA-20261130-WISH-ACCESS-AUDIT.md`.
