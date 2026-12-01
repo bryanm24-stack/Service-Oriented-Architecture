@@ -2,6 +2,14 @@
 <svg {{ $attributes->merge(['class' => 'icon']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor"
     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     @switch($name)
+        @case('menu')
+            <path d="M4 6h16M4 12h16M4 18h16" />
+        @break
+
+        @case('close')
+            <path d="m6 6 12 12M18 6 6 18" />
+        @break
+
         @case('wallet')
             <path d="M20 8V5a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14v11H6a3 3 0 0 1-3-3V6" />
             <path d="M20 12h-5v5h5M17 14.5h.01" />
