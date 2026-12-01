@@ -29,7 +29,6 @@ final class TokenController extends Controller
         return view('tokens.index', [
             'bundles' => new LengthAwarePaginator($response['data'], $response['meta']['total'], 12, $page, ['path' => route('tokens.index')]),
             'keys' => $keys,
-            'wallet' => $api->wallet(),
         ]);
     }
 

@@ -110,7 +110,7 @@ test('SOA-20261106-05 HTTP + SQL: katalog, admin, snapshot, concurrency dan hist
       assert.equal(order.status, 'pending');
       assert.equal(order.price_idr_snapshot, '25000.50');
       assert.equal(order.token_quota_snapshot, 2000);
-      assert.equal(order.checkout.available, false);
+      assert.equal(order.checkout.available, true);
       assert.equal(order.idempotency_key, undefined);
       assert.equal(calls[0].response.headers.get('location'), '/api/v1/token-purchases/' + order.order_id);
       await call('POST', '/token-purchases', { token_bundle_id: bundle.id }, other.token, 201, 'parallel-key-0001');
@@ -143,12 +143,12 @@ test('SOA-20261106-05 HTTP + SQL: katalog, admin, snapshot, concurrency dan hist
       }
       await call('GET', '/token-purchases/' + order.order_id + '/checkout', undefined, other.token, 404);
       const inspection = await call('GET', '/token-purchases/' + order.order_id + '/checkout', undefined, user.token, 200);
-      assert.equal(inspection.data.data.available, false);
+      assert.equal(inspection.data.data.available, true);
       await call('POST', '/token-purchases/' + order.order_id + '/checkout', {}, user.token, 503);
       assert.equal((await db.TokenPurchase.findOne({ where: { order_id: order.order_id } })).status, 'pending');
       assert.equal(await db.ApiClient.count(), originalTier);
       const [[wallet]] = await connection.query("SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema=? AND table_name IN ('token_wallets','token_ledgers')", [name]);
-      assert.equal(Number(wallet.n), 0);
+      assert.equal(Number(wallet.n), 2);
     });
     await t.test('Nonaktif dan arsip tidak bisa dibeli; JOIN histori tetap membaca paket paranoid:false', async () => {
       await call('PATCH', '/admin/token-bundles/' + bundle.id, { is_active: false }, admin.token, 200);

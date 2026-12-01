@@ -14,6 +14,7 @@
     <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ asset('assets/app.v1.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/navigation.v1.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/wishes.v1.css') }}">
     <script src="{{ asset('assets/app.v1.js') }}" defer></script>
     <script src="{{ asset('assets/navigation.v1.js') }}" defer></script>
 </head>
@@ -75,7 +76,7 @@
         </div>
     </div>
     @php
-        $financeActive = request()->routeIs('expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'recurring.*', 'bank.*', 'recommendations.*');
+        $financeActive = request()->routeIs('expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'recurring.*', 'recommendations.*');
         $aiActive = request()->routeIs('ai.*', 'tokens.*', 'token-purchases.*');
     @endphp
     <nav class="bottom-nav" aria-label="Navigasi mobile">
@@ -88,7 +89,7 @@
         <a href="{{ route('ai.analysis') }}" class="{{ $aiActive ? 'active' : '' }}"
             @if($aiActive) aria-current="page" @endif><x-icon name="sparkle" /><span>AI</span></a>
         <button type="button" data-open-navigation aria-controls="navigation-dialog" aria-expanded="false" aria-haspopup="dialog"
-            class="{{ request()->routeIs('admin.*', 'application') ? 'active' : '' }}"><x-icon name="menu" /><span>Menu</span></button>
+            class="{{ request()->routeIs('admin.*') ? 'active' : '' }}"><x-icon name="menu" /><span>Menu</span></button>
     </nav>
     <dialog id="navigation-dialog" class="navigation-dialog" aria-labelledby="navigation-title">
         <div class="navigation-dialog-heading">

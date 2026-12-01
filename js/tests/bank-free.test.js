@@ -20,12 +20,13 @@ test('Bank: error baris, kalender, angka negatif, duplikat dan batas input',()=>
  const row={date:'2026-02-30',external_ref:'REF',direction:'debit',amount:'-1'};assert.equal(manual.parseStatement({format:'json',content:JSON.stringify([row])})[0].status,'invalid');
  const good={...row,date:'2026-11-22',amount:'1.00'};assert.equal(manual.parseStatement({format:'json',content:JSON.stringify([good,good])})[1].status,'invalid');assert.throws(()=>manual.parseStatement({format:'json',content:'[]'}));assert.throws(()=>manual.parseStatement({format:'csv',content:'wrong,header\na,b'}));
 });
-test('Real HTTP JWT: whitelist, owner, 3 queries, linked transactions excluded, wallet unchanged',async()=>{
+test('Real HTTP JWT: whitelist, owner, 4 queries, linked transactions excluded, wallet unchanged',async()=>{
  const db=require('../src/models'),jwt=require('jsonwebtoken');process.env.JWT_ACCESS_SECRET='bank-tips-test-secret-'.repeat(3);
  const original=[],replace=(obj,k,fn)=>{original.push([obj,k,obj[k]]);obj[k]=fn;};let calls=0,wallet={available_tokens:'1000',reserved_tokens:'0'};
  replace(db.User,'findByPk',async id=>({id,role:'user'}));replace(db.AuthSession,'findByPk',async id=>({id,user_id:Number(id),expires_at:new Date(Date.now()+60000)}));
  replace(db.Transaction,'findAll',async opts=>{calls++;assert.deepEqual(Object.keys(opts.where).sort(),['createdAt','id_user']);return [{income:opts.where.id_user===1?'1000.00':'0.00',expense:'300.00'}];});
  replace(db.RecurringOccurrence,'findAll',async opts=>{calls++;assert.equal(opts.where.transaction_id,null);assert.equal(opts.include[0].required,true);assert.equal(opts.where.due_date[require('sequelize').Op.lt],'2026-12-01');return opts.include[0].where.user_id===1?[{id_occurrence:1,amount_snapshot:'200.00',due_date:'2026-11-25',recurring_cost:{name:'Internet'}}]:[];});
+ replace(db.Wish,'findAll',async opts=>{calls++;assert(opts.where.user_id);return [];});
  replace(db.InstallmentSchedule,'findAll',async opts=>{calls++;assert.equal(opts.where.transaction_id,null);assert(opts.include[0].where.user_id);return [];});
  replace(db.TokenWallet,'update',async()=>{throw Error('Wallet must not be modified');});replace(db.TokenWallet,'findByPk',async()=>structuredClone(wallet));
  const before=await db.TokenWallet.findByPk(1);const axios=require('axios'),adapter=axios.defaults.adapter;axios.defaults.adapter=()=>{throw Error('Paid provider forbidden');};
@@ -33,7 +34,7 @@ test('Real HTTP JWT: whitelist, owner, 3 queries, linked transactions excluded, 
  const token=id=>jwt.sign({sid:String(id)},process.env.JWT_ACCESS_SECRET,{subject:String(id),issuer:process.env.JWT_ISSUER||'projectsoa',audience:process.env.JWT_AUDIENCE||'projectsoa-clients',expiresIn:60});
  const get=(path,id)=>fetch(base+path,{headers:id?{Authorization:'Bearer '+token(id)}:{}});
  try {assert.equal((await get('/recommendations/free')).status,401);assert.equal((await get('/recommendations/free?user_id=2',1)).status,400);
- const response=await get('/recommendations/free?period=2026-11&income_confirmed=true&commitments_confirmed=true',1);assert.equal(response.status,200);const x=(await response.json()).data;assert.equal(x.projected_surplus,'500.00');assert.equal(calls,3);
+ const response=await get('/recommendations/free?period=2026-11&income_confirmed=true&commitments_confirmed=true',1);assert.equal(response.status,200);const x=(await response.json()).data;assert.equal(x.projected_surplus,'500.00');assert.equal(calls,4);
  const other=(await (await get('/recommendations/free?period=2026-11',2)).json()).data;assert.equal(other.income,'0.00');assert.equal(other.commitments.length,0);assert.deepEqual(await db.TokenWallet.findByPk(1),before);assert.deepEqual(wallet,before);assert.equal((await get('/bank/status')).status,401);
  } finally {axios.defaults.adapter=adapter;server.closeAllConnections();await new Promise(r=>server.close(r));for(const [o,k,f]of original.reverse())o[k]=f;await db.sequelize.close();}
 });

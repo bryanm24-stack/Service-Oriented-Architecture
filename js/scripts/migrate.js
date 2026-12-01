@@ -140,6 +140,10 @@ const main = async () => {
       if (!found.length) await connection.query(`ALTER TABLE wishes ADD COLUMN ${mysql.escapeId(name)} ${definition}`);
     }
 
+    // Existing users receive an empty wallet; purchased balances are never reset.
+    await connection.query(`INSERT IGNORE INTO token_wallets (user_id, balance, available_tokens, reserved_tokens)
+      SELECT id, 0, 0, 0 FROM users WHERE deletedAt IS NULL`);
+
     console.log('[migrate] Gabungan.sql selesai. Data lama tidak dikosongkan.');
   } finally {
     await connection.end();

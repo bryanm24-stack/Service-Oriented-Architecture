@@ -1,11 +1,12 @@
 'use strict';
-const CACHE_NAME = 'projectsoa-pwa-shell-v5-grouped-navigation';
+const CACHE_NAME = 'projectsoa-pwa-shell-v6-manual-wish-cards';
 const STATIC_ASSETS = [
     '/offline.html',
     '/assets/app.v1.css',
     '/assets/app.v1.js',
     '/assets/navigation.v1.css',
     '/assets/navigation.v1.js',
+    '/assets/wishes.v1.css',
     '/icons/icon.svg',
     '/icons/icon-192.png',
     '/icons/icon-512.png',

@@ -451,3 +451,27 @@ SELECT w.id_wish, w.user_id, 'installment', s.id_installment, tr.id_transaction,
 FROM wishes w
 JOIN installment_schedules s ON s.wish_id = w.id_wish AND s.status = 'paid' AND s.transaction_id IS NOT NULL
 JOIN transactions tr ON tr.id_transaction = s.transaction_id;
+
+-- Katalog bersama: tambah kategori bawaan tanpa mengganti ID atau transaksi lama.
+INSERT INTO categories (name, icon) SELECT 'Gaji', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Gaji');
+INSERT INTO categories (name, icon) SELECT 'Bonus', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Bonus');
+INSERT INTO categories (name, icon) SELECT 'Usaha', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Usaha');
+INSERT INTO categories (name, icon) SELECT 'Freelance', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Freelance');
+INSERT INTO categories (name, icon) SELECT 'Hadiah', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Hadiah');
+INSERT INTO categories (name, icon) SELECT 'Investasi', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Investasi');
+INSERT INTO categories (name, icon) SELECT 'Lain-lain pemasukan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Lain-lain pemasukan');
+INSERT INTO categories (name, icon) SELECT 'Belanja', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Belanja');
+INSERT INTO categories (name, icon) SELECT 'Tagihan listrik', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Tagihan listrik');
+INSERT INTO categories (name, icon) SELECT 'Air', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Air');
+INSERT INTO categories (name, icon) SELECT 'Internet', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Internet');
+INSERT INTO categories (name, icon) SELECT 'Telepon', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Telepon');
+INSERT INTO categories (name, icon) SELECT 'Langganan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Langganan');
+INSERT INTO categories (name, icon) SELECT 'Pendidikan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Pendidikan');
+INSERT INTO categories (name, icon) SELECT 'Kesehatan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Kesehatan');
+INSERT INTO categories (name, icon) SELECT 'Rumah', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Rumah');
+INSERT INTO categories (name, icon) SELECT 'Keluarga', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Keluarga');
+INSERT INTO categories (name, icon) SELECT 'Donasi', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Donasi');
+INSERT INTO categories (name, icon) SELECT 'Pajak', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Pajak');
+INSERT INTO categories (name, icon) SELECT 'Liburan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Liburan');
+INSERT INTO categories (name, icon) SELECT 'Wishlist/Cicilan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Wishlist/Cicilan');
+INSERT INTO categories (name, icon) SELECT 'Lain-lain pengeluaran', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Lain-lain pengeluaran');

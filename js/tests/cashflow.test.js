@@ -408,6 +408,8 @@ test(
               a.token,
               201,
             );
+          // Keep pagination fixtures in the same month as this budget scenario.
+          await db.Transaction.update({ createdAt: new Date('2026-11-02T05:00:00Z') }, { where: { id_user: a.id, catatan: 'pagination' } });
           const list = (await call('GET', '/transactions?limit=10', undefined, a.token, 200)).data;
           assert.equal(list.meta.total, 14);
           assert.equal(list.data.length, 10);

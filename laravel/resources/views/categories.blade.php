@@ -4,8 +4,8 @@
     <div class="page-heading">
         <div>
             <p class="eyebrow">Rapikan setiap catatan</p>
-            <h1>Kategori pengeluaran</h1>
-            <p class="subtitle">Kategori bersama untuk pengeluaran dan anggaran.</p>
+            <h1>Kategori transaksi</h1>
+            <p class="subtitle">Kategori bersama untuk pemasukan, pengeluaran, dan anggaran. Pilih kategori yang paling sesuai dengan catatan Anda.</p>
         </div><span class="tag">{{ count($categories) }} kategori</span>
     </div>
     <div class="category-grid">
@@ -16,7 +16,7 @@
                     <p class="muted small">Kategori bersama</p>
                 </div>
         </article>@empty<section class="panel wide"><x-empty-state title="Kategori belum tersedia"
-                    description="Siapkan kategori melalui API agar pengeluaran dapat dicatat." /></section>
+                    description="Kategori bawaan tersedia setelah migrasi dijalankan. Administrator dapat menambah atau memperbarui kategori." /></section>
         @endforelse
     </div>
 @endsection

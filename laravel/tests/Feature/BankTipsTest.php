@@ -17,8 +17,8 @@ class BankTipsTest extends TestCase {
   $this->get('/app/bank')->assertRedirect(route('login'));
   $this->get('/app/tips')->assertRedirect(route('login'));
  }
- public function test_bank_has_manual_mode_mask_and_synthetic_label(): void {
-  $this->signed()->get('/app/bank')->assertOk()->assertSee('Siap impor')->assertSee('Belum terhubung')->assertSee('******1234')->assertSee('DATA SINTETIS')->assertDontSee('<script>',false);
+ public function test_bank_is_retired_and_points_to_manual_transactions(): void {
+  $this->signed()->get('/app/bank')->assertStatus(410)->assertSee('Gunakan transaksi manual')->assertSee('Catat pengeluaran')->assertDontSee('Bank &amp; mutasi', false);
  }
  public function test_tips_does_not_call_ai_or_wallet(): void {
   $this->signed()->get('/app/tips?period=2026-11')->assertOk()->assertSee('Tidak memakai kuota AI')->assertSee('Data belum lengkap')->assertSee('Tambah pemasukan');

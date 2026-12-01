@@ -38,6 +38,11 @@ final class FinanceApi
         return $this->request('GET', '/categories')['data'];
     }
 
+    public function recommendations(array $filters): array
+    {
+        return $this->request('GET', '/recommendations/free', $filters)['data'];
+    }
+
     public function category(int $id): array
     {
         return $this->request('GET', '/categories/'.$id)['data'];
