@@ -9,6 +9,7 @@ const Category = sequelize.define(
       primaryKey: true,
       autoIncrement: true,
     },
+    user_id: { type: DataTypes.INTEGER, allowNull: true, defaultValue: null },
     name: {
       type: DataTypes.STRING(100),
       allowNull: false,
@@ -39,6 +40,7 @@ const Category = sequelize.define(
   {
     tableName: 'categories',
     timestamps: true,
+    indexes: [{ unique: true, name: 'uq_category_owner_name', fields: ['user_id', 'name'] }],
     defaultScope: {
       attributes: {
         exclude: ['createdAt', 'updatedAt'],

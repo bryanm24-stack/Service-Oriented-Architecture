@@ -33,6 +33,11 @@ if errorlevel 1 goto failed
 php -r "exit(PHP_VERSION_ID >= 80300 ? 0 : 1);"
 if errorlevel 1 goto old_php
 
+rem --setup: only for a local database; keep existing configuration.
+if /i not "%~1"=="--setup" goto env_ready
+if not exist "%SOA_ROOT%js\.env" copy /y "%SOA_ROOT%js\.env.example" "%SOA_ROOT%js\.env" >nul
+if not exist "%SOA_ROOT%laravel\.env" copy /y "%SOA_ROOT%laravel\.env.example" "%SOA_ROOT%laravel\.env" >nul
+:env_ready
 if not exist "%SOA_ROOT%js\.env" goto missing_env
 if not exist "%SOA_ROOT%laravel\.env" goto missing_env
 
@@ -76,6 +81,43 @@ node -e "require('dotenv').config({quiet:true});const net=require('node:net');co
 if errorlevel 1 goto port_check_failed
 popd
 
+if /i not "%~1"=="--setup" goto start_servers
+pushd "%SOA_ROOT%js"
+if errorlevel 1 goto failed
+node -e "const fs=require('node:fs'),env=require('dotenv');env.config();const laravel=env.parse(fs.readFileSync('../laravel/.env'));if(process.env.NODE_ENV!=='development'||(process.env.MIDTRANS_ENVIRONMENT||'sandbox')!=='sandbox'||(process.env.APP_ENV||laravel.APP_ENV)!=='local'){console.error('--setup hanya untuk development, Laravel local, dan Midtrans sandbox.');process.exit(1)}"
+if errorlevel 1 goto setup_failed
+call npm.cmd run auth:keys
+if errorlevel 1 goto setup_failed
+call npm.cmd run db:migrate
+if errorlevel 1 goto setup_failed
+call npm.cmd run db:seed:tokens
+if errorlevel 1 goto setup_failed
+node -e "const fs=require('node:fs');process.exit(require('dotenv').parse(fs.readFileSync('../laravel/.env')).APP_KEY?0:1)"
+if errorlevel 1 goto generate_app_key
+popd
+goto clear_laravel
+
+:generate_app_key
+popd
+pushd "%SOA_ROOT%laravel"
+if errorlevel 1 goto failed
+php artisan key:generate
+if errorlevel 1 goto setup_failed
+popd
+:clear_laravel
+pushd "%SOA_ROOT%laravel"
+if errorlevel 1 goto failed
+php artisan optimize:clear
+if errorlevel 1 goto setup_failed
+popd
+goto start_servers
+
+:setup_failed
+popd
+echo [GAGAL] Setup lokal terhenti. Periksa konfigurasi DB di js\.env dan pesan di atas.
+goto failed
+
+:start_servers
 echo [3/3] Membuka dua terminal server...
 echo Tutup server dengan Ctrl+C di masing-masing terminal.
 echo Buka aplikasi: http://127.0.0.1:8000

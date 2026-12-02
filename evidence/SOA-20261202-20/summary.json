@@ -1,0 +1,27 @@
+{
+  "milestone": "SOA-20261202-20",
+  "milestone_complete": false,
+  "reason_incomplete": "Real settled sandbox replay on reachable merchant HTTPS endpoint has not passed. Sandbox charge attempt returned HTTP 403; public tunnel could not connect.",
+  "node_database_tests": {
+    "passed": 115,
+    "failed": 0,
+    "skipped": 0
+  },
+  "laravel_tests": {
+    "passed": 40,
+    "assertions": 330
+  },
+  "browser_checks": {
+    "passed": 23,
+    "page_errors": 0
+  },
+  "mock_cases": 12,
+  "real_process_crash_tested": true,
+  "real_provider_read_probe": {
+    "http_status": 200,
+    "provider_status_code": "404"
+  },
+  "real_settled_sandbox_payment_proven": false,
+  "no_production_calls": true,
+  "secrets_included": false
+}

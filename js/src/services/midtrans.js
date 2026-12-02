@@ -2,6 +2,7 @@ const axios = require('axios');
 const crypto = require('node:crypto');
 const { requestUpstream, mapUpstreamError } = require('./upstream');
 const httpError = require('../utils/httpError');
+const { safeCheckoutUrl, notificationUrl, finishUrl } = require('./paymentPolicy');
 
 const hosts = {
   sandbox: 'https://api.sandbox.midtrans.com',
@@ -255,6 +256,7 @@ const getUserPaymentStatus = async (userId) => {
 
 const createSnapTransaction = async ({ purchase, user }) => {
   const { environment, serverKey } = getProviderConfig();
+  const notify = notificationUrl();
   const response = await requestUpstream({
     method: 'POST',
     url: `${snapHosts[environment]}/snap/v1/transactions`,
@@ -262,6 +264,7 @@ const createSnapTransaction = async ({ purchase, user }) => {
       Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`,
       Accept: 'application/json',
       'Content-Type': 'application/json',
+      ...(notify ? { 'X-Override-Notification': notify } : {}),
     },
     data: {
       transaction_details: {
@@ -276,13 +279,13 @@ const createSnapTransaction = async ({ purchase, user }) => {
       }],
       customer_details: { first_name: user.name, email: user.email },
       callbacks: {
-        finish: process.env.MIDTRANS_FINISH_URL || 'http://localhost:8000/app/token-purchases',
+        finish: finishUrl(purchase.order_id),
       },
     },
   }, mapMidtransError);
   const data = response.data;
   if (!data || typeof data !== 'object' || Array.isArray(data) ||
-      typeof data.token !== 'string' || typeof data.redirect_url !== 'string') {
+      typeof data.token !== 'string' || !data.token || !safeCheckoutUrl(data.redirect_url, environment)) {
     throw httpError(502, 'Respons checkout Midtrans tidak valid');
   }
   return {
@@ -294,16 +297,31 @@ const createSnapTransaction = async ({ purchase, user }) => {
 
 const verifyNotificationSignature = (payload, env = process.env) => {
   const { serverKey } = getProviderConfig(env);
-  // Legacy helper only: the notification controller below verifies by Status API.
+  // Strict webhook mode requires the separate secret before using this helper.
+  // The server-key fallback remains only for legacy helper compatibility.
   const signatureSecret = env.MIDTRANS_SIGNATURE_SECRET_KEY?.trim() || serverKey;
   const source = `${payload.order_id}${payload.status_code}${payload.gross_amount}${signatureSecret}`;
   const expected = crypto.createHash('sha512').update(source).digest('hex');
   const received = typeof payload.signature_key === 'string' ? payload.signature_key : '';
-  return received.length === expected.length &&
-    crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected));
+  return /^[0-9a-f]{128}$/i.test(received) &&
+    crypto.timingSafeEqual(Buffer.from(received.toLowerCase(), 'hex'), Buffer.from(expected, 'hex'));
+};
+
+const authenticateNotification = (payload, env = process.env) => {
+  const mode = env.MIDTRANS_WEBHOOK_AUTH_MODE?.trim() || 'status_api';
+  if (!['status_api', 'signature_and_status'].includes(mode)) throw httpError(503, 'Mode autentikasi webhook tidak valid');
+  if (mode === 'signature_and_status') {
+    if (!env.MIDTRANS_SIGNATURE_SECRET_KEY?.trim()) throw httpError(503, 'Signature Secret Key belum dikonfigurasi');
+    if (typeof payload.status_code !== 'string' || !/^\d{3}$/.test(payload.status_code) ||
+        typeof payload.gross_amount !== 'string' || !/^\d{1,13}(\.\d{1,2})?$/.test(payload.gross_amount) ||
+        !verifyNotificationSignature(payload, env)) {
+      throw httpError(401, 'Signature notifikasi tidak valid', 'INVALID_NOTIFICATION_SIGNATURE');
+    }
+  }
+  return mode;
 };
 
 module.exports = {
   getUserPaymentStatus, getMidtransConfig, getProviderConfig,
-  createSnapTransaction, verifyNotificationSignature, getTransactionStatus,
+  createSnapTransaction, verifyNotificationSignature, authenticateNotification, getTransactionStatus,
 };

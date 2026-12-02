@@ -6,6 +6,7 @@ const schemas = require('../utils/validation/transactionSchemas');
 const { plan } = require('../services/transactionQuery');
 const { ownerWhere, createOwner, preserveOwner, assertUserPath } = require('../utils/access');
 const { fromCents, toCents } = require('../utils/money');
+const { assertForOwner: categoryForOwner } = require('../services/categoryAccess');
 const includes = [
   { model: Category, as: 'category', attributes: ['id', 'name', 'icon'], required: false },
   { model: User, as: 'user', attributes: ['id', 'name', 'email'], required: false },
@@ -38,7 +39,7 @@ const owned = async (req, options = {}) => {
 const references = async (userId, categoryId, transaction) => {
   if (
     !(await User.findByPk(userId, { transaction })) ||
-    !(await Category.findByPk(categoryId, { transaction }))
+    !(await categoryForOwner(categoryId, userId, { transaction }))
   )
     throw httpError(404, 'User atau kategori tidak ditemukan');
 };
@@ -60,6 +61,7 @@ const listTransactions = async (req, res, forcedMode, parentType) => {
     if (parentType === 'user') assertUserPath(req, id);
     if (!(await (parentType === 'user' ? User : Category).findByPk(id)))
       throw httpError(404, 'Data tidak ditemukan');
+    if (parentType === 'category') await categoryForOwner(id, req.user.id);
     extra[parentType === 'user' ? 'id_user' : 'id_category'] = id;
   }
   const p = plan(req, extra),

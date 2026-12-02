@@ -1,0 +1,8 @@
+{
+  "milestone": "SOA-20261202-20",
+  "result": "incomplete",
+  "https_endpoint_reachable": false,
+  "reason": "public_tunnel_network_unreachable",
+  "automatic_webhook_delivery_tested": false,
+  "required_next_step": "Provide a merchant HTTPS notification endpoint and run sandbox-evidence against an existing settled sandbox order."
+}

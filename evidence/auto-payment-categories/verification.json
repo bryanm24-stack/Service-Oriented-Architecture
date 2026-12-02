@@ -1,0 +1,32 @@
+{
+  "features": [
+    "automatic_midtrans_verification",
+    "personal_categories"
+  ],
+  "node_database_tests": {
+    "passed": 124,
+    "failed": 0,
+    "skipped": 0
+  },
+  "laravel_tests": {
+    "passed": 48,
+    "assertions": 376
+  },
+  "browser_checks": {
+    "passed": 18,
+    "page_errors": 0
+  },
+  "database": "isolated real MariaDB",
+  "midtrans": "mocked authenticated provider responses; no live sandbox settlement claimed",
+  "automatic_credit_test": {
+    "manual_sync_endpoint_calls": 0,
+    "background_checkers": 2,
+    "before_tokens": 0,
+    "after_tokens": 1000,
+    "purchase_credit_rows": 1,
+    "pending_and_timeout_credit": 0
+  },
+  "privacy_test": "User B cannot read/update/delete or use user A personal category in transactions, budgets, or recurring costs",
+  "legacy_migration": "Old category IDs/names/usage and ownership preserved after repeated migration",
+  "recovery_test": "A valid settled order is also reconciled when local checkout metadata is absent."
+}

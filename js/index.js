@@ -40,6 +40,7 @@ app.get('/api/v1/recommendations/free', require('./src/utils/asyncHandler')(requ
 app.use('/api/v1/bank', (req, res) => res.status(410).json({
   msg: 'Fitur bank dan impor mutasi sudah dihentikan. Catat pemasukan/pengeluaran secara manual melalui /api/v1/transactions.',
 }));
+app.use('/api/v1', require('./src/routes/planning'));
 app.use('/api/v1/wishes', require('./src/routes/wish'));
 app.use('/api/v1/recurring-costs', routes.recurringCostRouter);
 
@@ -50,9 +51,11 @@ if (require.main === module) {
   const port = process.env.PORT || 3001;
 
   const host = process.env.HOST || '127.0.0.1';
-  app.listen(port, host, () => {
+  const server = app.listen(port, host, () => {
     console.log(`Server berjalan di port ${port}`);
     testConnection();
+    const sync = require('./src/services/paymentSync').startPaymentSync();
+    server.on('close', () => sync.stop());
   });
 }
 

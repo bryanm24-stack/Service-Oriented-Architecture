@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS categories (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NULL DEFAULT NULL,
+    UNIQUE KEY uq_category_owner_name (user_id, name),
+    CONSTRAINT fk_category_owner FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE CASCADE,
 
     name VARCHAR(100) NOT NULL,
 
@@ -164,15 +167,15 @@ WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'kenneth@istts.edu');
 
 INSERT INTO categories (name, icon)
 SELECT 'Makanan', 'food'
-WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Makanan');
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Makanan' AND user_id IS NULL);
 
 INSERT INTO categories (name, icon)
 SELECT 'Transportasi', 'transport'
-WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Transportasi');
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Transportasi' AND user_id IS NULL);
 
 INSERT INTO categories (name, icon)
 SELECT 'Hiburan', 'entertainment'
-WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Hiburan');
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Hiburan' AND user_id IS NULL);
 
 -- Sesi W7: refresh token disimpan sebagai hash, bukan token mentah.
 CREATE TABLE IF NOT EXISTS auth_sessions (
@@ -216,6 +219,7 @@ CREATE TABLE IF NOT EXISTS token_purchases (
   price_idr_snapshot DECIMAL(15,2) NOT NULL,
   token_quota_snapshot INT UNSIGNED NOT NULL,
   currency CHAR(3) NOT NULL DEFAULT 'IDR',
+  payment_checked_at DATETIME NULL,
   provider_transaction_id VARCHAR(255) NULL,
   provider_transaction_status VARCHAR(32) NULL,
   provider_fraud_status VARCHAR(32) NULL,
@@ -227,6 +231,7 @@ CREATE TABLE IF NOT EXISTS token_purchases (
   INDEX idx_token_purchase_owner_date (user_id, createdAt),
   INDEX idx_token_purchase_bundle (token_bundle_id),
   INDEX idx_token_purchase_provider_transaction (provider_transaction_id),
+  INDEX idx_purchase_auto_check (status, payment_checked_at, id),
   CONSTRAINT fk_token_purchase_user FOREIGN KEY (user_id) REFERENCES users(id)
     ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT fk_token_purchase_bundle FOREIGN KEY (token_bundle_id) REFERENCES token_bundles(id)
@@ -453,25 +458,43 @@ JOIN installment_schedules s ON s.wish_id = w.id_wish AND s.status = 'paid' AND 
 JOIN transactions tr ON tr.id_transaction = s.transaction_id;
 
 -- Katalog bersama: tambah kategori bawaan tanpa mengganti ID atau transaksi lama.
-INSERT INTO categories (name, icon) SELECT 'Gaji', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Gaji');
-INSERT INTO categories (name, icon) SELECT 'Bonus', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Bonus');
-INSERT INTO categories (name, icon) SELECT 'Usaha', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Usaha');
-INSERT INTO categories (name, icon) SELECT 'Freelance', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Freelance');
-INSERT INTO categories (name, icon) SELECT 'Hadiah', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Hadiah');
-INSERT INTO categories (name, icon) SELECT 'Investasi', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Investasi');
-INSERT INTO categories (name, icon) SELECT 'Lain-lain pemasukan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Lain-lain pemasukan');
-INSERT INTO categories (name, icon) SELECT 'Belanja', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Belanja');
-INSERT INTO categories (name, icon) SELECT 'Tagihan listrik', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Tagihan listrik');
-INSERT INTO categories (name, icon) SELECT 'Air', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Air');
-INSERT INTO categories (name, icon) SELECT 'Internet', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Internet');
-INSERT INTO categories (name, icon) SELECT 'Telepon', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Telepon');
-INSERT INTO categories (name, icon) SELECT 'Langganan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Langganan');
-INSERT INTO categories (name, icon) SELECT 'Pendidikan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Pendidikan');
-INSERT INTO categories (name, icon) SELECT 'Kesehatan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Kesehatan');
-INSERT INTO categories (name, icon) SELECT 'Rumah', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Rumah');
-INSERT INTO categories (name, icon) SELECT 'Keluarga', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Keluarga');
-INSERT INTO categories (name, icon) SELECT 'Donasi', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Donasi');
-INSERT INTO categories (name, icon) SELECT 'Pajak', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Pajak');
-INSERT INTO categories (name, icon) SELECT 'Liburan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Liburan');
-INSERT INTO categories (name, icon) SELECT 'Wishlist/Cicilan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Wishlist/Cicilan');
-INSERT INTO categories (name, icon) SELECT 'Lain-lain pengeluaran', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Lain-lain pengeluaran');
+INSERT INTO categories (name, icon) SELECT 'Gaji', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Gaji' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Bonus', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Bonus' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Usaha', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Usaha' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Freelance', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Freelance' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Hadiah', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Hadiah' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Investasi', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Investasi' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Lain-lain pemasukan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Lain-lain pemasukan' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Belanja', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Belanja' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Tagihan listrik', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Tagihan listrik' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Air', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Air' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Internet', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Internet' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Telepon', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Telepon' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Langganan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Langganan' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Pendidikan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Pendidikan' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Kesehatan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Kesehatan' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Rumah', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Rumah' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Keluarga', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Keluarga' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Donasi', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Donasi' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Pajak', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Pajak' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Liburan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Liburan' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Wishlist/Cicilan', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Wishlist/Cicilan' AND user_id IS NULL);
+INSERT INTO categories (name, icon) SELECT 'Lain-lain pengeluaran', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Lain-lain pengeluaran' AND user_id IS NULL);
+
+-- Input manual per pemilik, tanpa koneksi ke bank dan tanpa mutasi token.
+CREATE TABLE IF NOT EXISTS manual_accounts (
+  user_id INT NOT NULL PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  opening_balance DECIMAL(15,2) NOT NULL CHECK (opening_balance >= 0),
+  CONSTRAINT fk_manual_account_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS savings_goals (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  amount_target DECIMAL(15,2) NOT NULL CHECK (amount_target > 0),
+  amount_saved DECIMAL(15,2) NOT NULL CHECK (amount_saved >= 0),
+  target_month CHAR(7) NOT NULL,
+  INDEX idx_savings_owner (user_id, id),
+  CONSTRAINT fk_savings_goal_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;

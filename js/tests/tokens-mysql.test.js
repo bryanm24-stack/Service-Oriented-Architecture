@@ -69,7 +69,7 @@ test('SOA-20261106-05 HTTP + SQL: katalog, admin, snapshot, concurrency dan hist
       await call('GET', '/token-bundles', undefined, null, 401);
       await call('GET', '/admin/token-bundles', undefined, user.token, 403);
       await call('POST', '/admin/token-bundles', {}, user.token, 403);
-      await call('POST', '/categories', { name: 'forged' }, user.token, 403);
+      await call('POST', '/categories', { name: 'forged', scope: 'shared' }, user.token, 403);
       await call('POST', '/auth/register', { name: 'x', email: 'x@example.com', password: 'Password123!', konfirmasi_password: 'Password123!', role: 'admin' }, null, 400);
     });
     await t.test('CRUD: setter, POST Location, PUT lengkap/PATCH parsial, Joi dan harga string', async () => {

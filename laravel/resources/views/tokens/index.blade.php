@@ -7,8 +7,7 @@
     <a class="button secondary" href="{{ route('tokens.wallet') }}">Lihat saldo token</a>
     <a class="button secondary" href="{{ route('token-purchases.index') }}">Riwayat order <x-icon name="arrow" /></a>
 </div>
-<div class="catalog-notice"><x-icon name="info" /><div><strong>Pembayaran sandbox Midtrans</strong>
-    <p>Katalog yang sama tersedia untuk semua pengguna. Kuota bertambah setelah pembayaran diverifikasi server.</p></div></div>
+<x-payment-mode :environment="$paymentEnvironment" />
 <div class="bundle-grid">
 @forelse($bundles as $bundle)
 <article class="panel bundle-card" id="paket-{{ $bundle['id'] }}">

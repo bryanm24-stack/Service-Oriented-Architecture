@@ -4,8 +4,9 @@
         [
             'label' => 'Keuangan',
             'icon' => 'wallet',
-            'patterns' => ['expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'recurring.*', 'recommendations.*'],
+            'patterns' => ['expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'planning.*', 'recurring.*', 'recommendations.*'],
             'items' => [
+                ['label' => 'Rekening & target', 'route' => 'planning.index', 'patterns' => ['planning.*']],
                 ['label' => 'Transaksi', 'route' => 'expenses.index', 'patterns' => ['expenses.*']],
                 ['label' => 'Anggaran', 'route' => 'budgets.index', 'patterns' => ['budgets.*']],
                 ['label' => 'Wish & cicilan', 'route' => 'wishes.index', 'patterns' => ['wishes.*']],

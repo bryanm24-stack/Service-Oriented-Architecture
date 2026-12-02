@@ -4,6 +4,7 @@ const { parse, idSchema } = require('../utils/validation/resourceSchemas');
 const schemas = require('../utils/validation/recurringCostSchemas');
 const httpError = require('../utils/httpError');
 const Joi = require('joi');
+const { assertForOwner: categoryForOwner } = require('../services/categoryAccess');
 
 const cents = (value) => Math.round(Number(value) * 100);
 const money = (value) => (cents(value) / 100).toFixed(2);
@@ -75,7 +76,7 @@ const preview = async (req, res) => {
 const create = async (req, res) => {
   const input = parse(schemas.create, req.body);
   const result = await sequelize.transaction(async (transaction) => {
-    if (!(await Category.findByPk(input.category_id, { transaction }))) throw httpError(404, 'Kategori tidak ditemukan');
+    await categoryForOwner(input.category_id, req.user.id, { transaction });
     const row = await RecurringCost.create({ ...input, user_id: req.user.id, due_day: dateParts(input.next_due_date).day }, { transaction });
     await RecurringOccurrence.bulkCreate(previewRows(input).map((occurrence) => ({
       recurring_cost_id: row.id_recurring_cost,
@@ -91,7 +92,7 @@ const update = async (req, res) => {
   const input = parse(schemas.patch, req.body);
   const row = await owned(req);
   if (!row) throw httpError(404, 'Template pengeluaran berulang tidak ditemukan');
-  if (input.category_id && !(await Category.findByPk(input.category_id))) throw httpError(404, 'Kategori tidak ditemukan');
+  if (input.category_id) await categoryForOwner(input.category_id, req.user.id);
   if (input.start_date && input.next_due_date && input.next_due_date < input.start_date) throw httpError(400, 'Tanggal jatuh tempo berikutnya tidak boleh sebelum tanggal mulai');
   const values = { ...input };
   if (input.next_due_date) values.due_day = dateParts(input.next_due_date).day;

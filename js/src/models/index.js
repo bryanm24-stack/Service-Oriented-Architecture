@@ -45,6 +45,8 @@ const db = {
 };
 
 // Seluruh model sudah tersedia sebelum relasi dipasang.
+User.hasMany(Category, { foreignKey: 'user_id', as: 'personal_categories', onDelete: 'RESTRICT' });
+Category.belongsTo(User, { foreignKey: 'user_id', as: 'owner', onDelete: 'RESTRICT' });
 
 User.hasMany(db.Transaction, {
   foreignKey: 'id_user',
@@ -183,6 +185,13 @@ BankConnection.hasMany(BankImportItem,{foreignKey:'connection_id',as:'imported_i
 BankImportItem.belongsTo(BankConnection,{foreignKey:'connection_id',as:'connection',onDelete:'RESTRICT'});
 BankImportItem.belongsTo(Transaction,{foreignKey:'transaction_id',as:'transaction',onDelete:'RESTRICT'});
 Transaction.hasOne(BankImportItem,{foreignKey:'transaction_id',as:'bank_import_item',onDelete:'RESTRICT'});
+const ManualAccount = require('./ManualAccount');
+const SavingsGoal = require('./SavingsGoal');
+Object.assign(db, { ManualAccount, SavingsGoal });
+User.hasOne(ManualAccount, { foreignKey: 'user_id', as: 'manual_account', onDelete: 'RESTRICT' });
+ManualAccount.belongsTo(User, { foreignKey: 'user_id', as: 'owner', onDelete: 'RESTRICT' });
+User.hasMany(SavingsGoal, { foreignKey: 'user_id', as: 'savings_goals', onDelete: 'RESTRICT' });
+SavingsGoal.belongsTo(User, { foreignKey: 'user_id', as: 'owner', onDelete: 'RESTRICT' });
 db.sequelize = sequelize;
 
 module.exports = db;

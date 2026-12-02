@@ -31,8 +31,9 @@ test('Migrasi gabungan memilih DB_NAME dan tidak berpindah ke database impor man
             assert(calls.length > 10);
             assert.match(calls[0], new RegExp('CREATE DATABASE IF NOT EXISTS `' + expected + '`'));
             assert.equal(calls[1], 'USE `' + expected + '`');
-            assert.doesNotMatch(calls[2], /^\s*(USE|CREATE DATABASE)\b/im);
-            const tables = [...calls[2].matchAll(/^CREATE TABLE IF NOT EXISTS (\w+)/gm)].map(match => match[1]);
+            const ddl = calls.find(sql => sql.includes('CREATE TABLE IF NOT EXISTS users'));
+            assert.doesNotMatch(ddl, /^\s*(USE|CREATE DATABASE)\b/im);
+            const tables = [...ddl.matchAll(/^CREATE TABLE IF NOT EXISTS (\w+)/gm)].map(match => match[1]);
             assert.equal(tables.length, Object.keys(require('../src/models').sequelize.models).length);
             assert.equal(new Set(tables).size, tables.length);
             assert(tables.indexOf('users') < tables.indexOf('budget'));
@@ -41,8 +42,8 @@ test('Migrasi gabungan memilih DB_NAME dan tidak berpindah ke database impor man
             assert(tables.indexOf('api_tiers') < tables.indexOf('api_clients'));
             assert(tables.indexOf('api_clients') < tables.indexOf('api_log'));
             assert.doesNotMatch(calls.join('\n'), /^\s*(DROP|TRUNCATE|DELETE|REPLACE)\b/im);
-            assert.equal(calls[3], "SHOW COLUMNS FROM users LIKE 'role'");
-            if (!roleExists) assert.match(calls[4], /^ALTER TABLE users ADD COLUMN role /);
+            assert(calls.includes("SHOW COLUMNS FROM users LIKE 'role'"));
+            if (!roleExists) assert(calls.some(sql => /^ALTER TABLE users ADD COLUMN role /.test(sql)));
             assert(closed);
           }
         }

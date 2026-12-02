@@ -151,7 +151,7 @@ test(
       await t.test(
         'Kategori admin, create transaksi menentukan owner, nominal nonnegatif',
         async () => {
-          await call('POST', '/categories', { name: 'Denied' }, a.token, 403);
+          await call('POST', '/categories', { name: 'Denied', scope: 'shared' }, a.token, 403);
           await call('GET', '/users', undefined, a.token, 403);
           category = (
             await call(
