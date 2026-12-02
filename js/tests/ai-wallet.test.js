@@ -3,6 +3,15 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { estimateReservation, actualBillableTokens } = require('../src/utils/tokenMetering');
 
+// Sequelize is first loaded by the model-contract test below.
+const testDatabase = 'soa_test_ai_wallet_' + crypto.randomBytes(6).toString('hex');
+if (process.env.RUN_MYSQL_TESTS === '1') {
+  require('dotenv').config();
+  process.env.DB_NAME = testDatabase;
+  process.env.DB_HOST = process.env.TEST_DB_HOST || process.env.DB_HOST || '127.0.0.1';
+  process.env.DB_PORT = process.env.TEST_DB_PORT || process.env.DB_PORT || '3306';
+}
+
 test('AI metering: 100 input + 50 output = 150 unit, metadata tambahan tidak ditagih dua kali', () => {
   assert.equal(actualBillableTokens(100, 50), 150);
   assert.equal(actualBillableTokens(100, 50), 150); // cached/thinking/tool fields are intentionally separate.
@@ -34,10 +43,7 @@ test('AI wallet models: relasi owner/wallet/ledger dan unique idempotency sesuai
 test('AI wallet MySQL: credit, reserve, commit, release, rollback, idempotency dan concurrency', {
   skip: process.env.RUN_MYSQL_TESTS !== '1', timeout: 120000,
 }, async () => {
-  const name = 'soa_ai_wallet_' + crypto.randomBytes(6).toString('hex');
-  process.env.DB_NAME = name;
-  process.env.DB_HOST = process.env.TEST_DB_HOST || '127.0.0.1';
-  process.env.DB_PORT = process.env.TEST_DB_PORT || '3306';
+  const name = testDatabase;
   const mysql = require('mysql2/promise');
   const connection = await mysql.createConnection({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT), user: process.env.DB_USER || 'root', password: process.env.DB_PASSWORD || '' });
   const db = require('../src/models');

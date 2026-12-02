@@ -6,6 +6,7 @@ const schemas = require('../utils/validation/transactionSchemas');
 const { plan } = require('../services/transactionQuery');
 const { ownerWhere, createOwner, preserveOwner, assertUserPath } = require('../utils/access');
 const { fromCents, toCents } = require('../utils/money');
+const { assertForOwner: categoryForOwner } = require('../services/categoryAccess');
 const includes = [
   { model: Category, as: 'category', attributes: ['id', 'name', 'icon'], required: false },
   { model: User, as: 'user', attributes: ['id', 'name', 'email'], required: false },
@@ -14,6 +15,7 @@ const serialize = (value) => {
   const t = value.toJSON ? value.toJSON() : value;
   return {
     id_transaction: t.id_transaction,
+    recurring_occurrence_id: t.recurring_occurrence_id || null,
     id_user: t.id_user,
     id_category: t.id_category,
     type: t.type,
@@ -38,7 +40,7 @@ const owned = async (req, options = {}) => {
 const references = async (userId, categoryId, transaction) => {
   if (
     !(await User.findByPk(userId, { transaction })) ||
-    !(await Category.findByPk(categoryId, { transaction }))
+    !(await categoryForOwner(categoryId, userId, { transaction }))
   )
     throw httpError(404, 'User atau kategori tidak ditemukan');
 };
@@ -60,6 +62,7 @@ const listTransactions = async (req, res, forcedMode, parentType) => {
     if (parentType === 'user') assertUserPath(req, id);
     if (!(await (parentType === 'user' ? User : Category).findByPk(id)))
       throw httpError(404, 'Data tidak ditemukan');
+    if (parentType === 'category') await categoryForOwner(id, req.user.id);
     extra[parentType === 'user' ? 'id_user' : 'id_category'] = id;
   }
   const p = plan(req, extra),
@@ -128,6 +131,7 @@ const save = async (req, res, partial) => {
   const value = parse(partial ? schemas.patch : schemas.put, req.body);
   const result = await sequelize.transaction(async (transaction) => {
     const row = await owned(req, { transaction, lock: transaction.LOCK.UPDATE });
+    if (row.recurring_occurrence_id) throw httpError(409, 'Transaksi konfirmasi tagihan tidak dapat diubah');
     preserveOwner(value, row.id_user);
     await references(row.id_user, value.id_category || row.id_category, transaction);
     await row.update(value, { transaction });
@@ -137,6 +141,7 @@ const save = async (req, res, partial) => {
 };
 const deleteTransaction = async (req, res) => {
   const row = await owned(req);
+  if (row.recurring_occurrence_id) throw httpError(409, 'Transaksi konfirmasi tagihan tidak dapat dihapus');
   await row.destroy();
   res.status(204).send();
 };

@@ -12,6 +12,7 @@ const RecurringCost = sequelize.define('RecurringCost', {
   next_due_date: { type: DataTypes.DATEONLY, allowNull: false },
   due_day: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, validate: { min: 1, max: 31 } },
   status: { type: DataTypes.ENUM('active', 'paused'), allowNull: false, defaultValue: 'active' },
+  stopped_on: { type: DataTypes.DATEONLY, allowNull: true },
   end_date: { type: DataTypes.DATEONLY, allowNull: true },
 }, { tableName: 'recurring_costs', timestamps: true, paranoid: true });
 

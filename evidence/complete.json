@@ -1,0 +1,62 @@
+{
+  "base": "Service-Oriented-Architecture(20261202-035438).zip",
+  "date": "2026-12-02",
+  "node_mariadb": {
+    "passed": 127,
+    "failed": 0,
+    "skipped": 0
+  },
+  "laravel": {
+    "tool": "phpunit",
+    "result": "passed",
+    "tests": 51,
+    "passed": 51,
+    "assertions": 398,
+    "duration_ms": 835
+  },
+  "browser": {
+    "passed": 21,
+    "checks": [
+      "categories-320",
+      "rekening-dan-target-320",
+      "quick-category-id_category-320",
+      "quick-category-category_id-320",
+      "categories-375",
+      "rekening-dan-target-375",
+      "quick-category-id_category-375",
+      "quick-category-category_id-375",
+      "categories-1440",
+      "rekening-dan-target-1440",
+      "quick-category-id_category-1440",
+      "quick-category-category_id-1440",
+      "category-duplicate-retry",
+      "automatic-pending-to-paid-without-click",
+      "automatic-provider-error-keeps-pending",
+      "history-auto-refresh-read-only",
+      "terminal-state-1",
+      "terminal-state-2",
+      "terminal-state-3",
+      "terminal-state-4",
+      "terminal-state-5"
+    ],
+    "page_errors": [],
+    "fixtures": "Actual Blade and JavaScript with controlled HTTP status/category responses"
+  },
+  "full_stack_local": {
+    "passed": true,
+    "stack": "Chromium, Blade, PHP, Express, MariaDB; database uji baru, tanpa Midtrans",
+    "checks": [
+      "Registrasi dan login dua akun baru",
+      "Tambah, ubah dan isolasi kategori pribadi",
+      "Simpan rekening manual, catat pengeluaran lalu baca ulang saldo: 1000000 -> 980000",
+      "Buat target lalu baca ulang tanpa terlihat akun lain",
+      "Katalog paket DEMO terlihat pada kedua akun"
+    ]
+  },
+  "payment_verification": {
+    "automatic_reconciliation_with_simulated_provider": "passed",
+    "real_settled_sandbox_with_public_https": "not_verified",
+    "milestone_20_complete": false
+  },
+  "windows_launcher": "Diperiksa statis; tidak dieksekusi di Windows"
+}

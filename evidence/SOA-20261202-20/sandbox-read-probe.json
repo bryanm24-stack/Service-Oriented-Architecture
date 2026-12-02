@@ -1,0 +1,8 @@
+{
+  "environment": "sandbox",
+  "operation": "read-only authentication probe",
+  "credential_source": "uploaded local configuration",
+  "secret_logged": false,
+  "http_status": 200,
+  "provider_status_code": "404"
+}

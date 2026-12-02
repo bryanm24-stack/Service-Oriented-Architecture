@@ -151,7 +151,7 @@ test(
       await t.test(
         'Kategori admin, create transaksi menentukan owner, nominal nonnegatif',
         async () => {
-          await call('POST', '/categories', { name: 'Denied' }, a.token, 403);
+          await call('POST', '/categories', { name: 'Denied', scope: 'shared' }, a.token, 403);
           await call('GET', '/users', undefined, a.token, 403);
           category = (
             await call(
@@ -408,6 +408,9 @@ test(
               a.token,
               201,
             );
+          // These twelve expenses belong to the November 2026 Budget fixture.
+          await connection.execute('UPDATE transactions SET createdAt=? WHERE id_user=? AND catatan=?',
+            ['2026-11-15 04:00:00', a.id, 'pagination']);
           const list = (await call('GET', '/transactions?limit=10', undefined, a.token, 200)).data;
           assert.equal(list.meta.total, 14);
           assert.equal(list.data.length, 10);

@@ -14,15 +14,10 @@ class RecurringCostController extends Controller
     public function index(Request $request, FinanceApi $api): View
     {
         $filters = $request->validate(['status' => ['nullable', 'in:active,paused'], 'category_id' => ['nullable', 'integer', 'min:1']]);
-        $recurring = collect($api->recurringCosts(array_filter($filters, fn ($value) => $value !== null && $value !== '')));
-        $recurring = $recurring->map(function (array $item): array {
-            $item['upcoming'] = collect($item['occurrences'] ?? [])->whereIn('status', ['planned', 'locked'])->values()->all();
-            $item['paid'] = collect($item['occurrences'] ?? [])->where('status', 'paid')->values()->all();
+        $recurring = collect($api->recurringCosts(['include_archived' => 'true', ...array_filter($filters)]));
+        $today = now('Asia/Jakarta')->toDateString();
 
-            return $item;
-        });
-
-        return view('recurring.index', compact('recurring', 'filters'));
+        return view('recurring.index', compact('recurring', 'filters', 'today'));
     }
 
     public function create(FinanceApi $api): View
@@ -69,6 +64,31 @@ class RecurringCostController extends Controller
         $api->archiveRecurringCost($id);
 
         return to_route('recurring.index')->with('success', 'Template diarsipkan. Transaksi historis tetap ada.');
+    }
+
+    public function run(FinanceApi $api): RedirectResponse
+    {
+        $result = $api->runRecurring();
+        $message = 'Periode yang diperiksa: '.$result['processed'].'.';
+        if ($result['more_due']) $message .= ' Masih ada periode tertinggal. Perbarui lagi untuk batch berikutnya.';
+        return to_route('recurring.index')->with('success', $message);
+    }
+
+    public function confirm(int $id, int $occurrence, Request $request, FinanceApi $api): RedirectResponse
+    {
+        $values = $request->validate(['amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
+            'category_id' => ['required', 'integer', 'min:1']]);
+        $result = $api->confirmRecurring($id, $occurrence, $values);
+        $message = $result['replayed'] ? 'Konfirmasi sudah diterima sebelumnya.' : 'Pengeluaran berhasil dicatat.';
+        return to_route('recurring.index')->with('success', $message.' Transaksi #'.$result['transaction_id'].'.')->with('recurring_recorded', true);
+    }
+
+    public function editOccurrence(int $id, int $occurrence, Request $request, FinanceApi $api): RedirectResponse
+    {
+        $values = $request->validate(['due_date' => ['required', 'date_format:Y-m-d'],
+            'amount_snapshot' => ['required', 'numeric', 'gt:0', 'decimal:0,2']]);
+        $api->editOccurrence($id, $occurrence, $values);
+        return to_route('recurring.index')->with('success', 'Tanggal dan nominal satu periode diperbarui.');
     }
 
     private function validated(Request $request, bool $partial = false): array

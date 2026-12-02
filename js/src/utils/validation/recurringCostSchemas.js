@@ -8,7 +8,7 @@ const date = Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).custom((value, helpers)
 const amount = Joi.alternatives().try(
   Joi.string().pattern(/^\d{1,13}(\.\d{1,2})?$/),
   Joi.number().positive().max(9999999999999.99),
-).custom((value, helpers) => /^\d{1,13}(\.\d{1,2})?$/.test(String(value))
+).custom((value, helpers) => Number(value) > 0 && /^\d{1,13}(\.\d{1,2})?$/.test(String(value))
   ? String(value) : helpers.error('any.invalid'));
 const fields = {
   name: Joi.string().trim().min(1).max(180),

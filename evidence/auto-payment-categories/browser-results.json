@@ -1,0 +1,25 @@
+{
+  "passed": 18,
+  "checks": [
+    "categories-320",
+    "quick-category-id_category-320",
+    "quick-category-category_id-320",
+    "categories-375",
+    "quick-category-id_category-375",
+    "quick-category-category_id-375",
+    "categories-1440",
+    "quick-category-id_category-1440",
+    "quick-category-category_id-1440",
+    "category-duplicate-retry",
+    "automatic-pending-to-paid-without-click",
+    "automatic-provider-error-keeps-pending",
+    "history-auto-refresh-read-only",
+    "terminal-state-1",
+    "terminal-state-2",
+    "terminal-state-3",
+    "terminal-state-4",
+    "terminal-state-5"
+  ],
+  "page_errors": [],
+  "fixtures": "Actual Blade and JavaScript with controlled HTTP status/category responses"
+}

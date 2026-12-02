@@ -11,6 +11,7 @@
     <form method="get" action="{{ route('dashboard') }}" class="period-picker">
         <div class="field"><label for="period">Periode</label><input id="period" name="period" type="month"
                 value="{{ $period }}" required></div><button class="button secondary" type="submit">Terapkan</button>
+        <a class="text-link" href="{{ route('expenses.pdf', ['period' => $period]) }}">PDF pengeluaran {{ $period }}</a>
     </form>
     @include('partials.cash-flow')
     <section class="panel">

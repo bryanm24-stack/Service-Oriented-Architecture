@@ -1,3 +1,5 @@
+> **Pembaruan 1 Desember 2026:** fitur bank/impor mutasi dihentikan. Dokumen bank di bawah merupakan arsip. Gunakan pencatatan Transaksi manual; tips gratis tetap aktif. Lihat PANDUAN_PERBAIKAN.md.
+
 # Menjalankan pembaruan Bank dan Tips Gratis
 
 Gunakan folder proyek dari ZIP ini. Database lama tidak direset. Simpan .env milik Anda dan salin ke js/.env serta laravel/.env pada folder hasil ekstrak; ZIP tidak berisi secret. Gunakan database Node yang sama dengan sebelumnya. Jangan menyalin contoh kosong di atas .env yang sudah terisi.

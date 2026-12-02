@@ -1,6 +1,11 @@
 @props(['status'])
 @php
     [$label, $tone] = match($status) {
+        'upcoming' => ['Mendatang', 'neutral'],
+        'due' => ['Jatuh tempo hari ini', 'warning'],
+        'overdue' => ['Terlambat', 'danger'],
+        'recorded' => ['Sudah dicatat', 'success'],
+        'paused' => ['Dijeda', 'neutral'],
         'active' => ['Aktif', 'success'],
         'inactive' => ['Nonaktif', 'neutral'],
         'archived' => ['Arsip', 'neutral'],

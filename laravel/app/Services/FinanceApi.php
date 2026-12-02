@@ -33,9 +33,22 @@ final class FinanceApi
         return $this->request('GET', '/transactions/summary', ['user_id' => (int) session('soa.user.id'), ...$filters])['data'];
     }
 
+    public function planning(): array { return $this->request('GET', '/planning')['data']; }
+    public function saveManualAccount(array $values): void { $this->request('PUT', '/manual-account', $values); }
+    public function savingsGoal(int $id): array { return $this->request('GET', '/savings-goals/'.$id)['data']; }
+    public function createSavingsGoal(array $values): void { $this->request('POST', '/savings-goals', $values); }
+    public function updateSavingsGoal(int $id, array $values): void { $this->request('PUT', '/savings-goals/'.$id, $values); }
+    public function deleteSavingsGoal(int $id): void { $this->request('DELETE', '/savings-goals/'.$id); }
+    public function renameCategory(int $id, string $name): void { $this->request('PATCH', '/categories/'.$id, ['name' => $name]); }
+
     public function categories(): array
     {
         return $this->request('GET', '/categories')['data'];
+    }
+
+    public function recommendations(array $filters): array
+    {
+        return $this->request('GET', '/recommendations/free', $filters)['data'];
     }
 
     public function category(int $id): array
@@ -43,9 +56,9 @@ final class FinanceApi
         return $this->request('GET', '/categories/'.$id)['data'];
     }
 
-    public function createCategory(array $values): void
+    public function createCategory(array $values): array
     {
-        $this->request('POST', '/categories', $values);
+        return $this->request('POST', '/categories', $values)['data'] ?? [];
     }
 
     public function replaceCategory(int $id, array $values): void
@@ -138,6 +151,21 @@ final class FinanceApi
     public function budgetSummary(int $id, int $userId): array
     {
         return $this->request('GET', '/budgets/'.$id.'/summary')['data'];
+    }
+
+    public function runRecurring(): array
+    {
+        return $this->request('POST', '/recurring-costs/run')['data'];
+    }
+
+    public function confirmRecurring(int $id, int $occurrence, array $expected): array
+    {
+        return $this->request('POST', "/recurring-costs/{$id}/occurrences/{$occurrence}/confirm", $expected)['data'];
+    }
+
+    public function editOccurrence(int $id, int $occurrence, array $values): void
+    {
+        $this->request('PATCH', "/recurring-costs/{$id}/occurrences/{$occurrence}", $values);
     }
 
     public function recurringCosts(array $filters = []): array

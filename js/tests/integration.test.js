@@ -78,6 +78,9 @@ test("Users, Categories dan Transactions terhubung melalui HTTP", async () => {
     replace(db.Category, "findByPk", async id => categories.get(Number(id)) || null);
 
     replace(db.Category, "findAll", async () => [...categories.values()]);
+    replace(db.Category, "findOne", async ({where}) => [...categories.values()].find(row => row.name === where.name && row.user_id === where.user_id) || null);
+    replace(db.BudgetCategory, "count", async () => 0);
+    replace(db.RecurringCost, "count", async () => 0);
 
     replace(db.Category, "create", async value => record({
         icon: null,

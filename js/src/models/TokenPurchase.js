@@ -47,6 +47,7 @@ module.exports = sequelize.define(
       type: DataTypes.STRING(3), allowNull: false, defaultValue: 'IDR',
       validate: { isIn: [['IDR']] },
     },
+    payment_checked_at: { type: DataTypes.DATE, allowNull: true },
     provider_transaction_id: { type: DataTypes.STRING(255), allowNull: true },
     provider_transaction_status: { type: DataTypes.STRING(32), allowNull: true },
     provider_fraud_status: { type: DataTypes.STRING(32), allowNull: true },

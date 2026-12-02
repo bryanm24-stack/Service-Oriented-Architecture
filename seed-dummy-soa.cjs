@@ -279,13 +279,16 @@ async function seed(connection, options, period) {
       next_due_date: date(cost.yearly ? 10 : 0, cost.day), due_day: cost.day,
       status: cost.yearly ? 'paused' : 'active', end_date: null, deletedAt: null,
     })).row;
-    const offsets = cost.yearly ? [10, 22, 34] : [-2, -1, 0, 1, 2];
+    const offsets = cost.yearly ? [] : [-2, -1, 0, 1, 2];
     for (const offset of offsets) {
       const due = date(offset, cost.day);
       const paid = !cost.yearly && offset < 0;
       const transactionId = paid ? await transaction(`recurring:${cost.key}:${month(offset)}`, 'Tagihan', 'expense', rupiah(cost.amount), due, cost.name) : null;
       const where = { recurring_cost_id: row.id_recurring_cost, scheduled_for: due };
-      await ensure('recurring_occurrences', 'id_occurrence', where, { ...where, due_date: due, amount_snapshot: rupiah(cost.amount), status: paid ? 'paid' : 'planned', transaction_id: transactionId });
+      const entry = await ensure('recurring_occurrences', 'id_occurrence', where, { ...where, category_id_snapshot: categories.Tagihan, due_date: due, amount_snapshot: rupiah(cost.amount), status: paid ? 'paid' : 'planned', transaction_id: transactionId });
+      if (transactionId) await connection.execute(
+        'UPDATE transactions SET recurring_occurrence_id=? WHERE id_transaction=? AND recurring_occurrence_id IS NULL',
+        [entry.row.id_occurrence, transactionId]);
     }
   }
 

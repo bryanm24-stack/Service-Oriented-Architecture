@@ -1,14 +1,4 @@
-// Kompatibilitas perintah lama. Aplikasi utama sudah mencakup Budget.
+// Entry kompatibilitas dengan server utama.
 const app = require('./index');
-const { testConnection } = require('./src/databases/connection');
-
-if (require.main === module) {
-  const port = process.env.PORT || 3001;
-
-  app.listen(port, process.env.HOST || '127.0.0.1', () => {
-    console.log(`Server berjalan di port ${port}`);
-    testConnection();
-  });
-}
-
+if (require.main === module) app.startServer();
 module.exports = app;

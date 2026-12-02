@@ -3,6 +3,8 @@ const controller = require('../controllers/recurringCost');
 const asyncHandler = require('../utils/asyncHandler');
 const methodNotAllowed = require('../middlewares/methodNotAllowed');
 
+router.post('/run', asyncHandler(controller.run));
+router.post('/:id/occurrences/:occurrenceId/confirm', asyncHandler(controller.confirm));
 router.post('/preview', asyncHandler(controller.preview));
 router.route('/')
   .get(asyncHandler(controller.list))

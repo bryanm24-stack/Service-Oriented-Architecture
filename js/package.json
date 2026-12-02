@@ -17,10 +17,16 @@
     "db:seed:wishes": "node scripts/seed-wishes.js",
     "db:seed:dummy": "node ../seed-dummy-soa.cjs",
     "test:tokens": "node --test tests/tokens.test.js tests/tokens-mysql.test.js",
-    "test:ai-wallet": "node --test tests/ai-wallet.test.js"
+    "test:ai-wallet": "node --test tests/ai-wallet.test.js",
+    "audit:env": "node scripts/audit-env-examples.js",
+    "test:payment-audit": "node --test tests/payment-audit.test.js",
+    "evidence:sandbox": "node scripts/sandbox-evidence.js",
+    "test:automatic": "node --test tests/auto-payment-categories.test.js",
+    "test:recurring": "node scripts/test-mysql.js --recurring",
+    "ai:check": "node scripts/check-ai.js"
   },
   "engines": {
-    "node": "24.x"
+    "node": ">=24"
   },
   "license": "ISC",
   "dependencies": {

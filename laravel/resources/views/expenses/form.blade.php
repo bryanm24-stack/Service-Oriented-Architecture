@@ -37,11 +37,11 @@
                         <p class="field-error">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="field"><label for="id_category">Kategori</label><select id="id_category" name="id_category"
+                <div class="field"><label for="id_category">Kategori</label><button type="button" class="text-link category-add-button" data-open-category-dialog>+ Tambah kategori sendiri</button><select id="id_category" name="id_category"
                         required>
                         <option value="">Pilih kategori</option>
                         @foreach ($categories as $category)
-                            <option value="{{ $category['id'] }}" @selected((string) old('id_category', $expense['id_category'] ?? '') === (string) $category['id'])>{{ $category['name'] }}
+                            <option value="{{ $category['id'] }}" @selected((string) old('id_category', $expense['id_category'] ?? '') === (string) $category['id'])>{{ $category['name'] }}{{ ($category['user_id'] ?? null) !== null ? ' · Pribadi' : '' }}
                             </option>
                         @endforeach
                     </select>
@@ -56,7 +56,7 @@
                     @enderror
                 </div>
                 <div class="form-actions"><a class="button secondary" href="{{ route('expenses.index') }}">Batal</a><button
-                        class="button" type="submit" @disabled(!count($categories))><x-icon name="check" />Simpan
+                        class="button" type="submit"><x-icon name="check" />Simpan
                         transaksi</button></div>
             </form>
         </section>
@@ -68,4 +68,5 @@
             </div>
         </aside>
     </div>
+<x-category-quick-add target="id_category" />
 @endsection

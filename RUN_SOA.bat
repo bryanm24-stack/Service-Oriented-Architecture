@@ -28,11 +28,16 @@ if errorlevel 1 call :find_laragon_php
 where php.exe >nul 2>nul
 if errorlevel 1 goto missing_php
 
-node -e "if(process.versions.node.split('.')[0]!=='24'){console.error('Proyek ini memakai Node.js 24.x. Versi aktif: '+process.version);process.exit(1)}"
+node -e "const major=Number(process.versions.node.split('.')[0]);if(major<24){console.error('Gunakan Node.js 24 atau lebih baru. Versi aktif: '+process.version);process.exit(1)}if(major!==24)console.warn('[INFO] Node aktif '+process.version+'. Versi yang sudah diuji untuk proyek ini adalah 24.x.')"
 if errorlevel 1 goto failed
 php -r "exit(PHP_VERSION_ID >= 80300 ? 0 : 1);"
 if errorlevel 1 goto old_php
 
+rem --setup: only for a local database; keep existing configuration.
+if /i not "%~1"=="--setup" goto env_ready
+if not exist "%SOA_ROOT%js\.env" copy /y "%SOA_ROOT%js\.env.example" "%SOA_ROOT%js\.env" >nul
+if not exist "%SOA_ROOT%laravel\.env" copy /y "%SOA_ROOT%laravel\.env.example" "%SOA_ROOT%laravel\.env" >nul
+:env_ready
 if not exist "%SOA_ROOT%js\.env" goto missing_env
 if not exist "%SOA_ROOT%laravel\.env" goto missing_env
 
@@ -69,6 +74,16 @@ if not exist "vendor\autoload.php" goto composer_install_failed
 popd
 
 :laravel_ready
+pushd "%SOA_ROOT%laravel"
+if errorlevel 1 goto failed
+php -r "require 'vendor/autoload.php'; Dotenv\Dotenv::createImmutable(getcwd())->safeLoad(); exit(empty($_ENV['APP_KEY']) ? 1 : 0);"
+if not errorlevel 1 goto app_key_ready
+php artisan key:generate --force
+if errorlevel 1 goto key_generation_failed
+:app_key_ready
+php artisan config:clear
+if errorlevel 1 goto key_generation_failed
+popd
 rem Check the same API port that the JS application reads from js/.env.
 pushd "%SOA_ROOT%js"
 if errorlevel 1 goto failed
@@ -76,6 +91,43 @@ node -e "require('dotenv').config({quiet:true});const net=require('node:net');co
 if errorlevel 1 goto port_check_failed
 popd
 
+if /i not "%~1"=="--setup" goto start_servers
+pushd "%SOA_ROOT%js"
+if errorlevel 1 goto failed
+node -e "const fs=require('node:fs'),env=require('dotenv');env.config();const laravel=env.parse(fs.readFileSync('../laravel/.env'));if(process.env.NODE_ENV!=='development'||(process.env.MIDTRANS_ENVIRONMENT||'sandbox')!=='sandbox'||(process.env.APP_ENV||laravel.APP_ENV)!=='local'){console.error('--setup hanya untuk development, Laravel local, dan Midtrans sandbox.');process.exit(1)}"
+if errorlevel 1 goto setup_failed
+call npm.cmd run auth:keys
+if errorlevel 1 goto setup_failed
+call npm.cmd run db:migrate
+if errorlevel 1 goto setup_failed
+call npm.cmd run db:seed:tokens
+if errorlevel 1 goto setup_failed
+node -e "const fs=require('node:fs');process.exit(require('dotenv').parse(fs.readFileSync('../laravel/.env')).APP_KEY?0:1)"
+if errorlevel 1 goto generate_app_key
+popd
+goto clear_laravel
+
+:generate_app_key
+popd
+pushd "%SOA_ROOT%laravel"
+if errorlevel 1 goto failed
+php artisan key:generate
+if errorlevel 1 goto setup_failed
+popd
+:clear_laravel
+pushd "%SOA_ROOT%laravel"
+if errorlevel 1 goto failed
+php artisan optimize:clear
+if errorlevel 1 goto setup_failed
+popd
+goto start_servers
+
+:setup_failed
+popd
+echo [GAGAL] Setup lokal terhenti. Periksa konfigurasi DB di js\.env dan pesan di atas.
+goto failed
+
+:start_servers
 echo [3/3] Membuka dua terminal server...
 echo Tutup server dengan Ctrl+C di masing-masing terminal.
 echo Buka aplikasi: http://127.0.0.1:8000
@@ -127,7 +179,7 @@ goto failed
 
 :missing_node
 echo [GAGAL] Node.js atau npm belum ditemukan.
-echo Gunakan Node.js 24.x dan pastikan node serta npm tersedia di PATH.
+echo Gunakan Node.js 24 atau lebih baru dan pastikan node serta npm tersedia di PATH.
 echo Anda juga dapat menjalankannya dari terminal Laragon.
 goto failed
 
@@ -148,6 +200,11 @@ goto failed
 :missing_env
 echo [GAGAL] Pastikan js\.env dan laravel\.env sudah disiapkan.
 echo Gunakan konfigurasi proyek yang sudah Anda pakai sebelumnya.
+goto failed
+
+:key_generation_failed
+popd
+echo [GAGAL] APP_KEY atau cache konfigurasi Laravel belum siap.
 goto failed
 
 :failed

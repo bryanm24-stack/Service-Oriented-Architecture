@@ -23,6 +23,7 @@ const Transaction = sequelize.define(
       defaultValue: 'expense',
       validate: { isIn: [['income', 'expense']] },
     },
+    recurring_occurrence_id: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true, unique: true },
     nominal: {
       type: DataTypes.DECIMAL(15, 2),
       allowNull: false,

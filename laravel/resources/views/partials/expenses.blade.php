@@ -29,6 +29,9 @@
                             {{ \App\Support\Money::rupiah(\App\Support\Money::cents((string) $item['nominal'])) }}</td>
                         @if ($allowActions)
                             <td>
+                                @if(!empty($item['recurring_occurrence_id']))
+                                    <a href="{{ route('expenses.receipt', $item['id_transaction']) }}">Transaksi #{{ $item['id_transaction'] }}</a>
+                                @else
                                 <div class="row-actions"><a class="icon-button"
                                         href="{{ route('expenses.edit', $item['id_transaction']) }}"
                                         aria-label="Edit transaksi {{ $item['catatan'] }}"><x-icon name="edit" /></a>
@@ -38,6 +41,7 @@
                                             aria-label="Hapus transaksi {{ $item['catatan'] }}"><x-icon
                                                 name="trash" /></button></form>
                                 </div>
+                                @endif
                             </td>
                         @endif
                     </tr>
@@ -56,6 +60,9 @@
                     </p>
                     <strong>{{ \App\Support\Money::rupiah(\App\Support\Money::cents((string) $item['nominal'])) }}</strong>
                     @if ($allowActions)
+                        @if(!empty($item['recurring_occurrence_id']))
+                            <a href="{{ route('expenses.receipt', $item['id_transaction']) }}">Transaksi #{{ $item['id_transaction'] }}</a>
+                        @else
                         <div class="mobile-row-actions"><a class="text-action"
                                 href="{{ route('expenses.edit', $item['id_transaction']) }}"><x-icon
                                     name="edit" />Edit</a>
@@ -63,6 +70,7 @@
                                 data-confirm>@csrf @method('DELETE')<button class="text-action danger-text"
                                     type="submit"><x-icon name="trash" />Hapus</button></form>
                         </div>
+                        @endif
                     @endif
                 </div>
             </article>

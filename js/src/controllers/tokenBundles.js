@@ -13,7 +13,7 @@ const list = (admin) => async (req, res) => {
   const { rows, count } = await TokenBundle.findAndCountAll({
     where, paranoid: !admin, order: [['id', 'ASC']], limit, offset,
   });
-  res.json({ data: rows, meta: { total: count, limit, offset } });
+  res.json({ data: rows, meta: { total: count, limit, offset, payment_environment: require('../services/paymentPolicy').paymentEnvironment() } });
 };
 const show = async (req, res) => {
   parse(schema.empty, req.query);

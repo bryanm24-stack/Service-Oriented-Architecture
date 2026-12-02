@@ -204,7 +204,7 @@ test('Snap checkout uses app host for sandbox/production and preserves order sna
         for (const environment of ['sandbox', 'production']) {
             process.env.MIDTRANS_ENVIRONMENT = environment;
             process.env.MIDTRANS_SERVER_KEY = (environment === 'sandbox' ? 'SB-Mid-server-' : 'Mid-server-') + 'regression-test';
-            process.env.MIDTRANS_FINISH_URL = 'http://127.0.0.1:8000/app/token-purchases';
+            process.env.MIDTRANS_FINISH_URL = environment === 'sandbox' ? 'http://127.0.0.1:8000/app/token-purchases' : 'https://shop.example.com/app/token-purchases';
             const host = environment === 'sandbox' ? 'https://app.sandbox.midtrans.com' : 'https://app.midtrans.com';
             axios.defaults.adapter = async config => {
                 assert.equal(config.method, 'post');
@@ -212,7 +212,7 @@ test('Snap checkout uses app host for sandbox/production and preserves order sna
                 const payload = JSON.parse(config.data);
                 assert.equal(payload.transaction_details.order_id, 'SOA-test-order');
                 assert.equal(payload.transaction_details.gross_amount, 25000);
-                assert.equal(payload.callbacks.finish, process.env.MIDTRANS_FINISH_URL);
+                assert.equal(payload.callbacks.finish, process.env.MIDTRANS_FINISH_URL+'/SOA-test-order');
                 assert.equal(config.headers.Authorization, 'Basic ' + Buffer.from(process.env.MIDTRANS_SERVER_KEY + ':').toString('base64'));
                 return { status: 201, data: { token: 'test-snap-token', redirect_url: host + '/snap/v4/redirection/test-snap-token' }, config };
             };

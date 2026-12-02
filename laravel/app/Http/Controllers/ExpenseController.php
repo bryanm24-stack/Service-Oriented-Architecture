@@ -31,6 +31,23 @@ class ExpenseController extends Controller
             'summary' => $api->cashFlow($filters), 'categories' => $api->categories(), 'filters' => $filters]);
     }
 
+    public function receipt(int $id, FinanceApi $api, CurrentUserContext $context)
+    {
+        $item = $api->expense($id, $context->id());
+        abort_unless((int) $item['id_user'] === $context->id(), 404);
+        return view('expenses.receipt', compact('item'));
+    }
+
+    public function pdf(Request $request, \App\Services\AuthApi $auth)
+    {
+        $values = $request->validate(['period' => ['nullable', 'date_format:Y-m']]);
+        $month = \Carbon\CarbonImmutable::parse(($values['period'] ?? now('Asia/Jakarta')->format('Y-m')).'-01', 'Asia/Jakarta');
+        $pdf = $auth->authorized('GET', '/reports/expenses/pdf', ['startDate' => $month->toDateString(), 'endDate' => $month->endOfMonth()->toDateString()]);
+        $auth->validateResponse($pdf);
+        return response($pdf->body(), 200, ['Content-Type' => 'application/pdf',
+            'Cache-Control' => 'private, no-store', 'Content-Disposition' => 'inline; filename="pengeluaran-'.$month->format('Y-m').'.pdf"']);
+    }
+
     public function create(FinanceApi $api)
     {
         return view('expenses.form', ['expense' => null, 'categories' => $api->categories()]);

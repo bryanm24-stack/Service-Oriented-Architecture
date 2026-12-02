@@ -1,0 +1,32 @@
+{
+  "milestone": "SOA-20261202-20",
+  "evidence_type": "ACTUAL_BLADE_AND_JAVASCRIPT_WITH_FIXTURE_HTTP",
+  "backend_redirect_attacks": "covered by real Laravel controller tests",
+  "checks": [
+    "state-pending-320-reload",
+    "state-cancelled-320-reload",
+    "state-expired-320-reload",
+    "state-paid-320-reload",
+    "state-needs_review-320-reload",
+    "state-failed-320-reload",
+    "wallet-320",
+    "state-pending-375-reload",
+    "state-cancelled-375-reload",
+    "state-expired-375-reload",
+    "state-paid-375-reload",
+    "state-needs_review-375-reload",
+    "state-failed-375-reload",
+    "wallet-375",
+    "state-pending-1440-reload",
+    "state-cancelled-1440-reload",
+    "state-expired-1440-reload",
+    "state-paid-1440-reload",
+    "state-needs_review-1440-reload",
+    "state-failed-1440-reload",
+    "wallet-1440",
+    "history-read-only",
+    "double-submit-one-post-and-loading"
+  ],
+  "passed": 23,
+  "page_errors": []
+}

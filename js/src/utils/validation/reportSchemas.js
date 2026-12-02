@@ -1,15 +1,15 @@
 const Joi = require('joi');
-const { idSchema } = require('./resourceSchemas');
+const { date } = require('./recurringCostSchemas');
 
 const MAX_REPORT_DAYS = 366;
 
 const getExpenseReportSchema = Joi.object({
-  startDate: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).required().messages
+  startDate: date.required().messages
   ({
     'string.pattern.base': 'Tanggal mulai pelaporan harus dalam format YYYY-MM-DD.',
     'any.required': 'Tanggal mulai pelaporan wajib diisi.',
   }),
-  endDate: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).required().messages({
+  endDate: date.required().messages({
     'string.pattern.base': 'Tanggal selesai pelaporan harus dalam format YYYY-MM-DD.',
     'any.required': 'Tanggal selesai pelaporan wajib diisi.',
   }),

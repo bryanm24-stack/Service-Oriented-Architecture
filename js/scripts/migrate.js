@@ -27,7 +27,18 @@ const main = async () => {
 
     await connection.query(`USE ${quoted}`);
 
+    // Upgrade old category tables before the shared-category seed uses user_id.
+    const [oldCategoryTables] = await connection.query("SHOW TABLES LIKE 'categories'");
+    if (oldCategoryTables.length) {
+      const [ownerColumn] = await connection.query("SHOW COLUMNS FROM categories LIKE 'user_id'");
+      if (!ownerColumn.length) await connection.query('ALTER TABLE categories ADD COLUMN user_id INT NULL DEFAULT NULL');
+    }
     await connection.query(sql);
+    const [categoryIndex] = await connection.query("SHOW INDEX FROM categories WHERE Key_name = 'uq_category_owner_name'");
+    if (!categoryIndex.length) await connection.query('ALTER TABLE categories ADD UNIQUE KEY uq_category_owner_name (user_id, name)');
+    const [categoryForeignKey] = await connection.query("SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'categories' AND CONSTRAINT_NAME = 'fk_category_owner'");
+    if (!categoryForeignKey.length) await connection.query('ALTER TABLE categories ADD CONSTRAINT fk_category_owner FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE CASCADE');
+
 
     // CREATE TABLE IF NOT EXISTS tidak menambah kolom pada DB lama.
     // Role sudah ada di model User branch-baru; tambahkan hanya jika belum ada.
@@ -93,6 +104,26 @@ const main = async () => {
       const [found] = await connection.query(`SHOW COLUMNS FROM ${mysql.escapeId(table)} LIKE ?`, [name]);
       if (!found.length) await connection.query(`ALTER TABLE ${mysql.escapeId(table)} ADD COLUMN ${mysql.escapeId(name)} ${definition}`);
     };
+    await addColumn('recurring_costs', 'stopped_on', 'DATE NULL');
+    await connection.query(`UPDATE recurring_costs SET stopped_on=DATE(DATE_ADD(COALESCE(deletedAt,updatedAt), INTERVAL 7 HOUR))
+      WHERE stopped_on IS NULL AND (status='paused' OR deletedAt IS NOT NULL)`);
+    await addColumn('transactions', 'recurring_occurrence_id', 'INT UNSIGNED NULL');
+    await addColumn('recurring_occurrences', 'category_id_snapshot', 'INT UNSIGNED NULL');
+    const [categoryFK] = await connection.query("SELECT 1 FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='recurring_occurrences' AND COLUMN_NAME='category_id_snapshot' AND REFERENCED_TABLE_NAME='categories'");
+    if (!categoryFK.length) await connection.query('ALTER TABLE recurring_occurrences ADD CONSTRAINT fk_occurrence_category FOREIGN KEY (category_id_snapshot) REFERENCES categories(id)');
+    for (const [table, index, columns] of [
+      ['recurring_occurrences', 'uq_recurring_occurrence_schedule', 'recurring_cost_id, scheduled_for'],
+      ['recurring_occurrences', 'uq_occurrence_transaction', 'transaction_id'],
+      ['transactions', 'uq_transaction_recurring', 'recurring_occurrence_id'],
+    ]) {
+      const [existing] = await connection.query('SHOW INDEX FROM ' + mysql.escapeId(table) + ' WHERE Key_name = ?', [index]);
+      if (!existing.length) await connection.query('ALTER TABLE ' + mysql.escapeId(table) + ' ADD UNIQUE KEY ' + mysql.escapeId(index) + ' (' + columns + ')');
+    }
+    await connection.query(`UPDATE recurring_occurrences o JOIN recurring_costs c ON c.id_recurring_cost=o.recurring_cost_id
+      LEFT JOIN transactions t ON t.id_transaction=o.transaction_id
+      SET o.category_id_snapshot=COALESCE(t.id_category,c.category_id) WHERE o.category_id_snapshot IS NULL`);
+    await connection.query(`UPDATE transactions t JOIN recurring_occurrences o ON o.transaction_id=t.id_transaction
+      SET t.recurring_occurrence_id=o.id_occurrence WHERE t.recurring_occurrence_id IS NULL`);
     await addColumn('token_wallets', 'available_tokens', 'BIGINT UNSIGNED NOT NULL DEFAULT 0');
     await addColumn('token_wallets', 'reserved_tokens', 'BIGINT UNSIGNED NOT NULL DEFAULT 0');
     await connection.query('UPDATE token_wallets SET available_tokens = balance WHERE available_tokens = 0 AND balance > 0');
@@ -140,20 +171,14 @@ const main = async () => {
       if (!found.length) await connection.query(`ALTER TABLE wishes ADD COLUMN ${mysql.escapeId(name)} ${definition}`);
     }
 
-<<<<<<< HEAD
     // Existing users receive an empty wallet; purchased balances are never reset.
     await connection.query(`INSERT IGNORE INTO token_wallets (user_id, balance, available_tokens, reserved_tokens)
       SELECT id, 0, 0, 0 FROM users WHERE deletedAt IS NULL`);
 
-<<<<<<< HEAD
     await addColumn('token_purchases', 'payment_checked_at', 'DATETIME NULL');
     const [syncIndex] = await connection.query("SHOW INDEX FROM token_purchases WHERE Key_name = 'idx_purchase_auto_check'");
     if (!syncIndex.length) await connection.query('ALTER TABLE token_purchases ADD INDEX idx_purchase_auto_check (status, payment_checked_at, id)');
 
-=======
->>>>>>> parent of e140ecf (Push)
-=======
->>>>>>> parent of a8a7b40 (push fix kategori)
     console.log('[migrate] Gabungan.sql selesai. Data lama tidak dikosongkan.');
   } finally {
     await connection.end();

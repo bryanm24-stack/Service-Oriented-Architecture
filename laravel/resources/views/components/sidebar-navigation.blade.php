@@ -4,21 +4,13 @@
         [
             'label' => 'Keuangan',
             'icon' => 'wallet',
-<<<<<<< HEAD
-<<<<<<< HEAD
             'patterns' => ['expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'planning.*', 'recurring.*', 'recommendations.*'],
-=======
-            'patterns' => ['expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'recurring.*', 'bank.*', 'recommendations.*'],
->>>>>>> parent of e140ecf (Push)
-=======
-            'patterns' => ['expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'recurring.*', 'recommendations.*'],
->>>>>>> parent of a8a7b40 (push fix kategori)
             'items' => [
+                ['label' => 'Rekening & target', 'route' => 'planning.index', 'patterns' => ['planning.*']],
                 ['label' => 'Transaksi', 'route' => 'expenses.index', 'patterns' => ['expenses.*']],
                 ['label' => 'Anggaran', 'route' => 'budgets.index', 'patterns' => ['budgets.*']],
                 ['label' => 'Wish & cicilan', 'route' => 'wishes.index', 'patterns' => ['wishes.*']],
                 ['label' => 'Biaya rutin', 'route' => 'recurring.index', 'patterns' => ['recurring.*']],
-                ['label' => 'Bank & mutasi', 'route' => 'bank.index', 'patterns' => ['bank.*']],
                 ['label' => 'Tips keuangan', 'route' => 'recommendations.index', 'patterns' => ['recommendations.*']],
                 ['label' => 'Kategori', 'route' => 'categories.index', 'patterns' => ['categories.*']],
             ],
@@ -74,10 +66,5 @@
             </details>
         @endforeach
     </div>
-    <div class="navigation-utility">
-        <a class="navigation-link {{ request()->routeIs('application') ? 'active' : '' }}"
-            href="{{ route('application') }}" @if(request()->routeIs('application')) aria-current="page" @endif>
-            <span class="navigation-icon"><x-icon name="phone" /></span><span>Aplikasi</span>
-        </a>
-    </div>
+
 </nav>
