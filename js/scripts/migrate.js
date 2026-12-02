@@ -27,18 +27,7 @@ const main = async () => {
 
     await connection.query(`USE ${quoted}`);
 
-    // Upgrade old category tables before the shared-category seed uses user_id.
-    const [oldCategoryTables] = await connection.query("SHOW TABLES LIKE 'categories'");
-    if (oldCategoryTables.length) {
-      const [ownerColumn] = await connection.query("SHOW COLUMNS FROM categories LIKE 'user_id'");
-      if (!ownerColumn.length) await connection.query('ALTER TABLE categories ADD COLUMN user_id INT NULL DEFAULT NULL');
-    }
     await connection.query(sql);
-    const [categoryIndex] = await connection.query("SHOW INDEX FROM categories WHERE Key_name = 'uq_category_owner_name'");
-    if (!categoryIndex.length) await connection.query('ALTER TABLE categories ADD UNIQUE KEY uq_category_owner_name (user_id, name)');
-    const [categoryForeignKey] = await connection.query("SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'categories' AND CONSTRAINT_NAME = 'fk_category_owner'");
-    if (!categoryForeignKey.length) await connection.query('ALTER TABLE categories ADD CONSTRAINT fk_category_owner FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE CASCADE');
-
 
     // CREATE TABLE IF NOT EXISTS tidak menambah kolom pada DB lama.
     // Role sudah ada di model User branch-baru; tambahkan hanya jika belum ada.
@@ -156,12 +145,15 @@ const main = async () => {
     await connection.query(`INSERT IGNORE INTO token_wallets (user_id, balance, available_tokens, reserved_tokens)
       SELECT id, 0, 0, 0 FROM users WHERE deletedAt IS NULL`);
 
+<<<<<<< HEAD
     await addColumn('token_purchases', 'payment_checked_at', 'DATETIME NULL');
     const [syncIndex] = await connection.query("SHOW INDEX FROM token_purchases WHERE Key_name = 'idx_purchase_auto_check'");
     if (!syncIndex.length) await connection.query('ALTER TABLE token_purchases ADD INDEX idx_purchase_auto_check (status, payment_checked_at, id)');
 
 =======
 >>>>>>> parent of e140ecf (Push)
+=======
+>>>>>>> parent of a8a7b40 (push fix kategori)
     console.log('[migrate] Gabungan.sql selesai. Data lama tidak dikosongkan.');
   } finally {
     await connection.end();

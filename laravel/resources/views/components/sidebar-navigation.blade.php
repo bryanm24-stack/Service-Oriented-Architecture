@@ -5,12 +5,15 @@
             'label' => 'Keuangan',
             'icon' => 'wallet',
 <<<<<<< HEAD
+<<<<<<< HEAD
             'patterns' => ['expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'planning.*', 'recurring.*', 'recommendations.*'],
 =======
             'patterns' => ['expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'recurring.*', 'bank.*', 'recommendations.*'],
 >>>>>>> parent of e140ecf (Push)
+=======
+            'patterns' => ['expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'recurring.*', 'recommendations.*'],
+>>>>>>> parent of a8a7b40 (push fix kategori)
             'items' => [
-                ['label' => 'Rekening & target', 'route' => 'planning.index', 'patterns' => ['planning.*']],
                 ['label' => 'Transaksi', 'route' => 'expenses.index', 'patterns' => ['expenses.*']],
                 ['label' => 'Anggaran', 'route' => 'budgets.index', 'patterns' => ['budgets.*']],
                 ['label' => 'Wish & cicilan', 'route' => 'wishes.index', 'patterns' => ['wishes.*']],

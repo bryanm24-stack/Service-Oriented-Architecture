@@ -1,57 +1,109 @@
-# ProjectSOA — Keuangan pribadi dan token AI
+## Perbaikan checkout Midtrans
 
-Laravel/Blade menyajikan web dan PWA di **http://127.0.0.1:8000**. Express di port **3001** menangani login, MySQL/MariaDB, transaksi, pembelian dan pembayaran. Ini proyek lengkap; tidak perlu memasang patch lain.
+Host Snap sudah dipisahkan dari Core API. Ikuti [PANDUAN-MIDTRANS.md](PANDUAN-MIDTRANS.md) untuk Server Key sandbox dan webhook publik. Tes provider masih menggunakan mock; pembayaran end-to-end perlu kredensial lokal.
 
-## Mulai di Windows / Laragon
+# Pembaruan 22 November 2026 — Bank dan Tips Gratis
 
-1. Hentikan server lama dengan Ctrl+C, aktifkan MySQL di Laragon, lalu ekstrak ZIP ke **folder baru**. Untuk upgrade, cadangkan database dan gunakan nama database yang sama. Tidak perlu mengimpor ulang SQL.
-2. Siapkan Node **24.x**, PHP **8.3+**, Composer dan ekstensi PHP yang diminta Composer. Salin konfigurasi lokal proyek ke js/.env dan laravel/.env, atau gunakan .env.example di masing-masing folder jika belum punya. Default DB: asisten_keuangan, host 127.0.0.1, port 3306. Pastikan nama/user/password benar sebelum migrasi. Untuk pembayaran, isi MIDTRANS_SERVER_KEY dengan Server Key **sandbox baru**, hanya di js/.env. Jangan bagikan file .env.
-3. Di terminal Laragon/CMD pada folder yang berisi RUN_SOA.bat, jalankan:
+Lihat [PANDUAN-BANK-TIPS.md](PANDUAN-BANK-TIPS.md). Menu baru `/app/bank` dan `/app/tips`. Bank memakai impor manual CSV/JSON; sandbox BCA belum terhubung. Tips gratis tidak memakai kuota AI. Jalankan migrasi setelah upgrade. ZIP distribusi tidak memuat .env atau dependencies; pertahankan .env lokal dan jalankan npm ci/composer install.
 
-~~~bat
-RUN_SOA.bat --setup
-~~~
+# ProjectSOA — Katalog Token dan Order Lokal
 
-Mode setup lokal menyiapkan file contoh jika .env belum ada, memasang dependency yang belum ada, menyiapkan JWT dan APP_KEY, menjalankan migrasi tambahan, menambahkan paket DEMO yang belum ada, membersihkan cache Laravel, lalu membuka kedua server. Tidak membuat akun admin atau mengisi saldo token. Bisa diulang. Jika koneksi database gagal, perbaiki js/.env lalu ulangi.
+Express + Sequelize + MySQL sebagai API; Laravel 13 + Blade sebagai web/PWA. Tidak ada database user Laravel kedua. Register pada web memanggil POST /api/v1/auth/register; akun masuk ke tabel users pada database Node yang ditentukan DB_NAME dan dapat dilihat melalui SQLyog.
 
-Berikutnya cukup jalankan **RUN_SOA.bat**. Buka **http://127.0.0.1:8000**, lalu register/login. Setelah upgrade PWA, tekan Ctrl+Shift+R.
+## SOA-20261108-06 — Wish cash/cicilan
 
-## Fitur
+Modul Wish menambahkan rencana pembelian cash/cicilan, simulasi harga, jadwal cicilan dengan snapshot nominal/periode, dan pembayaran yang membuat transaksi pengeluaran beserta referensi transaksinya. Detail endpoint dan aturan bisnis ada di [docs/SOA-20261108-06.md](docs/SOA-20261108-06.md). Setelah menyalin pembaruan, jalankan `npm run db:migrate`; menu **Wish / Cicilan** tersedia di sidebar Laravel.
 
-| Menu | Perilaku |
-|---|---|
-| Keuangan → Rekening & target | Satu rekening manual per pengguna. Saldo = saldo sebelum transaksi pertama + semua pemasukan − semua pengeluaran. Mengubah saldo awal tidak membuat transaksi. |
-| Target tabungan | Isi nama tujuan, nominal target, total dana terkumpul dan bulan tujuan. Sisa dibagi jumlah bulan termasuk bulan ini (Asia/Jakarta), dibulatkan ke atas ke rupiah penuh. Rp12 juta − Rp3 juta dalam 6 bulan = Rp1,5 juta/bulan. Target tidak memindahkan uang. |
-| Keuangan → Kategori | Pengguna dapat menambah, mengganti nama dan menghapus kategori pribadi yang belum dipakai. Kategori baru juga bisa ditambahkan langsung saat mengisi transaksi/biaya rutin. |
-| Transaksi, Wish & cicilan | Pilih pemasukan/pengeluaran dan kategori (misalnya gaji atau langganan). Buka kartu wish untuk rincian. Pembayaran cicilan yang dicatat membuat pengeluaran. Tidak ada koneksi BCA atau impor mutasi aktif. |
-| AI & Token → Paket token | Semua akun login melihat katalog aktif. Harga dan kuota order berasal dari paket di DB. Pembelian tidak mengubah tier atau membuat langganan bulanan. |
-| AI & Token → Riwayat pembelian | Webhook atau pemeriksaan otomatis Node memverifikasi status Midtrans. Selama belum terkonfirmasi, saldo tidak bertambah. Satu pembelian sukses menghasilkan satu kredit. Refund masuk pemeriksaan. |
+## SOA-20261118-09 — wallet atomik dan analisis AI
 
-Beli paket baru dari katalog untuk menguji checkout. Baris berawalan DEMO-SOA- adalah contoh daftar lokal. Data demo keuangan bersifat opsional: dari root jalankan **node seed-dummy-soa.cjs** di database pengembangan.
+Milestone terbaru menambahkan saldo `available_tokens`/`reserved_tokens`, ledger audit kredit/debit/reservasi, AIUsage idempotent, reservasi row-lock, commit/release/grantPurchase atomik, API key AI terikat pemilik, W8 rate limit/log, adapter provider OpenAI-compatible, serta halaman **Kuota AI** dan **Analisis AI**. Detail kontrak, batasan, migrasi dan contoh uji ada di [docs/SOA-20261118-09.md](docs/SOA-20261118-09.md).
 
-## Bukti Midtrans Sandbox
+Konfigurasi Node tambahan: `AI_PROVIDER_BASE_URL`, `AI_PROVIDER_API_KEY`, dan `AI_MODEL` pada `js/.env`. Provider key hanya disimpan di backend Node. Jalankan `npm run db:migrate` setelah upgrade.
 
-Gunakan MIDTRANS_ENVIRONMENT=sandbox dan kunci dari environment yang sama. Di localhost, Node dapat memeriksa status lewat internet tanpa tunnel selama server hidup. Untuk bukti webhook, MIDTRANS_NOTIFICATION_URL perlu endpoint HTTPS publik backend Node yang berakhir /api/v1/payments/midtrans/notifications. Lihat [panduan pembayaran](PANDUAN_OTOMATIS_DAN_KATEGORI.md).
+## SOA-20261106-05 — paket dan order lokal
 
-Setelah membayar satu order sandbox dari instalasi ini, dari folder js jalankan:
+Katalog token, order pending dengan snapshot, idempotency key, halaman admin paket/kategori, dan kartu pengguna sudah ditambahkan. Checkout dan pemberian kuota belum aktif. Kontrak endpoint, pengujian, serta handoff Dana ada di [docs/SOA-20261106-05.md](docs/SOA-20261106-05.md).
 
-~~~bat
-npm run evidence:sandbox -- SOA-ID-ORDER-ANDA
-~~~
+Upgrade: masuk ke folder `js/`, jalankan `npm ci`, `npm run db:migrate`, lalu masuk ke folder `laravel/` dan jalankan `composer install` serta `php artisan optimize:clear`. Untuk contoh data pengembangan saja, jalankan `npm run db:seed:tokens` dan `npm run db:seed:wishes` dari folder `js/`. Seed wishlist membuat 12 wish cash/cicilan beserta jadwal cicilan untuk user pertama; gunakan `$env:SEED_USER_EMAIL='email-anda'; npm run db:seed:wishes` di PowerShell untuk memilih user tertentu. Seed tidak otomatis dijalankan oleh migrasi dan aman diulang tanpa menggandakan data DEMO.
 
-Ganti dengan order ID lengkap. Hasil tersensor: evidence/SOA-20261202-20/sandbox-results.json. Alat meminta status resmi dan mengukur jumlah kredit/saldo sebelum dan sesudah sepuluh pengiriman ulang. Replay yang memakai status asli bukan bukti bahwa notifikasi pertama dikirim otomatis oleh provider. **Settlement asli melalui endpoint HTTPS belum dibuktikan pada distribusi ini.** Hasil pengujian lokal ada di evidence/complete.json.
+Untuk membuat akun admin demo beserta data dummy, jalankan dari folder utama:
 
-## Postman: fitur tambahan
+```powershell
+node seed-dummy-soa.cjs --admin
+```
 
-Koleksi: postman/ProjectSOA-ArusKas.postman_collection.json. Jalankan login A/B lebih dulu pada akun uji. Base URL sudah mencakup /api/v1. Pemilik diambil dari JWT, nominal dikirim sebagai teks desimal.
+Akunnya adalah `admin.soa@example.com` dengan password `AdminSOA2026!` (hanya saat akun baru dibuat). Akun lama tidak diganti passwordnya. Perintah `--admin` hanya menetapkan role `admin` pada akun admin dummy yang sudah ada; untuk akun lain gunakan `npm run user:admin -- email-akun`.
 
-| Method dan path | Fungsi |
-|---|---|
-| GET /planning | Saldo akun dan target berikut sisa, bulan tersedia, kebutuhan per bulan dan status. |
-| PUT /manual-account | Buat/ubah rekening sendiri melalui name dan opening_balance. |
-| POST /savings-goals | Buat target melalui name, amount_target, amount_saved, target_month (YYYY-MM). |
-| GET / PUT / DELETE /savings-goals/:id | Baca, ganti lengkap, atau hapus target sendiri. |
-| POST /categories; PATCH / DELETE /categories/:id | Tambah atau kelola kategori pribadi. Penghapusan kategori terpakai menghasilkan 409. |
+Pengguna: `/app/token-bundles`, `/app/token-purchases`. Admin: `/app/admin/token-bundles`, `/app/admin/categories`. Daftarkan akun biasa dahulu, lalu jalankan `npm run user:admin -- email-admin@example.com` dari terminal backend untuk menetapkan admin yang dipercaya. Role dibaca ulang dari database pada setiap permintaan API; registrasi/form tidak menerima role.
+
+`resources/views/components/data-table.blade.php`, `form-field.blade.php`, dan `status-badge.blade.php` menjadi komponen bersama katalog. CSS/JS tetap lokal, PWA hanya menyimpan aset statis. `composer.lock` telah diselaraskan dengan platform PHP 8.3 sesuai persyaratan proyek.
+
+## Mulai di Windows/Laragon
+
+Prasyarat: Node.js 24, PHP >=8.3, Composer dan MySQL/MariaDB aktif. Ekstensi PHP: curl, mbstring, fileinfo, openssl, xml/dom dan zip. Laravel menjadi HTTP gateway, sehingga tidak membutuhkan koneksi SQL terpisah. Jalankan di terminal yang sudah mengenali node, npm, php dan composer.
+
+1. Ekstrak ZIP ke folder baru. Cadangkan database lama sebelum upgrade. Jangan menimpa .env milik tim dengan contoh kosong.
+2. Buka terminal pada root Service-Oriented-Architecture, lalu masuk ke backend JavaScript:
+
+```powershell
+cd js
+npm ci
+Copy-Item .env.example .env
+```
+
+Gunakan Copy-Item hanya jika .env belum ada. Isi .env Node:
+
+```dotenv
+PORT=3001
+HOST=127.0.0.1
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=asisten_keuangan
+DB_USER=root
+DB_PASSWORD=
+```
+
+Gunakan DB_NAME yang sama dengan database lama tim. DB_PASSWORD mengikuti MySQL lokal. SQLyog adalah aplikasi untuk melihat database, bukan database terpisah.
+
+```powershell
+npm run auth:keys
+npm run db:migrate
+npm start
+```
+
+Migrasi mempertahankan tabel/data lama, menambah transactions.type dengan default expense, indeks owner/type/tanggal, users.role bila belum ada, auth_sessions, token_bundles/token_purchases, wallet tersedia/ditahan, ledger AI, ai_usages, dan wishes/installment_schedules. Jalankan runner ini untuk upgrade, bukan hanya impor ulang Gabungan.sql: CREATE TABLE IF NOT EXISTS tidak menambah kolom pada tabel lama. Runner aman diulang; jangan menjalankan sync({force:true}), sync({alter:true}) atau reset database.
+
+3. Terminal kedua, pada laravel:
+
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+php artisan optimize:clear
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Copy-Item hanya jika .env belum ada. Pastikan SOA_API_BASE_URL=http://127.0.0.1:3001/api/v1. Gunakan alamat web yang konsisten: http://127.0.0.1:8000. Tidak ada perintah npm/Vite di folder Laravel. Tidak perlu php artisan migrate untuk membuat tabel bisnis/user.
+
+4. Buka http://127.0.0.1:8000/register, buat akun, lalu login. Dashboard ada di /app/dashboard; transaksi ada di /app/transactions. Akun seed lama tidak mempunyai password publik; gunakan register. Login baru tetap dapat memverifikasi hash scrypt$... dari versi lama. Akun lama yang pernah tersimpan plaintext tidak dianggap password valid.
+5. Di SQLyog, sambungkan ke host/port/database yang sama dengan .env Node. Refresh tabel users lalu jalankan SELECT id,name,email,role,createdAt FROM users ORDER BY id DESC; password tersimpan sebagai hash, bukan teks biasa. Transaksi tersimpan di transactions dengan type income/expense.
+
+Jika tampilan terasa versi lama, bersihkan service worker/cache situs dari browser. Service worker paket ini memakai versi baru dan hanya menyimpan aset statis serta halaman offline, tidak menyimpan HTML/API/transaksi/token.
+
+## Alur dan batas fitur
+
+Browser → route/controller Laravel → AuthApi/FinanceApi → Express /api/v1 → middleware JWT/session/role → controller → Sequelize/MySQL.
+
+- Login/register/logout aktif. JWT disimpan pada session server Laravel; tidak ada access token di sessionStorage/localStorage. Refresh token HttpOnly berotasi dan hash token disimpan di auth_sessions. Logout mencabut sesi API; akun yang dihapus tidak dapat memakai token lama.
+- User biasa hanya mengakses datanya. Admin mendapat akses lintas akun pada resource sesuai matriks di RANCANGAN.md. Register tidak menerima role. API key AI W8 kini diperiksa kepemilikan setelah JWT; rate limit dan log request menggunakan api_tiers/api_clients/api_log.
+- Transaction.type: income/expense. Create tanpa type mempertahankan kompatibilitas default expense. PUT wajib type, id_category, nominal dan catatan; PATCH menerima perubahan sebagian dan tidak boleh kosong. Owner tidak boleh dipindahkan melalui PUT/PATCH.
+- Nominal DECIMAL(15,2), nonnegatif; response berupa string dua desimal. Alokasi Budget tetap DECIMAL(10,2), positif. Tidak ada konversi nominal pembukuan melalui float.
+- ORM/raw memakai satu filter plan dan mengembalikan data/meta setara. Raw memakai named replacements. Urutan kolom/arah hanya whitelist; ID/query berbahaya ditolak.
+- Tanggal filter adalah tanggal bisnis Asia/Jakarta, inklusif tanggal akhir. Disimpan/dibandingkan dalam UTC. createdAt mengikuti waktu pencatatan; form belum mengubah tanggal transaksi historis. Data lama tidak digeser zona waktunya saat migrasi.
+- GET /transactions/summary dan /dashboard/summary memakai agregasi SQL yang sama. Seluruh filter data berlaku pada agregasi; limit/offset tidak membatasi total. Selisih diberi label arus kas tercatat, bukan saldo bank.
+- Budget–Category N:M tetap melalui budget_categories. Summary hanya menghitung expense pada kategori yang dialokasikan, periode Jakarta yang sama.
+- Dashboard awal: pemasukan, pengeluaran, selisih dan transaksi terbaru dari API. Kuota AI dan analisis AI tersedia melalui halaman khusus; ringkasan tidak dihitung dari pagination ledger.
+- Pembelian token tetap diverifikasi melalui webhook Midtrans. Wallet hanya dikreditkan oleh service grantPurchase setelah status pembayaran paid; endpoint publik tidak menerima mutasi saldo.
 
 ## API dan Postman
 
@@ -69,7 +121,7 @@ Base URL: http://127.0.0.1:3001/api/v1. Endpoint bisnis lama tetap ada dengan pr
 
 GET /auth/refresh dan GET /auth/profile adalah alias kompatibilitas. Daftar seluruh route: docs/ENDPOINTS_EXISTING.md.
 
-Impor postman/ProjectSOA-ArusKas.postman_collection.json dan postman/ProjectSOA-Local.postman_environment.json. Pilih environment, pastikan baseUrl benar, lalu jalankan SEMUA request berurutan dengan Collection Runner. Koleksi membuat akun A/B unik, menyimpan ID/JWT otomatis, menguji positif/negatif, CRUD, agregasi, Budget, ownership ORM/raw, refresh dan logout. Jangan mulai dari request tengah sebelum variabel fixture tersedia. Koleksi meninggalkan akun uji berlabel Postman agar penyimpanan SQL dapat diperiksa; transaksi/Budget fixture dibersihkan.
+Impor postman/ProjectSOA-ArusKas.postman_collection.json dan postman/ProjectSOA-Local.postman_environment.json. Pilih environment, pastikan baseUrl benar, lalu jalankan SEMUA request berurutan dengan Collection Runner. 68 request membuat akun A/B unik, menyimpan ID/JWT otomatis, menguji positif/negatif, CRUD, agregasi, Budget, ownership ORM/raw, refresh dan logout. Jangan mulai dari request tengah sebelum variabel fixture tersedia. Koleksi meninggalkan akun uji berlabel Postman agar penyimpanan SQL dapat diperiksa; transaksi/Budget fixture dibersihkan.
 
 401 tanpa login, 403 akses admin, 404 resource milik user lain, 400 input tidak valid dan 409 konflik adalah hasil yang BENAR pada skenario negatif. Integrasi provider tanpa key/order menghasilkan 503 yang terkontrol. Lolosnya status ini tidak berarti provider asli berhasil dipanggil.
 

@@ -9,7 +9,7 @@ final class CategoryCatalogRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (int) $this->session()->get('soa.user.id', 0) > 0;
+        return $this->session()->get('soa.user.role') === 'admin';
     }
 
     public function rules(): array

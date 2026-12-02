@@ -24,11 +24,11 @@ final class TokenCatalogTest extends TestCase
             '*/auth/me' => Http::response(['user' => ['id' => 1, 'name' => 'Buyer', 'role' => $role]]),
             '*/token-purchases/*/checkout' => Http::response(['data' => ['available' => false, 'purchase' => $this->purchase]]),
             '*/token-purchases/'.$this->orderId => Http::response(['data' => $this->purchase]),
-            '*/token-purchases' => Http::response(['data' => [$this->purchase], 'meta' => ['total' => 1, 'payment_environment' => 'sandbox']]),
-            '*/token-purchases?*' => Http::response(['data' => [$this->purchase], 'meta' => ['total' => 1, 'payment_environment' => 'sandbox']]),
+            '*/token-purchases' => Http::response(['data' => [$this->purchase], 'meta' => ['total' => 1]]),
+            '*/token-purchases?*' => Http::response(['data' => [$this->purchase], 'meta' => ['total' => 1]]),
             '*/admin/token-bundles/1' => Http::response(['data' => $this->bundle]),
-            '*/admin/token-bundles*' => Http::response(['data' => [$this->bundle], 'meta' => ['total' => 1, 'payment_environment' => 'sandbox']]),
-            '*/token-bundles*' => Http::response(['data' => [$this->bundle], 'meta' => ['total' => 1, 'payment_environment' => 'sandbox']]),
+            '*/admin/token-bundles*' => Http::response(['data' => [$this->bundle], 'meta' => ['total' => 1]]),
+            '*/token-bundles*' => Http::response(['data' => [$this->bundle], 'meta' => ['total' => 1]]),
             '*/token-wallet' => Http::response(['data'=>['balance'=>'0','available_tokens'=>'0','reserved_tokens'=>'0','total_tokens'=>'0']]),
             '*/categories/1' => Http::response(['data' => ['id' => 1, 'name' => 'Food', 'icon' => 'food']]),
             '*/categories' => Http::response(['data' => [['id' => 1, 'name' => 'Food', 'icon' => 'food']]]),
@@ -39,7 +39,7 @@ final class TokenCatalogTest extends TestCase
     {
         parent::setUp();
         $this->bundle = ['id' => 1, 'name' => 'DEMO <script>alert(1)</script>', 'price_idr' => '25000.50', 'token_quota' => 2000, 'is_active' => true, 'deletedAt' => null];
-        $this->purchase = ['order_id' => $this->orderId, 'payment_environment' => 'sandbox', 'user_id' => 1, 'token_bundle_id' => 1, 'bundle_name_snapshot' => 'Harga lama', 'price_idr_snapshot' => '10000.25', 'token_quota_snapshot' => 1000, 'status' => 'pending', 'bundle' => $this->bundle];
+        $this->purchase = ['order_id' => $this->orderId, 'user_id' => 1, 'token_bundle_id' => 1, 'bundle_name_snapshot' => 'Harga lama', 'price_idr_snapshot' => '10000.25', 'token_quota_snapshot' => 1000, 'status' => 'pending', 'bundle' => $this->bundle];
         $this->fakeApi();
     }
 

@@ -4,15 +4,17 @@ const tokenWallet = require('./tokenWallet');
 const { findOwnedOrder, present } = require('./tokenPurchases');
 const { createSnapTransaction, getTransactionStatus, getProviderConfig } = require('./midtrans');
 const { toCents } = require('../utils/money');
-const { safeCheckoutUrl } = require('./paymentPolicy');
 
 const responseData = (value) => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const storedCheckout = (purchase) => {
   const response = responseData(purchase.provider_response);
   const value = responseData(response.checkout || response);
   if (typeof value.token !== 'string' || !value.token || typeof value.redirect_url !== 'string') return null;
+  let url;
+  try { url = new URL(value.redirect_url); } catch { return null; }
   const { environment } = getProviderConfig();
-  if (!safeCheckoutUrl(value.redirect_url, environment)) return null;
+  const host = environment === 'sandbox' ? 'app.sandbox.midtrans.com' : 'app.midtrans.com';
+  if (url.protocol !== 'https:' || url.hostname !== host || url.port || url.username || url.password) return null;
   return { token: value.token, redirect_url: value.redirect_url, provider_transaction_status: purchase.provider_transaction_status || 'pending' };
 };
 
@@ -34,14 +36,9 @@ const syncOwnedPayment = async ({ userId, orderId }) => {
 
 // Used by the webhook and local maintenance CLI. A notification is only a hint;
 // transaction state, amount and identity always come from authenticated HTTPS.
-const reconcileByOrder = async ({ orderId, transactionIdHint = null, notificationAmount = undefined }) => {
+const reconcileByOrder = async ({ orderId, transactionIdHint = null }) => {
   const purchase = await TokenPurchase.findOne({ where: { order_id: orderId } });
   if (!purchase) throw httpError(404, 'Order tidak ditemukan');
-  if (notificationAmount !== undefined) {
-    let matches = false;
-    try { matches = toCents(notificationAmount) === toCents(purchase.price_idr_snapshot); } catch {}
-    if (!matches) throw httpError(400, 'Nominal notifikasi tidak cocok dengan snapshot order');
-  }
   return reconcilePurchase(purchase, transactionIdHint);
 };
 
@@ -50,7 +47,7 @@ const inspectCheckout = async ({ userId, orderId }) => {
   return {
     purchase: present(purchase),
     available: purchase.status === 'pending',
-    message: 'Status pembayaran diperiksa otomatis melalui Midtrans.',
+    message: 'Gunakan Cek status pembayaran setelah membayar. Saldo mengikuti status resmi Midtrans.',
   };
 };
 
@@ -69,7 +66,7 @@ const startCheckout = async ({ userId, orderId }) => {
     const saved = storedCheckout(purchase);
     if (saved) return { purchase: present(purchase), checkout: saved, reused: true };
     if (synced.provider_found) {
-      throw httpError(409, 'Order sudah tercatat di Midtrans. Status pembayaran akan diperbarui otomatis.');
+      throw httpError(409, 'Order sudah tercatat di Midtrans. Gunakan Cek status pembayaran; sesi baru tidak dibuat.');
     }
     const checkout = await createSnapTransaction({ purchase, user });
     await purchase.update({
@@ -115,10 +112,6 @@ const grantPaidPurchase = async (input) => {
         lock: transaction.LOCK.UPDATE,
     });
     const wasCredited = Boolean(ledger) || ['paid', 'needs_review'].includes(purchase.status);
-    if (purchase.status === 'paid' && !ledger) {
-      await purchase.update({ status: 'needs_review' }, { transaction });
-      return { granted: false, purchase, requires_review: true };
-    }
     await purchase.update({
       provider_transaction_id: provider.transaction_id || null,
       provider_transaction_status: provider.transaction_status,

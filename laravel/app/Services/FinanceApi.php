@@ -33,14 +33,6 @@ final class FinanceApi
         return $this->request('GET', '/transactions/summary', ['user_id' => (int) session('soa.user.id'), ...$filters])['data'];
     }
 
-    public function planning(): array { return $this->request('GET', '/planning')['data']; }
-    public function saveManualAccount(array $values): void { $this->request('PUT', '/manual-account', $values); }
-    public function savingsGoal(int $id): array { return $this->request('GET', '/savings-goals/'.$id)['data']; }
-    public function createSavingsGoal(array $values): void { $this->request('POST', '/savings-goals', $values); }
-    public function updateSavingsGoal(int $id, array $values): void { $this->request('PUT', '/savings-goals/'.$id, $values); }
-    public function deleteSavingsGoal(int $id): void { $this->request('DELETE', '/savings-goals/'.$id); }
-    public function renameCategory(int $id, string $name): void { $this->request('PATCH', '/categories/'.$id, ['name' => $name]); }
-
     public function categories(): array
     {
         return $this->request('GET', '/categories')['data'];
@@ -51,9 +43,9 @@ final class FinanceApi
         return $this->request('GET', '/categories/'.$id)['data'];
     }
 
-    public function createCategory(array $values): array
+    public function createCategory(array $values): void
     {
-        return $this->request('POST', '/categories', $values)['data'] ?? [];
+        $this->request('POST', '/categories', $values);
     }
 
     public function replaceCategory(int $id, array $values): void

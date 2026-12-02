@@ -1,15 +1,17 @@
 'use strict';
 <<<<<<< HEAD
+<<<<<<< HEAD
 const CACHE_NAME = 'projectsoa-pwa-shell-v9-automatic-payment';
 =======
 const CACHE_NAME = 'projectsoa-pwa-shell-v5-grouped-navigation';
 >>>>>>> parent of e140ecf (Push)
+=======
+const CACHE_NAME = 'projectsoa-pwa-shell-v6-manual-wish-cards';
+>>>>>>> parent of a8a7b40 (push fix kategori)
 const STATIC_ASSETS = [
     '/offline.html',
     '/assets/app.v1.css',
     '/assets/app.v1.js',
-    '/assets/category.v1.js',
-    '/assets/payment-watch.v1.js',
     '/assets/navigation.v1.css',
     '/assets/navigation.v1.js',
     '/icons/icon.svg',

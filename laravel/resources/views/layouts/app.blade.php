@@ -16,8 +16,6 @@
     <link rel="stylesheet" href="{{ asset('assets/navigation.v1.css') }}">
     <script src="{{ asset('assets/app.v1.js') }}" defer></script>
     <script src="{{ asset('assets/navigation.v1.js') }}" defer></script>
-    <script src="{{ asset('assets/category.v1.js') }}" defer></script>
-    <script src="{{ asset('assets/payment-watch.v1.js') }}" defer></script>
 </head>
 
 <body>
@@ -57,11 +55,6 @@
                 @if (session('success'))
                     <div class="alert success" role="status"><x-icon name="check" />{{ session('success') }}</div>
                 @endif
-                @foreach (['notice', 'warning'] as $tone)
-                    @if (session($tone))
-                        <div class="alert {{ $tone }}" role="status"><x-icon name="info" />{{ session($tone) }}</div>
-                    @endif
-                @endforeach
                 @if (session('error'))
                     <div class="alert danger" role="alert"><x-icon name="info" />{{ session('error') }}</div>
                 @endif

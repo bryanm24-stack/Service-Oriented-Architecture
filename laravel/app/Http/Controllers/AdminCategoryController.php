@@ -9,7 +9,7 @@ final class AdminCategoryController extends Controller
 {
     public function index(FinanceApi $api)
     {
-        return view('admin.categories.index', ['categories' => array_values(array_filter($api->categories(), fn ($category) => ($category['user_id'] ?? null) === null))]);
+        return view('admin.categories.index', ['categories' => $api->categories()]);
     }
 
     public function create()

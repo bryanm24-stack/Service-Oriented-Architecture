@@ -107,7 +107,6 @@ const categoryFields = {
 };
 
 const categoryCreate = Joi.object({
-  scope: Joi.string().valid('personal', 'shared'),
   ...categoryFields,
   name: categoryFields.name.required(),
 }).messages({
@@ -212,7 +211,7 @@ const parse = (schema, input) => {
   return value;
 };
 
-const categoryPut = Joi.object({ name: categoryFields.name.required(), icon: categoryFields.icon.required() });
+const categoryPut = categoryCreate.fork(['icon'], (field) => field.required());
 const transactionSchemas = require('./transactionSchemas');
 
 module.exports = {

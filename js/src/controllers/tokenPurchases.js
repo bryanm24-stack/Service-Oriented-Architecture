@@ -57,12 +57,11 @@ const notification = async (req, res) => {
     order_id: Joi.string().trim().min(1).max(255).required(),
     transaction_id: Joi.string().trim().min(1).max(255),
   }).unknown(true), req.body);
-  const verification = require('../services/midtrans').authenticateNotification(payload);
   // Never trust status/amount/signature sent by the caller. Confirm directly
   // with Midtrans; this also supports separate Signature Secret Key accounts.
-  const result = await checkout.reconcileByOrder({ orderId: payload.order_id, transactionIdHint: payload.transaction_id, notificationAmount: payload.gross_amount });
+  const result = await checkout.reconcileByOrder({ orderId: payload.order_id, transactionIdHint: payload.transaction_id });
   if (!result.provider_found) return res.status(503).json({ msg: 'Status order belum tersedia di Midtrans; coba kembali.' });
-  return res.json({ data: { accepted: true, granted: result.granted, verification } });
+  return res.json({ data: { accepted: true, granted: result.granted } });
 };
 
 module.exports = { create, list, wallet, ledger, show, inspectCheckout, startCheckout, syncPayment, notification };

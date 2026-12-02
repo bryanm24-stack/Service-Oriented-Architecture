@@ -41,10 +41,13 @@ app.get('/api/v1/recommendations/free', require('./src/utils/asyncHandler')(requ
 app.use('/api/v1/bank', (req, res) => res.status(410).json({
   msg: 'Fitur bank dan impor mutasi sudah dihentikan. Catat pemasukan/pengeluaran secara manual melalui /api/v1/transactions.',
 }));
+<<<<<<< HEAD
 app.use('/api/v1', require('./src/routes/planning'));
 =======
 app.use('/api/v1/bank', require('./src/routes/bank'));
 >>>>>>> parent of e140ecf (Push)
+=======
+>>>>>>> parent of a8a7b40 (push fix kategori)
 app.use('/api/v1/wishes', require('./src/routes/wish'));
 app.use('/api/v1/recurring-costs', routes.recurringCostRouter);
 
@@ -55,11 +58,9 @@ if (require.main === module) {
   const port = process.env.PORT || 3001;
 
   const host = process.env.HOST || '127.0.0.1';
-  const server = app.listen(port, host, () => {
+  app.listen(port, host, () => {
     console.log(`Server berjalan di port ${port}`);
     testConnection();
-    const sync = require('./src/services/paymentSync').startPaymentSync();
-    server.on('close', () => sync.stop());
   });
 }
 

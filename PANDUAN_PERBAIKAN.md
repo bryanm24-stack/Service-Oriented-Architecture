@@ -1,5 +1,3 @@
-> **Pembaruan 2 Desember 2026:** pemeriksaan pembayaran sekarang otomatis dan pengguna dapat membuat kategori pribadi. Bagian kategori pada panduan lama di bawah telah diperbarui oleh PANDUAN_OTOMATIS_DAN_KATEGORI.md.
-
 # Perbaikan SOA — 1 Desember 2026
 
 Paket ini berisi file perubahan untuk proyek ZIP (7), juga dapat dipasang pada ZIP (8). Ekstrak di folder utama proyek, sejajar dengan `js/` dan `laravel/`, lalu izinkan penimpaan file yang disertakan. `BudgetController.php` yang benar ikut disertakan untuk memperbaiki backtick ekstra pada ZIP (8).

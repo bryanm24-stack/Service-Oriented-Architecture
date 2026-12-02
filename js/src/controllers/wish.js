@@ -179,7 +179,7 @@ const remove = async (req, res) => {
 
 const recordExpense = async (userId, amount, note, transaction) => {
   const [category] = await Category.findOrCreate({
-    where: { user_id: null, name: 'Wishlist/Cicilan' }, defaults: { name: 'Wishlist/Cicilan', icon: 'wallet' }, transaction,
+    where: { name: 'Wishlist/Cicilan' }, defaults: { name: 'Wishlist/Cicilan', icon: 'wallet' }, transaction,
   });
   return Transaction.create({
     id_user: userId, id_category: category.id, type: 'expense', nominal: decimal(amount), catatan: note,

@@ -1,9 +1,0 @@
-{
-  "check": "env_examples",
-  "passed": true,
-  "files_checked": [
-    "js/.env.example",
-    "laravel/.env.example"
-  ],
-  "failures": []
-}

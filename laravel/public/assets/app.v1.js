@@ -16,7 +16,6 @@
     document.addEventListener('submit', (event) => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() === 'get') return;
-        if (form.dataset.submitting === 'true') { event.preventDefault(); return; }
         if (!navigator.onLine) {
             event.preventDefault();
             showConnection();
@@ -34,13 +33,9 @@
             if (confirmDialog) confirmDialog.showModal();
             return;
         }
-        form.dataset.submitting = 'true';
         form.querySelectorAll('button[type="submit"]').forEach((button) => {
             button.disabled = true;
             button.dataset.submitting = 'true';
-            button.dataset.originalHtml = button.innerHTML;
-            button.textContent = button.dataset.loadingLabel || 'Memproses...';
-            button.setAttribute('aria-busy', 'true');
         });
     });
     document.querySelector('[data-confirm-delete]')?.addEventListener('click', () => {
@@ -59,12 +54,8 @@
         button.addEventListener('click', () => button.closest('dialog')?.close());
     });
     addEventListener('pageshow', () => {
-        document.querySelectorAll('form[data-submitting]').forEach((form) => { delete form.dataset.submitting; });
-        document.querySelectorAll('button[data-submitting]').forEach((button) => {
+        document.querySelectorAll('[data-submitting]').forEach((button) => {
             button.disabled = false;
-            if (button.dataset.originalHtml !== undefined) button.innerHTML = button.dataset.originalHtml;
-            delete button.dataset.originalHtml;
-            button.removeAttribute('aria-busy');
             delete button.dataset.submitting;
         });
         document

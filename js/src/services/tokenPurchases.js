@@ -14,7 +14,6 @@ const present = (row) => {
   delete data.idempotency_key;
   return {
     ...data,
-    payment_environment: require('./paymentPolicy').paymentEnvironment(),
     checkout: {
       available: data.status === 'pending',
       href: location(data) + '/checkout',

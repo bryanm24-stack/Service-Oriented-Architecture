@@ -8,11 +8,16 @@
     <a class="button secondary" href="{{ route('token-purchases.index') }}">Riwayat order <x-icon name="arrow" /></a>
 </div>
 <<<<<<< HEAD
+<<<<<<< HEAD
 <x-payment-mode :environment="$paymentEnvironment" />
 =======
 <div class="catalog-notice"><x-icon name="info" /><div><strong>Pembayaran sandbox Midtrans</strong>
     <p>Kuota hanya bertambah setelah webhook pembayaran diverifikasi server.</p></div></div>
 >>>>>>> parent of e140ecf (Push)
+=======
+<div class="catalog-notice"><x-icon name="info" /><div><strong>Pembayaran sandbox Midtrans</strong>
+    <p>Katalog yang sama tersedia untuk semua pengguna. Kuota bertambah setelah pembayaran diverifikasi server.</p></div></div>
+>>>>>>> parent of a8a7b40 (push fix kategori)
 <div class="bundle-grid">
 @forelse($bundles as $bundle)
 <article class="panel bundle-card" id="paket-{{ $bundle['id'] }}">

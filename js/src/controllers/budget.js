@@ -1,6 +1,5 @@
 const { ownerWhere, createOwner, preserveOwner, assertUserPath } = require('../utils/access');
 const { Op } = require('sequelize');
-const { visibleWhere } = require('../services/categoryAccess');
 const { Budget, BudgetCategory, User, Category, sequelize } = require('../models');
 const {
   budgetBody,
@@ -43,7 +42,6 @@ const checkReferences = async (value, transaction) => {
   const categories = await Category.findAll({
     attributes: ['id'],
     where: {
-      ...visibleWhere(value.user_id),
       id: {
         [Op.in]: ids,
       },
