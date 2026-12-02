@@ -84,12 +84,10 @@ const grantPaidPurchase = async (input) => {
   if (!input || typeof input.orderId !== 'string' || !input.provider) {
     throw httpError(503, 'Pemberian kuota membutuhkan event pembayaran terverifikasi');
   }
-  const { orderId, provider } = input;
-  // Resolve identity before the transaction. A consistent read before waiting
-  // for the owner lock can otherwise retain an obsolete payment snapshot.
-  const identity = await TokenPurchase.findOne({ where: { order_id: orderId } });
-  if (!identity) throw httpError(404, 'Order tidak ditemukan');
   return sequelize.transaction(async (transaction) => {
+    const { orderId, provider } = input;
+    const identity = await TokenPurchase.findOne({ where: { order_id: orderId }, transaction });
+    if (!identity) throw httpError(404, 'Order tidak ditemukan');
     const owner = await User.findByPk(identity.user_id, {
       transaction,
       lock: transaction.LOCK.UPDATE,

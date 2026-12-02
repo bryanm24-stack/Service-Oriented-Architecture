@@ -23,7 +23,10 @@ Route::get('/register', [AuthController::class, 'registerForm'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::middleware(EnsureApiAuthenticated::class)->group(function () {
     Route::redirect('/', '/app/dashboard');
-    Route::any('/app/bank/{path?}', fn () => response()->view('errors.bank-retired', [], 410))->where('path', '.*');
+    Route::get('/app/bank', [\App\Http\Controllers\BankController::class,'index'])->name('bank.index');
+    Route::post('/app/bank/connections', [\App\Http\Controllers\BankController::class,'connection'])->name('bank.connection');
+    Route::post('/app/bank/preview', [\App\Http\Controllers\BankController::class,'preview'])->name('bank.preview');
+    Route::post('/app/bank/imports/{id}/confirm', [\App\Http\Controllers\BankController::class,'confirm'])->whereNumber('id')->name('bank.confirm');
     Route::get('/app/tips', [\App\Http\Controllers\RecommendationController::class,'index'])->name('recommendations.index');
     Route::get('/app/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/app/transactions', [ExpenseController::class, 'index'])->name('expenses.index');
@@ -35,7 +38,6 @@ Route::middleware(EnsureApiAuthenticated::class)->group(function () {
     Route::get('/app/wishes', [WishController::class, 'index'])->name('wishes.index');
     Route::get('/app/wishes/create', [WishController::class, 'create'])->name('wishes.create');
     Route::post('/app/wishes', [WishController::class, 'store'])->name('wishes.store');
-    Route::get('/app/wishes/{id}', [WishController::class, 'show'])->whereNumber('id')->name('wishes.show');
     Route::get('/app/wishes/{id}/edit', [WishController::class, 'edit'])->whereNumber('id')->name('wishes.edit');
     Route::put('/app/wishes/{id}', [WishController::class, 'update'])->whereNumber('id')->name('wishes.update');
     Route::delete('/app/wishes/{id}', [WishController::class, 'destroy'])->whereNumber('id')->name('wishes.destroy');

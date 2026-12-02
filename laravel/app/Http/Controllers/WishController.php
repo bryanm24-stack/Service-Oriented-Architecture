@@ -16,11 +16,6 @@ class WishController extends Controller
         return view('wishes.index', compact('wishes'));
     }
 
-    public function show(int $id, FinanceApi $api): View
-    {
-        return view('wishes.show', ['wish' => $api->wish($id)]);
-    }
-
     public function create(): View
     {
         return view('wishes.form', ['wish' => null]);
@@ -29,9 +24,9 @@ class WishController extends Controller
     public function store(Request $request, FinanceApi $api): RedirectResponse
     {
         $values = $this->validated($request);
-        $wish = $api->createWish($values);
+        $api->createWish($values);
 
-        return to_route('wishes.show', $wish['id_wish'])->with('success', 'Rencana pembelian berhasil ditambahkan.');
+        return to_route('wishes.index')->with('success', 'Wish berhasil ditambahkan dan jadwal cicilan dibuat.');
     }
 
     public function edit(int $id, FinanceApi $api): View
@@ -43,7 +38,7 @@ class WishController extends Controller
     {
         $api->updateWish($id, $this->validated($request));
 
-        return to_route('wishes.show', $id)->with('success', 'Rencana pembelian berhasil diperbarui.');
+        return to_route('wishes.index')->with('success', 'Wish berhasil diperbarui.');
     }
 
     public function destroy(int $id, FinanceApi $api): RedirectResponse
@@ -58,14 +53,14 @@ class WishController extends Controller
         $values = $request->validate(['actual_amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2'], 'idempotency_key' => ['required', 'uuid']]);
         $api->payCashWish($id, (string) $values['actual_amount'], $values['idempotency_key']);
 
-        return to_route('wishes.show', $id)->with('success', 'Pembelian cash dicatat sebagai satu transaksi pengeluaran.');
+        return to_route('wishes.index')->with('success', 'Pembelian cash dicatat sebagai satu transaksi pengeluaran.');
     }
 
     public function payDownPayment(int $id, Request $request, FinanceApi $api): RedirectResponse
     {
         $values = $request->validate(['idempotency_key' => ['required', 'uuid']]);
         $api->payDownPayment($id, $values['idempotency_key']);
-        return to_route('wishes.show', $id)->with('success', 'Uang muka dicatat sebagai transaksi pengeluaran.');
+        return to_route('wishes.index')->with('success', 'Uang muka dicatat sebagai transaksi pengeluaran.');
     }
 
     public function payInstallment(int $id, int $installmentId, Request $request, FinanceApi $api): RedirectResponse
@@ -73,7 +68,7 @@ class WishController extends Controller
         $values = $request->validate(['idempotency_key' => ['required', 'uuid']]);
         $api->payInstallment($id, $installmentId, $values['idempotency_key']);
 
-        return to_route('wishes.show', $id)->with('success', 'Pembayaran cicilan dicatat sebagai transaksi pengeluaran.');
+        return to_route('wishes.index')->with('success', 'Pembayaran cicilan dicatat sebagai transaksi pengeluaran.');
     }
 
     private function validated(Request $request): array

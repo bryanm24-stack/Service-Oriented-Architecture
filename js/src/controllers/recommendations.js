@@ -4,7 +4,7 @@ const {Transaction,RecurringCost,RecurringOccurrence,Wish,InstallmentSchedule,Wi
 const {parse}=require('../utils/validation/resourceSchemas');
 const {calculate}=require('../services/freeRecommendations');
 const money=Joi.string().pattern(/^\d{1,13}(\.\d{1,2})?$/);
-const schema=Joi.object({period:Joi.string().pattern(/^20\d{2}-(0[1-9]|1[0-2])$/).default(()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7)),income_confirmed:Joi.boolean().truthy('1').falsy('0').default(false),commitments_confirmed:Joi.boolean().truthy('1').falsy('0').default(false),reserve_target:money,goal_target:money,horizon_months:Joi.number().integer().min(1).max(600),risk_profile:Joi.string().valid('low','medium','high')}).unknown(false);
+const schema=Joi.object({period:Joi.string().pattern(/^20\d{2}-(0[1-9]|1[0-2])$/).default(()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7)),income_confirmed:Joi.boolean().default(false),commitments_confirmed:Joi.boolean().default(false),reserve_target:money,goal_target:money,horizon_months:Joi.number().integer().min(1).max(600),risk_profile:Joi.string().valid('low','medium','high')}).unknown(false);
 exports.free=async(req,res)=>{
  const inputs=parse(schema,req.query),[year,month]=inputs.period.split('-').map(Number);
  const start=new Date(Date.UTC(year,month-1,1,-7)),end=new Date(Date.UTC(year,month,1,-7));

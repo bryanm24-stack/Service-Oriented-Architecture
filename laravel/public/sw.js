@@ -1,5 +1,9 @@
 'use strict';
+<<<<<<< HEAD
 const CACHE_NAME = 'projectsoa-pwa-shell-v9-automatic-payment';
+=======
+const CACHE_NAME = 'projectsoa-pwa-shell-v5-grouped-navigation';
+>>>>>>> parent of e140ecf (Push)
 const STATIC_ASSETS = [
     '/offline.html',
     '/assets/app.v1.css',
@@ -8,7 +12,6 @@ const STATIC_ASSETS = [
     '/assets/payment-watch.v1.js',
     '/assets/navigation.v1.css',
     '/assets/navigation.v1.js',
-    '/assets/wishes.v1.css',
     '/icons/icon.svg',
     '/icons/icon-192.png',
     '/icons/icon-512.png',

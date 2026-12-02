@@ -9,12 +9,8 @@ const safe = (value) => {
   return number;
 };
 const ensureWallet = async (userId, transaction) => {
-  // A locking read sees the latest committed wallet after waiting for the
-  // owner's lock. findOrCreate can read an older REPEATABLE READ snapshot and
-  // try to insert a wallet that another payment request has just created.
-  const wallet = await TokenWallet.findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE });
-  if (wallet) return wallet;
-  return TokenWallet.create({ user_id: userId, balance: 0, available_tokens: 0, reserved_tokens: 0 }, { transaction });
+  await TokenWallet.findOrCreate({ where: { user_id: userId }, defaults: { balance: 0, available_tokens: 0, reserved_tokens: 0 }, transaction });
+  return TokenWallet.findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE });
 };
 const writeLedger = async ({ userId, eventKey, purchaseId = null, type, status = 'completed', amount, wallet, reason }, transaction) => TokenLedger.create({
   user_id: userId, token_purchase_id: purchaseId, event_key: eventKey, entry_type: type, status,

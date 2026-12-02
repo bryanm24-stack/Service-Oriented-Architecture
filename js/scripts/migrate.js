@@ -151,6 +151,7 @@ const main = async () => {
       if (!found.length) await connection.query(`ALTER TABLE wishes ADD COLUMN ${mysql.escapeId(name)} ${definition}`);
     }
 
+<<<<<<< HEAD
     // Existing users receive an empty wallet; purchased balances are never reset.
     await connection.query(`INSERT IGNORE INTO token_wallets (user_id, balance, available_tokens, reserved_tokens)
       SELECT id, 0, 0, 0 FROM users WHERE deletedAt IS NULL`);
@@ -159,6 +160,8 @@ const main = async () => {
     const [syncIndex] = await connection.query("SHOW INDEX FROM token_purchases WHERE Key_name = 'idx_purchase_auto_check'");
     if (!syncIndex.length) await connection.query('ALTER TABLE token_purchases ADD INDEX idx_purchase_auto_check (status, payment_checked_at, id)');
 
+=======
+>>>>>>> parent of e140ecf (Push)
     console.log('[migrate] Gabungan.sql selesai. Data lama tidak dikosongkan.');
   } finally {
     await connection.end();

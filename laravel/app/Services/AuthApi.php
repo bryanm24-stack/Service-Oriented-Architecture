@@ -29,15 +29,7 @@ final class AuthApi
                 $client = $client->withCookies(['refreshToken' => Session::get('soa.refresh_token')], $url['host']);
             }
 
-            // HTTP query strings carry text. Preserve boolean meaning instead
-            // of letting PHP encode checkboxes as the strings "1" and "0".
-            if ($method === 'GET') {
-                $query = array_map(fn ($value) => is_bool($value) ? ($value ? 'true' : 'false') : $value, $data);
-
-                return $client->get($base.$path, $query);
-            }
-
-            return $client->send($method, $base.$path, ['json' => $data === [] ? (object) [] : $data]);
+            return $method === 'GET' ? $client->get($base.$path, $data) : $client->send($method, $base.$path, ['json' => $data === [] ? (object) [] : $data]);
         } catch (ConnectionException $error) {
             if (str_contains($path, '/ai/analyze')) {
                 throw ValidationException::withMessages([

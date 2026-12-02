@@ -29,7 +29,11 @@ final class TokenController extends Controller
         return view('tokens.index', [
             'bundles' => new LengthAwarePaginator($response['data'], $response['meta']['total'], 12, $page, ['path' => route('tokens.index')]),
             'keys' => $keys,
+<<<<<<< HEAD
             'paymentEnvironment' => $response['meta']['payment_environment'] ?? 'unconfigured',
+=======
+            'wallet' => $api->wallet(),
+>>>>>>> parent of e140ecf (Push)
         ]);
     }
 

@@ -456,6 +456,7 @@ SELECT w.id_wish, w.user_id, 'installment', s.id_installment, tr.id_transaction,
 FROM wishes w
 JOIN installment_schedules s ON s.wish_id = w.id_wish AND s.status = 'paid' AND s.transaction_id IS NOT NULL
 JOIN transactions tr ON tr.id_transaction = s.transaction_id;
+<<<<<<< HEAD
 
 -- Katalog bersama: tambah kategori bawaan tanpa mengganti ID atau transaksi lama.
 INSERT INTO categories (name, icon) SELECT 'Gaji', 'grid' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Gaji' AND user_id IS NULL);
@@ -498,3 +499,5 @@ CREATE TABLE IF NOT EXISTS savings_goals (
   INDEX idx_savings_owner (user_id, id),
   CONSTRAINT fk_savings_goal_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+=======
+>>>>>>> parent of e140ecf (Push)
