@@ -1,7 +1,7 @@
 # Kontrak UI v0.1 — satu sumber bersama
 
-Status draft untuk ditinjau tim. [Wireframe empat layar](../frontend/wireframes.html) adalah referensi statis, bukan login/register/dashboard yang sudah berfungsi.
-Seluruh anggota memakai [tokens.css](../frontend/src/styles/tokens.css). PIC AppShell, Sidebar, Topbar dan style dasar: Kenneth.
+Status draft untuk ditinjau tim. [Wireframe empat layar](../../frontend/wireframes.html) adalah referensi statis, bukan login/register/dashboard yang sudah berfungsi.
+Seluruh anggota memakai [tokens.css](../../frontend/src/styles/tokens.css). PIC AppShell, Sidebar, Topbar dan style dasar: Kenneth.
 
 ## Peta navigasi dan endpoint
 
@@ -47,7 +47,7 @@ Topbar: nama halaman, periode yang relevan, saldo token dari server, menu akun/l
 ## Komponen dan struktur bersama
 
 Frontend rencana memakai React + Vite + TypeScript; dependency/framework **belum dipasang** pada M1.
-Struktur dan batas import ada di [frontend/README.md](../frontend/README.md).
+Struktur dan batas import ada di [frontend/README.md](../../frontend/README.md).
 Komponen: AppShell, PublicLayout, Sidebar, Topbar, PageHeader, Button, FormField, MoneyInput, DateInput, Select, DataTable, Pagination, StatusLabel, EmptyState, ErrorState, LoadingState dan ConfirmDialog.
 Halaman mengonsumsi komponen bersama. Tidak menduplikasi CSS global, warna hex, formatter rupiah, sidebar, fetch/auth interceptor, error parser, atau dialog konfirmasi.
 Perubahan komponen bersama direview Kenneth dan satu pemakai komponen tersebut. API/types shared direview Bryan; endpoint legacy dinormalisasi eksplisit di satu adapter.

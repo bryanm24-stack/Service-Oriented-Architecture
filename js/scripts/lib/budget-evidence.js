@@ -70,7 +70,11 @@ const checkEvidence = (status, body, logs) => {
   return { sql, selectCount: selects.length, budgetCount: body.data.length, allocations };
 };
 
-const captureBudget = async (app, sequelize, accessToken) => {
+const captureBudget = async (app, sequelize, accessToken, ownerFilter) => {
+  if (ownerFilter !== undefined && !/^[1-9]\d*$/.test(String(ownerFilter))) {
+    throw new EvidenceError('Filter user_id harus berupa ID positif.');
+  }
+  const endpoint = '/api/v1/budgets' + (ownerFilter === undefined ? '' : '?user_id=' + ownerFilter);
   const logs = [];
   const previousLogging = sequelize.options.logging;
   const previousBenchmark = sequelize.options.benchmark;
@@ -86,7 +90,7 @@ const captureBudget = async (app, sequelize, accessToken) => {
       server.once('error', reject);
     });
 
-    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/v1/budgets`, {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}${endpoint}`, {
       ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
       signal: AbortSignal.timeout(20000),
     });
@@ -100,6 +104,7 @@ const captureBudget = async (app, sequelize, accessToken) => {
     );
     return {
       ...checkEvidence(response.status, body, businessLogs),
+      endpoint,
       authenticationSelects: logs.length - businessLogs.length,
     };
   } finally {
@@ -118,13 +123,14 @@ const renderEvidence = (evidence) =>
     '',
     '| Pemeriksaan | Hasil |',
     '|---|---|',
-    '| Endpoint | GET /api/v1/budgets |',
+    `| Endpoint | GET ${evidence.endpoint || '/api/v1/budgets'} |`,
     '| HTTP | 200 |',
-    '| Database | MySQL melalui konfigurasi .env |',
+    `| Database | ${evidence.database ? evidence.database.edition + ' ' + evidence.database.version : 'Versi tidak direkam'} |`,
     `| Budget dalam respons | ${evidence.budgetCount} |`,
     `| Alokasi kategori dalam respons | ${evidence.allocations} |`,
     `| SELECT bisnis Budget | ${evidence.selectCount} |`,
     `| SELECT autentikasi tetap (User/session) | ${evidence.authenticationSelects || 0} |`,
+    `| Total SELECT selama GET | ${evidence.selectCount + (evidence.authenticationSelects || 0)} |`,
     '| Pivot pada respons | categories[].Budget_categories.allocated_amount |',
     '',
     'SQL berikut direkam oleh logger Sequelize saat endpoint dijalankan; bukan SQL contoh atau hasil query generator.',

@@ -37,7 +37,7 @@ Endpoint subscription-status menggabungkan profil User dari MySQL dengan status 
 
 Default `subscriptionExpectedStatus=503` menguji konfigurasi yang belum siap. Untuk pengambilan status sukses, isi `midtransUserId` dan `midtransOrderId` dengan user/order yang benar-benar tersedia, lalu atur `subscriptionExpectedStatus=200`. Pemeriksaan read-only juga tersedia melalui `npm run midtrans:check -- ID_USER`. Server Key dan order asli tidak tersedia dalam .env unggahan, sehingga keberhasilan pada provider nyata belum terverifikasi.
 
-Endpoint hanya membaca status order; pemetaan masih berupa konfigurasi operator, bukan tabel pembayaran atau sistem langganan lengkap. Panduan konfigurasi, perubahan, dan batas pengujian ada di [PEMERIKSAAN-MIDTRANS.md](PEMERIKSAAN-MIDTRANS.md).
+Endpoint hanya membaca status order; pemetaan masih berupa konfigurasi operator, bukan tabel pembayaran atau sistem langganan lengkap. Panduan konfigurasi, perubahan, dan batas pengujian ada di [Panduan Midtrans](../../PANDUAN-MIDTRANS.md).
 
 Server harus direstart setelah mengubah .env. Jangan mengubah expected status menjadi 502/500 hanya agar tes hijau; kegagalan tersebut perlu diperiksa.
 

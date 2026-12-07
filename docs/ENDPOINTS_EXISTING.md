@@ -1,4 +1,6 @@
-# Endpoint aktif — milestone arus kas
+> Arsip milestone arus kas. Untuk endpoint, hak akses, dan halaman pada rilis 7 Desember 2026, gunakan [RANCANGAN.md](../RANCANGAN.md).
+
+# Endpoint pada milestone arus kas
 
 Total 39 method/path di /api/v1. GET / metadata tidak dihitung. Seluruh route keuangan memerlukan JWT; akses per role/owner mengikuti RANCANGAN.md.
 

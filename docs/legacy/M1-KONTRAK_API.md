@@ -1,7 +1,7 @@
 # Kontrak API v0.1 — rancangan setelah baseline
 
 Dokumen ini mengunci penamaan dan bentuk fitur baru. Endpoint planned di bawah **belum dipasang** pada aplikasi M1.
-Baseline tetap 30 endpoint di [inventaris](ENDPOINTS_EXISTING.md); jangan mengklaim JWT atau pembelian sudah bekerja.
+Baseline tetap 30 endpoint di [inventaris](../ENDPOINTS_EXISTING.md); jangan mengklaim JWT atau pembelian sudah bekerja.
 
 ## Identitas, ownership dan akses
 

@@ -1,5 +1,7 @@
 # ProjectSOA — Keuangan pribadi dan token AI
 
+Kontrak final, ERD, matriks akses, peta halaman dan bukti SQL tersedia di [RANCANGAN.md](RANCANGAN.md).
+
 Lihat [panduan Gemini](Panduan_Gemini.md) untuk konfigurasi AI dan [panduan biaya rutin](Panduan_Progress_Kenneth.md) untuk konfirmasi pengeluaran dan ekspor PDF bulanan.
 
 Laravel/Blade menyajikan web dan PWA di **http://127.0.0.1:8000**. Express di port **3001** menangani login, MySQL/MariaDB, transaksi, pembelian dan pembayaran. Ini proyek lengkap; tidak perlu memasang patch lain.
@@ -69,7 +71,7 @@ Base URL: http://127.0.0.1:3001/api/v1. Endpoint bisnis lama tetap ada dengan pr
 | GET /transactions/summary | Agregasi income/expense/selisih |
 | GET /dashboard/summary | Agregasi yang sama untuk dashboard |
 
-GET /auth/refresh dan GET /auth/profile adalah alias kompatibilitas. Daftar seluruh route: docs/ENDPOINTS_EXISTING.md.
+GET /auth/refresh dan GET /auth/profile adalah alias kompatibilitas. Matriks operasi aktif ada di [RANCANGAN.md](RANCANGAN.md).
 
 Impor postman/ProjectSOA-ArusKas.postman_collection.json dan postman/ProjectSOA-Local.postman_environment.json. Pilih environment, pastikan baseUrl benar, lalu jalankan SEMUA request berurutan dengan Collection Runner. Koleksi membuat akun A/B unik, menyimpan ID/JWT otomatis, menguji positif/negatif, CRUD, agregasi, Budget, ownership ORM/raw, refresh dan logout. Jangan mulai dari request tengah sebelum variabel fixture tersedia. Koleksi meninggalkan akun uji berlabel Postman agar penyimpanan SQL dapat diperiksa; transaksi/Budget fixture dibersihkan.
 
@@ -114,4 +116,4 @@ Lihat docs/VERIFIKASI_ARUS_KAS.md untuk hasil aktual dan batas pengujian. Rancan
 
 Jalankan migrasi additive terbaru dengan `cd js && npm run db:migrate`. Pembayaran cash kini meminta `actual_amount`; DP dan setiap periode cicilan baru menjadi pengeluaran setelah konfirmasi. Endpoint pembayaran memerlukan header `Idempotency-Key`; Laravel membuat kunci per submit dan menampilkan hasil dari API. Bunga cicilan memakai `interest_rate` nominal flat tahunan (0–100%, default 0), dan pembulatan sisa masuk ke periode terakhir.
 
-Rincian route, matriks peran, batas sesi/logout, dan gap PDF ada di `docs/SOA-20261130-WISH-ACCESS-AUDIT.md`. PDF belum memiliki route aktif sehingga tidak dinyatakan lulus uji lintas pemilik.
+Audit Wish sebelumnya ada di [dokumen 30 November](docs/SOA-20261130-WISH-ACCESS-AUDIT.md). Laporan PDF aktif dan uji pemilik dirujuk di [rancangan final](RANCANGAN.md).

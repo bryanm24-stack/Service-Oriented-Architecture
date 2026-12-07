@@ -1,6 +1,6 @@
 const path = require('node:path');
-const root = path.resolve(__dirname, '..');
-require('dotenv').config({ path: path.join(root, '.env') });
+const root = path.resolve(__dirname, '../..');
+require('dotenv').config({ path: path.join(root, 'js', '.env') });
 
 const {
   EvidenceError,
@@ -18,8 +18,9 @@ const main = async () => {
       throw new EvidenceError(
         'Isi BUDGET_EVIDENCE_TOKEN dengan JWT user uji yang mempunyai Budget.',
       );
-    const evidence = await captureBudget(app, sequelize, process.env.BUDGET_EVIDENCE_TOKEN);
-    const report = renderEvidence(evidence);
+    const evidence = await captureBudget(app, sequelize, process.env.BUDGET_EVIDENCE_TOKEN, process.env.BUDGET_EVIDENCE_USER_ID);
+    const [database] = await sequelize.query('SELECT VERSION() AS version, @@version_comment AS edition');
+    const report = renderEvidence({ ...evidence, database: database[0] });
     const saved = await saveEvidence(root, report);
 
     console.log(

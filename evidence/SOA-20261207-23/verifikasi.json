@@ -1,0 +1,378 @@
+{
+  "executed_at_utc": "2026-12-07T10:55:08.964Z",
+  "source": "Express HTTP + Sequelize logging, database terisolasi, seluruh data sintetis",
+  "database": {
+    "version": "8.4.7",
+    "edition": "MySQL Community Server - GPL"
+  },
+  "period": "2026-12",
+  "tables": [
+    "ai_usages",
+    "api_clients",
+    "api_log",
+    "api_tiers",
+    "auth_sessions",
+    "bank_connections",
+    "bank_import_batches",
+    "bank_import_items",
+    "budget",
+    "budget_categories",
+    "categories",
+    "installment_schedules",
+    "manual_accounts",
+    "recurring_costs",
+    "recurring_occurrences",
+    "savings_goals",
+    "token_bundles",
+    "token_ledgers",
+    "token_purchases",
+    "token_wallets",
+    "transactions",
+    "users",
+    "wish_payments",
+    "wishes"
+  ],
+  "foreign_keys": [
+    {
+      "child": "ai_usages",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "api_clients",
+      "col": "api_tier_id",
+      "parent": "api_tiers",
+      "pk": "id"
+    },
+    {
+      "child": "api_clients",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "api_log",
+      "col": "api_client_id",
+      "parent": "api_clients",
+      "pk": "id"
+    },
+    {
+      "child": "auth_sessions",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "bank_connections",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "bank_import_batches",
+      "col": "category_id",
+      "parent": "categories",
+      "pk": "id"
+    },
+    {
+      "child": "bank_import_batches",
+      "col": "connection_id",
+      "parent": "bank_connections",
+      "pk": "id"
+    },
+    {
+      "child": "bank_import_batches",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "bank_import_items",
+      "col": "batch_id",
+      "parent": "bank_import_batches",
+      "pk": "id"
+    },
+    {
+      "child": "bank_import_items",
+      "col": "connection_id",
+      "parent": "bank_connections",
+      "pk": "id"
+    },
+    {
+      "child": "bank_import_items",
+      "col": "transaction_id",
+      "parent": "transactions",
+      "pk": "id_transaction"
+    },
+    {
+      "child": "budget",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "budget_categories",
+      "col": "budget_id",
+      "parent": "budget",
+      "pk": "budget_id"
+    },
+    {
+      "child": "budget_categories",
+      "col": "category_id",
+      "parent": "categories",
+      "pk": "id"
+    },
+    {
+      "child": "categories",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "installment_schedules",
+      "col": "transaction_id",
+      "parent": "transactions",
+      "pk": "id_transaction"
+    },
+    {
+      "child": "installment_schedules",
+      "col": "wish_id",
+      "parent": "wishes",
+      "pk": "id_wish"
+    },
+    {
+      "child": "manual_accounts",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "recurring_costs",
+      "col": "category_id",
+      "parent": "categories",
+      "pk": "id"
+    },
+    {
+      "child": "recurring_costs",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "recurring_occurrences",
+      "col": "category_id_snapshot",
+      "parent": "categories",
+      "pk": "id"
+    },
+    {
+      "child": "recurring_occurrences",
+      "col": "recurring_cost_id",
+      "parent": "recurring_costs",
+      "pk": "id_recurring_cost"
+    },
+    {
+      "child": "recurring_occurrences",
+      "col": "transaction_id",
+      "parent": "transactions",
+      "pk": "id_transaction"
+    },
+    {
+      "child": "savings_goals",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "token_ledgers",
+      "col": "token_purchase_id",
+      "parent": "token_purchases",
+      "pk": "id"
+    },
+    {
+      "child": "token_ledgers",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "token_purchases",
+      "col": "token_bundle_id",
+      "parent": "token_bundles",
+      "pk": "id"
+    },
+    {
+      "child": "token_purchases",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "token_wallets",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "transactions",
+      "col": "id_category",
+      "parent": "categories",
+      "pk": "id"
+    },
+    {
+      "child": "transactions",
+      "col": "id_user",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "wish_payments",
+      "col": "installment_id",
+      "parent": "installment_schedules",
+      "pk": "id_installment"
+    },
+    {
+      "child": "wish_payments",
+      "col": "transaction_id",
+      "parent": "transactions",
+      "pk": "id_transaction"
+    },
+    {
+      "child": "wish_payments",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    },
+    {
+      "child": "wish_payments",
+      "col": "wish_id",
+      "parent": "wishes",
+      "pk": "id_wish"
+    },
+    {
+      "child": "wishes",
+      "col": "paid_transaction_id",
+      "parent": "transactions",
+      "pk": "id_transaction"
+    },
+    {
+      "child": "wishes",
+      "col": "user_id",
+      "parent": "users",
+      "pk": "id"
+    }
+  ],
+  "comparisons": [
+    {
+      "budgets": 1,
+      "pivots": 2,
+      "select_budget": 1,
+      "select_auth": 2,
+      "total_select": 3
+    },
+    {
+      "budgets": 3,
+      "pivots": 6,
+      "select_budget": 1,
+      "select_auth": 2,
+      "total_select": 3
+    }
+  ],
+  "endpoint": "GET /api/v1/budgets?user_id=2",
+  "owner_id": 2,
+  "owner_A_rows": [
+    {
+      "budget_id": 1,
+      "month": 12,
+      "year": 2026,
+      "allocations": [
+        {
+          "category_id": 1,
+          "allocated_amount": "500000.00"
+        },
+        {
+          "category_id": 2,
+          "allocated_amount": "250000.00"
+        }
+      ]
+    },
+    {
+      "budget_id": 3,
+      "month": 11,
+      "year": 2026,
+      "allocations": [
+        {
+          "category_id": 1,
+          "allocated_amount": "300000.00"
+        },
+        {
+          "category_id": 3,
+          "allocated_amount": "100000.00"
+        }
+      ]
+    },
+    {
+      "budget_id": 4,
+      "month": 10,
+      "year": 2026,
+      "allocations": [
+        {
+          "category_id": 2,
+          "allocated_amount": "200000.00"
+        },
+        {
+          "category_id": 3,
+          "allocated_amount": "150000.00"
+        }
+      ]
+    }
+  ],
+  "owner_B_excluded_budget": 2,
+  "foreign_budget_summary_http": 404,
+  "foreign_user_filter_http": 404,
+  "status_invalid_month": 400,
+  "status_duplicate": 409,
+  "orm_equals_raw": true,
+  "expense_rows": 1,
+  "summary": {
+    "income": "1000000.00",
+    "expense": "125000.00",
+    "difference": "875000.00"
+  },
+  "budget": {
+    "allocated": "750000.00",
+    "spent": "125000.00",
+    "remaining": "625000.00"
+  },
+  "report": {
+    "count": 1,
+    "total": "125000.00"
+  },
+  "browser": {
+    "login_success": true,
+    "viewports": [
+      "1360x900",
+      "390x844"
+    ],
+    "trace_after_web_login": [
+      "GET /api/v1/transactions/summary?user_id=2&period=2026-12 200",
+      "GET /api/v1/transactions?user_id=2&period=2026-12&limit=5&sort=desc&sort_by=createdAt 200",
+      "GET /api/v1/budgets?user_id=2 200",
+      "GET /api/v1/budgets/1/summary 200",
+      "GET /api/v1/reports/expenses/pdf?startDate=2026-12-01&endDate=2026-12-31 200"
+    ],
+    "pdf_owner_A_expense_only": true,
+    "budget_count": 3
+  },
+  "automated_tests": {
+    "node_with_mysql": {
+      "passed": 136,
+      "failed": 0,
+      "skipped": 0
+    },
+    "laravel": {
+      "passed": 51,
+      "assertions": 398
+    }
+  }
+}

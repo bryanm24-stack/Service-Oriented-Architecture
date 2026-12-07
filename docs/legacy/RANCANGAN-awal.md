@@ -82,7 +82,7 @@ Timeout menghasilkan 504; network/non-2xx atau payload invalid umumnya 502; konf
 
 ## Pengujian
 
-24 tes otomatis lulus dengan database simulasi, termasuk rollback, metode baru, isolasi nested User, agregasi periode/kategori, validasi, dan error API. Koleksi 52 request/128 assertion lulus melalui Newman dengan database simulasi. Dua integrasi provider pada koleksi default menguji kondisi belum dikonfigurasi (503); jalur sukses provider pada tes kode menggunakan adapter simulasi. Request Midtrans pada jalur HTTP 200 lulus 5 assertion dengan provider simulasi. .env unggahan belum berisi key/pemetaan Midtrans. Belum ada klaim keberhasilan MySQL atau provider asli. Rincian ada di PEMERIKSAAN-MIDTRANS.md.
+24 tes otomatis lulus dengan database simulasi, termasuk rollback, metode baru, isolasi nested User, agregasi periode/kategori, validasi, dan error API. Koleksi 52 request/128 assertion lulus melalui Newman dengan database simulasi. Dua integrasi provider pada koleksi default menguji kondisi belum dikonfigurasi (503); jalur sukses provider pada tes kode menggunakan adapter simulasi. Request Midtrans pada jalur HTTP 200 lulus 5 assertion dengan provider simulasi. .env unggahan belum berisi key/pemetaan Midtrans. Belum ada klaim keberhasilan MySQL atau provider asli. Lihat [panduan Midtrans](../../PANDUAN-MIDTRANS.md) untuk kondisi pada versi berikutnya.
 
 ## Bukti SQL aktual
 

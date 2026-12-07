@@ -36,5 +36,5 @@ Fixture tes lain adalah data sintetis untuk adapter, bukan kredensial operasiona
 
 M1 memeriksa 30 pasangan route, cakupan koleksi, N:M dan kesamaan kode bisnis terhadap baseline; tidak menjalankan migrasi ke MySQL pengguna.
 JWT/login/checkout/wallet/AI/recurring/PDF/bank tetap rancangan. Adapter status Midtrans dan kurs yang sudah ada dipertahankan.
-Hasil regression terkini ada di [VERIFIKASI_M1.md](VERIFIKASI_M1.md); hasil lama di README arsip bukan hasil eksekusi baru.
-Dokumen arsip di [legacy](legacy/README-awal.md) hanya untuk penelusuran. Beberapa tautan dalam dokumen lama menunjuk berkas yang memang tidak ada pada arsip unggahan.
+Hasil regression terkini ada di [VERIFIKASI_M1.md](M1-VERIFIKASI_M1.md); hasil lama di README arsip bukan hasil eksekusi baru.
+Dokumen arsip di [legacy](README-awal.md) hanya untuk penelusuran. Beberapa tautan dalam dokumen lama menunjuk berkas yang memang tidak ada pada arsip unggahan.

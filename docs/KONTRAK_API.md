@@ -1,4 +1,6 @@
-# Kontrak API aktif — milestone arus kas
+> Arsip milestone arus kas. Untuk endpoint, hak akses, dan halaman pada rilis 7 Desember 2026, gunakan [RANCANGAN.md](../RANCANGAN.md).
+
+# Kontrak API pada milestone arus kas
 
 Sumber utama implementasi: [README](../README.md) dan [RANCANGAN](../RANCANGAN.md). Prefix `/api/v1`. Auth aktif melalui Bearer JWT HS256 dengan issuer/audience/expiry dan sesi DB yang belum dicabut. Identitas `req.user={id,role,sessionId}` diisi middleware setelah verifikasi token dan user aktif; tidak dipercaya dari body.
 

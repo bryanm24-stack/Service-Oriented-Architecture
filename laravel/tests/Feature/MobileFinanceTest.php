@@ -21,7 +21,7 @@ class MobileFinanceTest extends TestCase
             '*/transactions/7' => Http::response(['data' => $this->row]),
             '*/transactions*' => Http::response(['data' => [$this->row], 'meta' => ['total' => 25, 'limit' => 10, 'offset' => 0]]),
             '*/categories' => Http::response(['data' => [['id' => 1, 'name' => 'Makanan']]]),
-            '*/users/1/budgets' => Http::response(['data' => []]),
+            '*/budgets?user_id=1' => Http::response(['data' => []]),
         ]);
     }
 

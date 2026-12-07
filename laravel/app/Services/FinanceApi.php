@@ -145,7 +145,7 @@ final class FinanceApi
 
     public function budgets(int $userId): array
     {
-        return $this->request('GET', '/users/'.$userId.'/budgets')['data'];
+        return $this->request('GET', '/budgets', ['user_id' => $userId])['data'];
     }
 
     public function budgetSummary(int $id, int $userId): array
