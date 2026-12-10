@@ -1,0 +1,232 @@
+{
+  "info": {
+    "_postman_id": "016a866f-aa3e-40ae-9599-0a9e02ab6e8e",
+    "name": "SOA Real Provider — Midtrans Webhook Replay",
+    "description": "Optional sandbox-only flow. First create order with the master collection, complete payment in Midtrans Sandbox Simulator, then populate midtransTransactionId/status/gross_amount/signature_key from the actual notification. Uses server-side Status API; no fake paid status. In signature_and_status mode actual signature fields are required. Never use production keys.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Login user A untuk baca wallet",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{email_a}}\",\"password\":\"{{test_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login 200',()=>pm.response.to.have.status(200));pm.environment.set('token_a',pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallet sebelum webhook replay",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/token-wallet",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_a}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Wallet 200',()=>pm.response.to.have.status(200));pm.environment.set('midtrans_wallet_before',JSON.stringify(pm.response.json().data));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kirim notifikasi settlement sandbox pertama",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/payments/midtrans/notifications",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"order_id\":\"{{purchase_order_id}}\",\"transaction_id\":\"{{midtransTransactionId}}\",\"status_code\":\"{{midtransStatusCode}}\",\"gross_amount\":\"{{midtransGrossAmount}}\",\"signature_key\":\"{{midtransSignatureKey}}\",\"transaction_status\":\"settlement\",\"fraud_status\":\"accept\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Provider status terverifikasi 200',()=>pm.response.to.have.status(200));pm.test('Webhook diterima',()=>pm.expect(pm.response.json().data.accepted).to.eql(true));pm.environment.set('midtrans_first_granted',String(pm.response.json().data.granted));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallet setelah notifikasi pertama",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/token-wallet",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_a}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Wallet 200',()=>pm.response.to.have.status(200));pm.environment.set('midtrans_wallet_after_first',JSON.stringify(pm.response.json().data));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replay notifikasi settlement yang sama",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/payments/midtrans/notifications",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"order_id\":\"{{purchase_order_id}}\",\"transaction_id\":\"{{midtransTransactionId}}\",\"status_code\":\"{{midtransStatusCode}}\",\"gross_amount\":\"{{midtransGrossAmount}}\",\"signature_key\":\"{{midtransSignatureKey}}\",\"transaction_status\":\"settlement\",\"fraud_status\":\"accept\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Replay provider status 200',()=>pm.response.to.have.status(200));pm.test('Replay tidak memberi kredit baru',()=>pm.expect(pm.response.json().data.granted).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallet sesudah webhook replay — tidak berubah",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/token-wallet",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_a}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const first=JSON.parse(pm.environment.get('midtrans_wallet_after_first')||'{}');const after=pm.response.json().data;pm.test('Wallet read 200',()=>pm.response.to.have.status(200));pm.test('Saldo tidak berubah sesudah replay',()=>{pm.expect(after.available_tokens).to.eql(first.available_tokens);pm.expect(after.reserved_tokens).to.eql(first.reserved_tokens);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

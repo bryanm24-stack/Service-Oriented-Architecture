@@ -1,0 +1,181 @@
+{
+  "info": {
+    "_postman_id": "0b81bc7f-963c-49a9-bb59-ba3e74231eed",
+    "name": "SOA Real Provider — AI analyze idempotency",
+    "description": "Optional, real provider only. Requires final environment, token_a, ai_api_key, funded test wallet, configured provider key and explicit enableRealAI=true. Never use provider production keys for tests. 503 is failure/unconfigured, not success.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "AI analyze provider real",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{ai_api_key}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{ai_idempotency_key}}"
+          }
+        ],
+        "url": "{{baseUrl}}/ai/analyze",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_a}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\":\"Analisis ringkas pemasukan dan pengeluaran saya pada periode ini.\",\"period\":\"{{period}}\",\"answer_length\":\"short\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.environment.get('enableRealAI')!=='true')pm.execution.skipRequest();pm.environment.set('ai_idempotency_key','real-ai-'+Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Provider real memberi jawaban completed',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().data.usage.status).to.eql('completed');});pm.environment.set('real_ai_wallet_after_first',JSON.stringify(pm.response.json().data.wallet));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replay AI key yang sama",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{ai_api_key}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{ai_idempotency_key}}"
+          }
+        ],
+        "url": "{{baseUrl}}/ai/analyze",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_a}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\":\"Analisis ringkas pemasukan dan pengeluaran saya pada periode ini.\",\"period\":\"{{period}}\",\"answer_length\":\"short\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.environment.get('enableRealAI')!=='true')pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Replay mengembalikan jawaban lama',()=>{pm.response.to.have.status(200);pm.expect(pm.response.json().data.replayed).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saldo wallet tetap sama setelah replay",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/token-wallet",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_a}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.environment.get('enableRealAI')!=='true')pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const before=JSON.parse(pm.environment.get('real_ai_wallet_after_first')||'{}');const after=pm.response.json().data;pm.test('Wallet read 200',()=>pm.response.to.have.status(200));pm.test('Tidak ada debit kedua',()=>{pm.expect(after.available_tokens).to.eql(before.available_tokens);pm.expect(after.reserved_tokens).to.eql(before.reserved_tokens);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

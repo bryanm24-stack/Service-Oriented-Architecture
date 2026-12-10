@@ -1,0 +1,97 @@
+{
+  "info": {
+    "_postman_id": "2d2b9c10-3878-4298-ad67-fe1164632d3c",
+    "name": "SOA Provider Fault Mock \u2014 isolated",
+    "description": "Only tests deterministic fault fixture, not application provider integration. Start node js/scripts/provider-fault-mock.js. Never use as proof of Midtrans/Gemini integration.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Controlled HTTP fault fixtures",
+      "description": "",
+      "item": [
+        {
+          "name": "Mock HTTP 429 + Retry-After",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/__mock__/status/429",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mock HTTP 429',()=>pm.response.to.have.status(429));pm.test('Retry-After present',()=>pm.expect(pm.response.headers.get('Retry-After')).to.eql('3'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mock HTTP 502",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/__mock__/status/502",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mock HTTP 502',()=>pm.response.to.have.status(502));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mock HTTP 504",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/__mock__/status/504",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mock HTTP 504',()=>pm.response.to.have.status(504));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
