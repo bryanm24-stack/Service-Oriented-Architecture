@@ -62,7 +62,18 @@ module.exports = (err, req, res, next) => {
     });
   }
 
-  console.error('[ERROR] Kesalahan internal server');
+  // SOA_AI_SAFE_DIAGNOSTIC_V1
+  const diagnosticCode = err.original?.code || err.parent?.code || err.code;
+  const diagnosticName = /^(?:Error|TypeError|RangeError|ReferenceError|SyntaxError|Sequelize[A-Za-z]*Error)$/.test(err.name || '') ? err.name : 'Error';
+  const diagnosticRaw = String(err.original?.sqlMessage || err.parent?.sqlMessage || err.message || '');
+  const diagnosticHint = diagnosticRaw.match(/^(?:Unknown column '[A-Za-z0-9_.$]+' in '[A-Za-z0-9_ ]+'|Table '[A-Za-z0-9_.$]+' doesn't exist|[A-Za-z_$][A-Za-z0-9_.$]* is not a function|Cannot read properties of (?:undefined|null) \(reading '[A-Za-z0-9_$]+'\)|Invalid time value|Format nominal tersimpan tidak valid)$/);
+  const diagnosticFrames = String(err.stack || '').split('\n').slice(1).filter(frame => /^\s*at /.test(frame) && /\.js:\d+:\d+\)?$/.test(frame)).slice(0, 5).map(frame => frame.trim());
+  console.error('[ERROR_DETAIL]', JSON.stringify({
+    name: diagnosticName,
+    code: /^(?:ER_[A-Z_]+|E[A-Z_]+)$/.test(String(diagnosticCode || '')) ? diagnosticCode : undefined,
+    hint: diagnosticHint ? diagnosticHint[0] : undefined,
+    at: diagnosticFrames,
+  }));
 
   return res.status(500).json({
     msg: 'Terjadi kesalahan pada server',
