@@ -40,3 +40,12 @@ test('Real HTTP JWT: whitelist, owner, 4 queries, linked transactions excluded, 
  const other=(await (await get('/recommendations/free?period=2026-11',2)).json()).data;assert.equal(other.income,'0.00');assert.equal(other.commitments.length,0);assert.deepEqual(await db.TokenWallet.findByPk(1),before);assert.deepEqual(wallet,before);assert.equal((await get('/bank/status')).status,401);
  } finally {axios.defaults.adapter=adapter;server.closeAllConnections();await new Promise(r=>server.close(r));for(const [o,k,f]of original.reverse())o[k]=f;await db.sequelize.close();}
 });
+
+test('Bank arsip: impor tanpa baris ditolak sebelum pemrosesan', () => {
+  for (const input of [
+    { format: 'json', content: '[]' },
+    { format: 'csv', content: 'date,external_ref,direction,amount,description' },
+  ]) {
+    assert.throws(() => manual.parseStatement(input), error => error.status === 400);
+  }
+});

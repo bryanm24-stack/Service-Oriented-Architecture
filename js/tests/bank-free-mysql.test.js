@@ -12,6 +12,16 @@ test('MySQL bank/tips: migrations, manual transactions, retired bank and no doub
   const req=async(method,path,body,user=0)=>{const response=await fetch(base+path,{method,headers:{Authorization:'Bearer '+tokens[user],'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});return {status:response.status,body:await response.json()};};
   assert.equal((await req('POST','/bank/connections',{label:'Retired'})).status,410);
   assert.equal(await db.BankConnection.count(),0);
+  const other = await db.ManualAccount.create({
+    user_id: users[1].id, name: 'Kas privat', opening_balance: '20.00',
+  });
+  assert.equal((await req('GET', '/planning')).body.data.account, null);
+  assert.equal((await req('GET', '/planning', undefined, 1)).body.data.account.name, other.name);
+  const foreign = await db.SavingsGoal.create({
+    user_id: users[1].id, name: 'Target privat', amount_target: '100.00',
+    amount_saved: '0.00', target_month: '2027-01',
+  });
+  assert.equal((await req('GET', '/savings-goals/' + foreign.id)).status, 404);
   const income=await req('POST','/transactions',{id_category:category.id,type:'income',nominal:'1000.00',catatan:'Pemasukan manual'});
   assert.equal(income.status,201);
   await db.Transaction.update({createdAt:new Date('2026-11-01T05:00:00Z')},{where:{id_transaction:income.body.data.id_transaction}});

@@ -79,6 +79,21 @@ class MobileFinanceTest extends TestCase
         $this->signed()->get('/app/transactions')->assertOk()->assertSee('Belum ada catatan')->assertSee('Rp0');
     }
 
+    public function test_summary_outage_keeps_the_month_and_does_not_redirect_to_previous_page(): void
+    {
+        Http::swap(new Factory);
+        Http::preventStrayRequests();
+        Http::fake([
+            '*/auth/me' => Http::response(['user' => ['id' => 1, 'name' => 'A']]),
+            '*/transactions/summary*' => Http::response(['msg' => 'SECRET'], 503),
+        ]);
+
+        $this->signed()->from('/app/token-wallet')->get('/app/dashboard?period=2026-09')
+            ->assertStatus(502)->assertSee('Belum bisa memuat data.')
+            ->assertSee(route('dashboard', ['period' => '2026-09']))
+            ->assertDontSee('SECRET')->assertDontSee('<canvas', false);
+    }
+
     public function test_connection_failure_is_clear_and_does_not_leak_secrets(): void
     {
         Http::swap(new Factory);

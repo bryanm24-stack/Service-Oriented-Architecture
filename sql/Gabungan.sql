@@ -1,6 +1,6 @@
 -- DATABASE ASISTEN KEUANGAN
 -- Lima tabel keuangan: users, categories, transactions, budget, budget_categories.
--- Merge menambahkan api_tiers, api_clients dan api_log; belum ada endpoint API key.
+-- Jalankan npm run db:migrate dari js untuk memperbarui struktur dan tier API.
 -- Seluruh struktur aktif, termasuk token, wish, recurring, dan payment, berada di file ini.
 -- Tidak menyertakan tabel dan seed template buku, karakter, atau penulis.
 -- CREATE TABLE IF NOT EXISTS tidak mengubah struktur tabel yang sudah ada.
@@ -121,6 +121,7 @@ CREATE TABLE IF NOT EXISTS api_tiers (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
   rate_limit INT UNSIGNED NOT NULL,
+  daily_limit INT UNSIGNED NULL,
   window_seconds INT UNSIGNED NOT NULL,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
   createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

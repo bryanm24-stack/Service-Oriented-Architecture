@@ -127,7 +127,8 @@ test('Analisis HTTP: Gemini usage, replay, owner guard, rejection refund and unc
       return options.where.key_hash===createHash('sha256').update(serviceKey).digest('hex') ?
         {id:1,api_tier:{rate_limit:100,window_seconds:60}} : null;
     });
-    replace(db.ApiLog,'count',async()=>0);
+    replace(db.sequelize,'transaction',async work=>work({LOCK:{UPDATE:'UPDATE'}}));
+    replace(db.ApiLog,'findOne',async()=>null);
     replace(db.ApiLog,'create',async()=>({id:1}));
     replace(db.ApiLog,'update',async()=>[1]);
     replace(db.Transaction,'findAll',async options=>{

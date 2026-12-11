@@ -17,13 +17,13 @@
             </div>
             <details class="daily-values">
                 <summary class="text-link">Lihat angka harian</summary>
-                <div class="table-wrap"><table class="data-table">
-                    <thead><tr><th>Tanggal</th><th>Pemasukan</th><th>Pengeluaran</th></tr></thead>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Arus kas harian"><table class="data-table">
+                    <thead><tr><th>Tanggal</th><th class="amount">Pemasukan</th><th class="amount">Pengeluaran</th></tr></thead>
                     <tbody>
                     @foreach($summary['trend'] as $day)
                         <tr><td>{{ substr($day['date'], -2) }}</td>
-                            <td>{{ \App\Support\Money::displayDecimal($day['income']) }}</td>
-                            <td>{{ \App\Support\Money::displayDecimal($day['expense']) }}</td></tr>
+                            <td class="amount">{{ \App\Support\Money::displayDecimal($day['income']) }}</td>
+                            <td class="amount">{{ \App\Support\Money::displayDecimal($day['expense']) }}</td></tr>
                     @endforeach
                     </tbody>
                 </table></div>

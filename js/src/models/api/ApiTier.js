@@ -17,6 +17,7 @@ const ApiTier = sequelize.define(
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false,
     },
+    daily_limit: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
     window_seconds: {
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false,

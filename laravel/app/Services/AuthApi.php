@@ -162,6 +162,10 @@ final class AuthApi
             }
             throw ValidationException::withMessages($errors);
         }
+        // A GET has no form to correct. Redirecting back can hide an outage or loop.
+        if ($response->serverError() && request()->isMethod('GET')) {
+            throw new ApiUnavailable('Layanan data belum tersedia. Silakan coba kembali.');
+        }
         if (in_array($response->status(), [502, 503, 504], true)) {
             throw ValidationException::withMessages([
                 '_api' => [$response->json('msg') ?: 'Layanan AI belum dapat memastikan hasil. Jangan kirim ulang otomatis; periksa riwayat kuota terlebih dahulu.'],

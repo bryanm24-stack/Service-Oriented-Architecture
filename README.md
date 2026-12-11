@@ -6,6 +6,12 @@ Lihat [panduan Gemini](Panduan_Gemini.md) untuk konfigurasi AI dan [panduan biay
 
 Laravel/Blade menyajikan web dan PWA di **http://127.0.0.1:8000**. Express di port **3001** menangani login, MySQL/MariaDB, transaksi, pembelian dan pembayaran. Ini proyek lengkap; tidak perlu memasang patch lain.
 
+## SOA-20261206-22 · Regresi dan QA responsif
+
+Buka [matriks pengujian, PDF dan temuan per PIC](evidence/SOA-20261206-22/QA.md) atau [checklist tampilan](evidence/SOA-20261206-22/checklist.csv). Setelah memperbarui dari versi Rafael 18 di Windows, aktifkan MySQL, hentikan server lama, lalu jalankan `.\RUN_SOA.bat --setup` dari root untuk migrasi tambahan dan seed katalog lokal.
+
+Batas awal POST /api/v1/ai/analyze adalah 10 per menit dan 100 per hari untuk AI Basic, 100 per menit dan 10.000 per hari untuk AI Premium. GET riwayat tetap dapat dibuka. Pengaturan operator, status provider dan batas verifikasi tercantum di matriks.
+
 ## SOA-20261129-18 · Dashboard dan penggunaan AI
 
 Buka **Ringkasan** untuk melihat arus kas, kategori pengeluaran, anggaran dan tiga tagihan terbuka pertama sesuai bulan WIB. Saldo token menunjukkan kondisi saat ini. Laravel meminta `GET /api/v1/transactions/summary?view=dashboard&period=YYYY-MM` untuk akun yang masuk. Grafik dan kartu menggunakan seluruh transaksi bulan itu. Daftar terbaru menampilkan lima baris.

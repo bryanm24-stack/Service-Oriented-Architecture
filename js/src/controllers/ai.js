@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const Joi = require('joi');
 const { Op, QueryTypes } = require('sequelize');
-const { ApiClient, ApiTier, Transaction, Category, sequelize } = require('../models');
+const { User, ApiClient, ApiTier, Transaction, Category, sequelize } = require('../models');
 const wallet = require('../services/tokenWallet');
 const aiProvider = require('../services/aiProvider');
 const { estimateReservation, actualBillableTokens } = require('../utils/tokenMetering');
@@ -27,11 +27,17 @@ const pagination = Joi.object({
 const parse = (schema, value) => { const result = schema.validate(value, { abortEarly: false, convert: true }); if (result.error) throw httpError(400, 'Parameter AI tidak valid'); return result.value; };
 const apiKey = async (req, res) => {
   const { name } = parse(keySchema, req.body || {});
-  const tier = await ApiTier.findOne({ where: { is_active: true }, order: [['id','ASC']] });
-  if (!tier) throw httpError(503, 'Paket batas penggunaan API belum dikonfigurasi');
   const plain = `soa_${crypto.randomBytes(32).toString('hex')}`;
   const client = await sequelize.transaction(async (transaction) => {
-    // One active application key per owner. A new server session rotates the prior key.
+    const owner = await User.findByPk(req.user.id, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!owner) throw httpError(401, 'Akun tidak tersedia');
+    const previous = await ApiClient.findOne({
+      where: { user_id: owner.id, is_active: true, revoked_at: null },
+      order: [['id', 'DESC']], transaction,
+    });
+    const selector = previous ? { id: previous.api_tier_id } : { name: 'AI Basic' };
+    const tier = await ApiTier.findOne({ where: { ...selector, is_active: true }, transaction });
+    if (!tier) throw httpError(503, 'Paket batas penggunaan API belum dikonfigurasi');
     await ApiClient.update({ is_active: false, revoked_at: new Date() }, { where: { user_id: req.user.id, is_active: true, revoked_at: null }, transaction });
     return ApiClient.create({ user_id: req.user.id, api_tier_id: tier.id, name: `${name} ${Date.now()}`, key_hash: crypto.createHash('sha256').update(plain).digest('hex') }, { transaction });
   });

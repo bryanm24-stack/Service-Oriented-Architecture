@@ -39,8 +39,8 @@
                 <button class="button secondary compact-button">Arsipkan</button></form>
         </div>
         @endunless
-        <div class="table-scroll"><table class="expense-table">
-            <thead><tr><th>Jatuh tempo</th><th>Nominal dan kategori</th><th>Status</th><th>Aksi</th></tr></thead>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Jadwal tagihan {{ $item['name'] }}"><table class="expense-table">
+            <thead><tr><th>Jatuh tempo</th><th class="amount">Nominal dan kategori</th><th>Status</th><th>Aksi</th></tr></thead>
             <tbody>
             @forelse($item['occurrences'] ?? [] as $row)
                 @php
@@ -50,7 +50,7 @@
                     $category = $row['snapshot_category']['name'] ?? $item['category']['name'] ?? 'Tanpa kategori';
                     $amount = \App\Support\Money::rupiah(\App\Support\Money::cents($row['amount_snapshot']));
                 @endphp
-                <tr><td>{{ $row['due_date'] }}<br><small>#{{ $oid }}</small></td><td>{{ $amount }}<br><small>{{ $category }}</small></td>
+                <tr><td>{{ $row['due_date'] }}<br><small>#{{ $oid }}</small></td><td class="amount">{{ $amount }}<br><small>{{ $category }}</small></td>
                     <td><x-status-badge :status="$state" /></td><td>
                     @if(!empty($row['transaction_id']))
                         <a href="{{ route('expenses.receipt', $row['transaction_id']) }}">Transaksi #{{ $row['transaction_id'] }}</a>

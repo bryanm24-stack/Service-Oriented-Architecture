@@ -10,11 +10,11 @@
     </select></x-form-field><button class="button secondary" type="submit">Terapkan</button>
 </form>
 <section class="panel">
-<x-data-table caption="Katalog paket administrator" :columns="['Paket', 'Kuota', 'Harga IDR', 'Status', 'Tindakan']" :empty="$bundles->isEmpty()" empty-title="Belum ada paket pada status ini" empty-description="Tambahkan paket baru atau ubah filter status.">
+<x-data-table :numeric="[1, 2]" caption="Katalog paket administrator" :columns="['Paket', 'Kuota', 'Harga IDR', 'Status', 'Tindakan']" :empty="$bundles->isEmpty()" empty-title="Belum ada paket pada status ini" empty-description="Tambahkan paket baru atau ubah filter status.">
 @foreach($bundles as $bundle)
 <tr><td><strong class="table-name">{{ $bundle['name'] }}</strong><span class="small muted">#{{ $bundle['id'] }}</span></td>
-    <td>{{ number_format($bundle['token_quota'], 0, ',', '.') }} token</td>
-    <td>{{ \App\Support\Money::rupiah(\App\Support\Money::cents($bundle['price_idr'])) }}</td>
+    <td class="amount">{{ number_format($bundle['token_quota'], 0, ',', '.') }} token</td>
+    <td class="amount">{{ \App\Support\Money::rupiah(\App\Support\Money::cents($bundle['price_idr'])) }}</td>
     <td><x-status-badge :status="!empty($bundle['deletedAt']) ? 'archived' : ($bundle['is_active'] ? 'active' : 'inactive')" /></td>
     <td>@if(empty($bundle['deletedAt']))
         <div class="row-actions"><a class="button secondary compact-button" href="{{ route('admin.bundles.edit', $bundle['id']) }}">Edit</a>

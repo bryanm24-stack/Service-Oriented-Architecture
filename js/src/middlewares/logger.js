@@ -14,7 +14,9 @@ const logger = (req, res, next) => {
   // jadi di sini kita sudah tahu status code-nya.
   res.on('finish', () => {
     const durasi = Date.now() - mulai;
-    console.log(`${req.method} ${req.originalUrl} -> ${res.statusCode} (${durasi}ms)`);
+    // Route patterns keep query strings, free text and identifiers out of the log.
+    const route = typeof req.route?.path === 'string' ? req.route.path : '[unmatched]';
+    console.log(`${req.method} ${route} -> ${res.statusCode} (${durasi}ms)`);
   });
 
   next();

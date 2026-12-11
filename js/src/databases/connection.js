@@ -11,7 +11,11 @@ const sequelize = new Sequelize(
     port: Number(process.env.DB_PORT) || 3306,
     dialect: 'mysql',
     timezone: '+00:00',
-    logging: process.env.SQL_LOG === 'true' ? console.log : false,
+    // Raw SELECTs and writes can contain private financial data.
+    benchmark: process.env.SQL_LOG === 'true',
+    logging: process.env.SQL_LOG === 'true'
+      ? (_sql, elapsed) => console.log('[DB] query ' + elapsed + ' ms')
+      : false,
     pool: {
       max: 10,
       min: 0,

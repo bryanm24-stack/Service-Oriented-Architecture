@@ -1,0 +1,41 @@
+﻿Halaman atau kondisi,PIC,ID uji,360 px,768 px,1440 px,HTTP,Area gulir horizontal lokal (px)
+Masuk,Dana,login,Lulus,Lulus,Lulus,200,-
+Daftar,Dana,register,Lulus,Lulus,Lulus,200,-
+Ringkasan,Rafael,dashboard,Lulus,Lulus,Lulus,200,360
+Daftar transaksi,Dana,transactions,Lulus,Lulus,Lulus,200,768
+Tambah transaksi,Dana,newTransaction,Lulus,Lulus,Lulus,200,-
+Edit transaksi,Dana,editTransaction,Lulus,Lulus,Lulus,200,-
+Rincian transaksi,Kenneth,receipt,Lulus,Lulus,Lulus,200,-
+Kategori,Kenneth,categories,Lulus,Lulus,Lulus,200,-
+Edit kategori,Kenneth,editCategory,Lulus,Lulus,Lulus,200,-
+Anggaran,Kenneth,budget,Lulus,Lulus,Lulus,200,-
+Detail anggaran,Kenneth,budgetDetail,Lulus,Lulus,Lulus,200,-
+Rencana keuangan,Bryan,planning,Lulus,Lulus,Lulus,200,-
+Tambah target,Bryan,newGoal,Lulus,Lulus,Lulus,200,-
+Edit target,Bryan,editGoal,Lulus,Lulus,Lulus,200,-
+Daftar wish,Rafael,wishes,Lulus,Lulus,Lulus,200,-
+Tambah wish,Rafael,newWish,Lulus,Lulus,Lulus,200,-
+Detail cicilan,Rafael,wish,Lulus,Lulus,Lulus,200,-
+Edit wish,Rafael,editWish,Lulus,Lulus,Lulus,200,-
+Tagihan rutin,Kenneth,recurring,Lulus,Lulus,Lulus,200,360
+Tambah tagihan,Kenneth,newRecurring,Lulus,Lulus,Lulus,200,-
+Edit tagihan,Kenneth,editRecurring,Lulus,Lulus,Lulus,200,-
+Tips gratis,Dana,tips,Lulus,Lulus,Lulus,200,360
+Paket token,Bryan,catalog,Lulus,Lulus,Lulus,200,-
+Kuota & pemakaian,Dana,wallet,Lulus,Lulus,Lulus,200,360 / 768
+Analisis AI,Dana,ai,Lulus,Lulus,Lulus,200,-
+Riwayat pembelian,Bryan / Dana,orders,Lulus,Lulus,Lulus,200,360
+Detail order,Bryan / Dana,order,Lulus,Lulus,Lulus,200,-
+Checkout,Dana,checkout,Lulus,Lulus,Lulus,200,-
+Instalasi,Kenneth,install,Lulus,Lulus,Lulus,200,-
+Bank dinonaktifkan,Kenneth,bank,Lulus,Lulus,Lulus,410,-
+Ringkasan kosong,Rafael,empty,Lulus,Lulus,Lulus,200,-
+Admin paket,Bryan,adminBundles,Lulus,Lulus,Lulus,200,360
+Admin tambah paket,Bryan,adminCreateBundle,Lulus,Lulus,Lulus,200,-
+Admin edit paket,Bryan,adminEditBundle,Lulus,Lulus,Lulus,200,-
+Admin kategori,Kenneth,adminCategories,Lulus,Lulus,Lulus,200,360
+Admin tambah kategori,Kenneth,adminCreateCategory,Lulus,Lulus,Lulus,200,-
+Admin edit kategori,Kenneth,adminEditCategory,Lulus,Lulus,Lulus,200,-
+Halaman offline,Rafael,offline,Lulus,Lulus,Lulus,200,-
+Ringkasan gagal dimuat,Rafael,upstream,Lulus,Lulus,Lulus,502,-
+Pratinjau PDF.js 9 halaman,Rafael,pdf,Lulus,Lulus,Lulus,200,-

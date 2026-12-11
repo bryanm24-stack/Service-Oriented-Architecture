@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'projectsoa-pwa-shell-v10-recurring-payments';
+const CACHE_NAME = 'projectsoa-pwa-shell-v11-responsive-tables';
 const STATIC_ASSETS = [
     '/offline.html',
     '/assets/app.v1.css',

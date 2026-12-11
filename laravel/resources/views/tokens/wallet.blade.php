@@ -40,11 +40,11 @@
         <button class="button secondary" type="submit">Filter</button>
         <a class="text-link" href="{{ route('tokens.wallet', ['period' => $period]) }}">Reset</a>
     </form>
-    <div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>Aktivitas</th><th>Status</th><th>Jumlah</th><th>Saldo tersedia setelah</th></tr></thead><tbody>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Riwayat kredit dan debit"><table class="data-table"><thead><tr><th>Tanggal</th><th>Aktivitas</th><th>Status</th><th class="amount">Jumlah</th><th class="amount">Saldo tersedia setelah</th></tr></thead><tbody>
     @forelse($ledger as $entry)
         @php($labels = ['credit' => 'Token dibeli', 'debit' => 'Token digunakan', 'reserve' => 'Token ditahan', 'release' => 'Reservasi dikembalikan'])
         @php($statuses = ['completed' => 'Selesai', 'reserved' => 'Proses', 'failed' => 'Gagal', 'needs_reconciliation' => 'Perlu pemeriksaan'])
-        <tr><td>{{ $entry['createdAt'] ? \Illuminate\Support\Carbon::parse($entry['createdAt'])->timezone('Asia/Jakarta')->format('d M Y H:i') : '—' }}</td><td>{{ $labels[$entry['entry_type']] ?? $entry['reason'] }}</td><td><span class="tag {{ $entry['status'] === 'needs_reconciliation' ? 'danger-tag' : '' }}">{{ $statuses[$entry['status']] ?? $entry['status'] }}</span></td><td>{{ number_format((int) $entry['amount'], 0, ',', '.') }} token</td><td>{{ number_format((int) $entry['available_after'], 0, ',', '.') }} token</td></tr>
+        <tr><td>{{ $entry['createdAt'] ? \Illuminate\Support\Carbon::parse($entry['createdAt'])->timezone('Asia/Jakarta')->format('d M Y H:i') : '—' }}</td><td>{{ $labels[$entry['entry_type']] ?? $entry['reason'] }}</td><td><span class="tag {{ $entry['status'] === 'needs_reconciliation' ? 'danger-tag' : '' }}">{{ $statuses[$entry['status']] ?? $entry['status'] }}</span></td><td class="amount">{{ number_format((int) $entry['amount'], 0, ',', '.') }} token</td><td class="amount">{{ number_format((int) $entry['available_after'], 0, ',', '.') }} token</td></tr>
     @empty
         <tr><td colspan="5"><x-empty-state title="Belum ada riwayat kuota" description="Pembelian dan penggunaan token akan muncul di sini setelah tercatat oleh server." /></td></tr>
     @endforelse
@@ -70,10 +70,10 @@
         </select></label>
         <button class="button secondary" type="submit">Filter penggunaan</button>
     </form>
-    <div class="table-wrap"><table class="data-table"><thead><tr><th>Waktu</th><th>Status</th><th>Input</th><th>Output</th><th>Total debit</th></tr></thead><tbody>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Penggunaan AI"><table class="data-table"><thead><tr><th>Waktu</th><th>Status</th><th class="amount">Input</th><th class="amount">Output</th><th class="amount">Total debit</th></tr></thead><tbody>
     @forelse($usages as $usage)
         @php($usageLabels = ['reserved' => 'Proses', 'completed' => 'Selesai', 'failed' => 'Gagal', 'needs_reconciliation' => 'Perlu pemeriksaan'])
-        <tr><td>{{ \Illuminate\Support\Carbon::parse($usage['createdAt'])->timezone('Asia/Jakarta')->format('d M Y H:i') }}</td><td><span class="tag {{ $usage['status'] === 'needs_reconciliation' ? 'danger-tag' : '' }}">{{ $usageLabels[$usage['status']] ?? $usage['status'] }}</span></td><td>{{ $usage['input_tokens'] === null ? '—' : number_format((int) $usage['input_tokens'], 0, ',', '.') }}</td><td>{{ $usage['output_tokens'] === null ? '—' : number_format((int) $usage['output_tokens'], 0, ',', '.') }}</td><td>{{ $usage['status'] !== 'completed' || $usage['actual_tokens'] === null ? '—' : number_format((int) $usage['actual_tokens'], 0, ',', '.') }} token</td></tr>
+        <tr><td>{{ \Illuminate\Support\Carbon::parse($usage['createdAt'])->timezone('Asia/Jakarta')->format('d M Y H:i') }}</td><td><span class="tag {{ $usage['status'] === 'needs_reconciliation' ? 'danger-tag' : '' }}">{{ $usageLabels[$usage['status']] ?? $usage['status'] }}</span></td><td class="amount">{{ $usage['input_tokens'] === null ? '—' : number_format((int) $usage['input_tokens'], 0, ',', '.') }}</td><td class="amount">{{ $usage['output_tokens'] === null ? '—' : number_format((int) $usage['output_tokens'], 0, ',', '.') }}</td><td class="amount">{{ $usage['status'] !== 'completed' || $usage['actual_tokens'] === null ? '—' : number_format((int) $usage['actual_tokens'], 0, ',', '.') }} token</td></tr>
     @empty
         <tr><td colspan="5"><x-empty-state title="Belum ada penggunaan AI" description="Setelah analisis pertama selesai, rincian input dan output akan tampil di sini." /></td></tr>
     @endforelse

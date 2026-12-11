@@ -13,11 +13,11 @@
     </select></x-form-field><button class="button secondary" type="submit">Terapkan</button>
 </form>
 <section class="panel" @if(collect($purchases->items())->contains('status', 'pending')) data-payment-history data-url="{{ route('token-purchases.updates', request()->only('page', 'status')) }}" @endif>
-    <x-data-table caption="Riwayat order token" :columns="['Order / Paket', 'Kuota', 'Harga IDR', 'Status', 'Detail']" :empty="$purchases->isEmpty()" empty-title="Belum ada order" empty-description="Pilih paket untuk membuat order lokal pertama.">
+    <x-data-table :numeric="[1, 2]" caption="Riwayat order token" :columns="['Order / Paket', 'Kuota', 'Harga IDR', 'Status', 'Detail']" :empty="$purchases->isEmpty()" empty-title="Belum ada order" empty-description="Pilih paket untuk membuat order lokal pertama.">
         @foreach($purchases as $purchase)
         <tr data-order="{{ $purchase['order_id'] }}" data-order-status="{{ $purchase['status'] }}"><td><strong class="table-name">{{ $purchase['bundle_name_snapshot'] }}</strong><span class="order-code small muted">{{ $purchase['order_id'] }}</span></td>
-            <td>{{ number_format($purchase['token_quota_snapshot'], 0, ',', '.') }} token</td>
-            <td>{{ \App\Support\Money::rupiah(\App\Support\Money::cents($purchase['price_idr_snapshot'])) }}</td>
+            <td class="amount">{{ number_format($purchase['token_quota_snapshot'], 0, ',', '.') }} token</td>
+            <td class="amount">{{ \App\Support\Money::rupiah(\App\Support\Money::cents($purchase['price_idr_snapshot'])) }}</td>
             <td><x-status-badge :status="$purchase['status']" /></td>
             <td>@if(str_starts_with($purchase['order_id'], 'DEMO-SOA-'))<span class="small muted">Contoh lokal · tanpa checkout</span>@else<a class="button secondary compact-button" href="{{ route('token-purchases.show', $purchase['order_id']) }}">Lihat</a>@endif</td></tr>
         @endforeach

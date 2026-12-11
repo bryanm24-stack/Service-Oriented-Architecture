@@ -1,5 +1,5 @@
 @if (count($items))
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Daftar transaksi">
+    <div class="table-scroll transaction-scroll" tabindex="0" role="region" aria-label="Daftar transaksi">
         <table class="expense-table">
             <caption class="sr-only">Transaksi sesuai periode dan filter</caption>
             <thead>
@@ -53,7 +53,7 @@
         @foreach ($items as $item)
             <article class="expense-card"><span class="expense-card-icon"><x-icon name="receipt" /></span>
                 <div class="expense-card-main">
-                    <h3>{{ $item['catatan'] ?: 'Tanpa catatan' }}</h3><span
+                    <div class="expense-title">{{ $item['catatan'] ?: 'Tanpa catatan' }}</div><span
                         class="transaction-type {{ $item['type'] === 'income' ? 'income-tag' : 'expense-tag' }}">{{ $item['type'] === 'income' ? 'Pemasukan' : 'Pengeluaran' }}</span>
                     <p>{{ $item['category']['name'] ?? 'Tanpa kategori' }} <span>·</span>
                         {{ \Carbon\CarbonImmutable::parse($item['createdAt'])->timezone(config('app.timezone'))->locale('id')->translatedFormat('d M') }}

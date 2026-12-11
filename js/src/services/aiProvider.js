@@ -51,6 +51,10 @@ function providerError(error, provider) {
     : 'Kuota atau batas permintaan provider AI tercapai. Periksa penggunaan provider.';
   const mapped = new Error(message);
   mapped.status = timeout ? 504 : status === 429 ? 429 : 502;
+  if (status === 429) {
+    const retry = Number(error.response?.headers?.['retry-after']);
+    mapped.retryAfter = Number.isSafeInteger(retry) && retry > 0 ? retry : 60;
+  }
   mapped.expose = true;
   mapped.definitive = rejected;
   mapped.ambiguous = !rejected;

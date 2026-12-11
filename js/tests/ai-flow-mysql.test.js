@@ -14,7 +14,7 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
     DB_PORT: process.env.TEST_DB_PORT || '3306', DB_USER: process.env.TEST_DB_USER || 'root',
     DB_PASSWORD: process.env.TEST_DB_PASSWORD || '', JWT_ACCESS_SECRET: randomBytes(48).toString('hex'),
     MIDTRANS_ENVIRONMENT: 'sandbox', MIDTRANS_SERVER_KEY: 'SB-Mid-server-fixture-only',
-    AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'fixture', GEMINI_BASE_URL: 'http://127.0.0.1:1',
+    SQL_LOG: 'true', AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'fixture', GEMINI_BASE_URL: 'http://127.0.0.1:1',
   });
   const admin = await mysql.createConnection({
     host: process.env.DB_HOST, port: Number(process.env.DB_PORT),
@@ -43,7 +43,7 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
     const usageMetadata = { promptTokenCount: long ? 1600 : 210 };
     if (mode !== 'missing') usageMetadata.candidatesTokenCount = long ? 12 : 380;
     return { status: 200, config, data: {
-      candidates: [{ content: { parts: [{ text: 'Hasil pengujian' }] } }], usageMetadata,
+      candidates: [{ content: { parts: [{ text: 'Hasil pengujian' }] } }], usageMetadata: mode === 'none' ? undefined : usageMetadata,
     } };
   };
   try {
@@ -60,7 +60,7 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
         method: body === undefined ? 'GET' : 'POST', headers, body: JSON.stringify(body),
       });
       const result = await response.json();
-      return { status: response.status, ...result };
+      return { ...result, status: response.status, retryAfter: Number(response.headers.get('retry-after')) };
     }
     const request = (question = 'Analisis bulanan saya', id) =>
       call('/ai/analyze', { question, answer_length: 'short', period }, id);
@@ -71,6 +71,31 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
     owner = (await call('/auth/register', { ...account, name: 'Uji AI', konfirmasi_password: password })).user.id;
     token = (await call('/auth/login', account)).accessToken;
     await rotate();
+    // Give this fault suite enough slots to check provider errors independently of W8.
+    const basic = await db.ApiTier.findOne({ where: { name: 'AI Basic' } });
+    const premium = await db.ApiTier.findOne({ where: { name: 'AI Premium' } });
+    assert.deepEqual([basic.rate_limit, basic.daily_limit, premium.rate_limit, premium.daily_limit],
+      [10, 100, 100, 10000]);
+    await db.ApiTier.update({ rate_limit: 100 }, { where: { name: 'AI Basic' } });
+
+    await t.test('logs omit key, JWT, private question, query parameters and SQL values', async () => {
+      const marker = 'sensitive-' + randomUUID();
+      const records = [];
+      const capture = (...args) => records.push(args.join(' '));
+      const originalLog = console.log;
+      const originalError = console.error;
+      try {
+        console.log = console.error = capture;
+        assert.equal((await call('/ai/analyze?debug=' + marker, { question: marker, period })).status, 409);
+        await db.sequelize.query('SELECT :secret AS flag', { replacements: { secret: marker } });
+      } finally {
+        console.log = originalLog;
+        console.error = originalError;
+      }
+      assert.ok(records.some(line => line.includes('/analyze')));
+      assert.ok(records.some(line => line.includes('[DB]')));
+      assert.ok(records.every(line => ![marker, key, token].some(secret => line.includes(secret))));
+    });
 
     await t.test('no credit for invalid key, oversized prompt, insufficient funds or duplicate settlement', async () => {
       const valid = key;
@@ -112,11 +137,14 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
       for (const [scenario, http, status] of [
         ['quota', 429, 'failed'], ['bad-key', 502, 'failed'], ['timeout', 504, 'needs_reconciliation'],
         ['network', 502, 'needs_reconciliation'], ['missing', 502, 'needs_reconciliation'],
+        ['none', 502, 'needs_reconciliation'],
       ]) {
         mode = scenario;
         const id = randomUUID();
         const before = await wallet();
-        assert.equal((await request(undefined, id)).status, http, scenario);
+        const result = await request(undefined, id);
+        assert.equal(result.status, http, scenario);
+        if (scenario === 'quota') assert.equal(result.retryAfter, 60);
         const row = await db.AIUsage.findOne({ where: { user_id: owner, idempotency_key: id } });
         assert.equal(row.status, status);
         const after = await wallet();
@@ -128,7 +156,7 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
           assert.equal((await request(undefined, id)).status, 409);
         }
       }
-      assert.equal(dispatched, 7);
+      assert.equal(dispatched, 8);
       assert.equal(await db.TokenLedger.count({ where: { entry_type: 'debit' } }), 2);
     });
 
@@ -143,7 +171,7 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
         assert.ok(!('response_text' in page.data[0] || 'prompt_hash' in page.data[0]));
       }
       assert.equal((await call('/ai/usages?period=2000-01')).meta.total, 0);
-      assert.equal((await call('/ai/usages?status=needs_reconciliation')).meta.total, 3);
+      assert.equal((await call('/ai/usages?status=needs_reconciliation')).meta.total, 4);
       assert.equal((await call('/ai/usages?sort_by=prompt_hash')).status, 400);
       assert.equal((await call('/ai/usages?start_date=2026-02-30')).status, 400);
       assert.equal((await call('/ai/usages?period=2026-12&end_date=2026-12-01')).status, 400);
@@ -155,9 +183,9 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
       await db.TokenLedger.update({ amount: 589 }, { where: { entry_type: 'debit', amount: 590 } });
       assert.equal((await call(summary)).data.ledger_matches, false);
       await db.TokenLedger.update({ amount: 590 }, { where: { entry_type: 'debit', amount: 589 } });
-      await call('/ai/usages');
-      assert.equal((await request()).status, 429);
-      assert.equal(dispatched, 7);
+      // History reads are exempt. W8 burst and retry checks run in the limiter test.
+      assert.equal((await call('/ai/usages')).status, 200);
+      assert.equal(dispatched, 8);
     });
     await t.test('a failed ledger insert rolls back the debit and isolates the ambiguous request', async () => {
       await rotate();
@@ -177,10 +205,46 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
       assert.equal((await request(undefined, id)).status, 409);
       assert.equal((await wallet()).total_tokens, '9798');
       assert.equal(await db.TokenLedger.count({ where: { entry_type: 'debit' } }), 2);
-      assert.equal(dispatched, 8);
+      assert.equal(dispatched, 9);
     });
+    await t.test('list queries stay bounded as the number of rows increases', async () => {
+      const category = await db.Category.findOne();
+      const measured = async path => {
+        const selects = [];
+        db.sequelize.addHook('beforeQuery', 'qaSelects', options => {
+          if (options.type === 'SELECT') selects.push(options);
+        });
+        try {
+          const result = await call(path);
+          assert.equal(result.status, 200);
+          return { rows: result.data, count: selects.length };
+        } finally {
+          db.sequelize.removeHook('beforeQuery', 'qaSelects');
+        }
+      };
+      for (const month of [1, 2, 3]) {
+        const budget = await db.Budget.create({ user_id: owner, year: 2024, month });
+        await db.BudgetCategory.create({
+          budget_id: budget.budget_id, category_id: category.id, allocated_amount: '1000.00',
+        });
+        await db.Transaction.create({ id_user: owner, id_category: category.id, nominal: '9.25',
+          type: 'expense', createdAt: new Date(Date.UTC(2024, 0, month)) });
+        const list = await measured('/budgets');
+        assert.equal(list.rows.length, month);
+        assert.equal(list.count, 3); // user, session and a single Budget JOIN
+        for (const row of list.rows) {
+          assert.equal(Number(row.categories[0].Budget_categories.allocated_amount), 1000);
+        }
+      }
+      const first = await measured('/transactions?period=2024-01&limit=1');
+      const all = await measured('/transactions?period=2024-01&limit=50');
+      assert.deepEqual([first.rows.length, all.rows.length], [1, 3]);
+      assert.equal(first.count, all.count);
+    });
+
+    let other;
     await t.test('owner and period isolation, WIB midnight, dashboard totals match list', async () => {
-      const other = (await call('/auth/register', {
+      other = (await call('/auth/register', {
         name: 'Other', email: 'other@example.com', password, konfirmasi_password: password,
       })).user.id;
       const category = await db.Category.findOne();
@@ -199,6 +263,52 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
       assert.equal(dash.total_transactions, (await call('/transactions?period=2020-02')).data.length);
       assert.equal((await call(path + '&user_id=' + other)).status, 404);
       assert.equal((await call(path + '&type=income')).status, 400);
+    });
+    await t.test('W8: atomic Basic and Premium limits, revocation, exempt reads, retry and rotation', async () => {
+      await db.ApiTier.update({ rate_limit: 10 }, { where: { id: basic.id } });
+      const foreignKey = key;
+      token = (await call('/auth/login', { email: 'other@example.com', password })).accessToken;
+      assert.equal((await call('/ai/usages')).status, 403);
+      await rotate();
+      const previousKey = key;
+      // Empty body stops at validation (400) after admission, without contacting Gemini.
+      const burst = async (size, accepted) => {
+        const responses = await Promise.all(Array.from({ length: size }, () => call('/ai/analyze', {})));
+        assert.equal(responses.filter(r => r.status === 400).length, accepted);
+        const blocked = responses.filter(r => r.status === 429);
+        assert.equal(blocked.length, size - accepted);
+        assert.ok(blocked.every(r => r.retryAfter > 0 && r.retryAfter <= 60));
+      };
+      const before = await db.ApiLog.count();
+      await burst(14, 10);
+      await rotate();
+      const current = key;
+      for (const invalid of [previousKey, foreignKey, 'x'.repeat(64)]) {
+        key = invalid;
+        assert.equal((await call('/ai/analyze', {})).status, 403);
+      }
+      key = current;
+      assert.equal((await call('/ai/analyze', {})).status, 429);
+      for (const path of ['/ai/usages', '/ai/usage-summary?period=' + period, '/ai/wallet', '/ai/ledger']) {
+        assert.equal((await call(path)).status, 200);
+      }
+      assert.equal(await db.ApiLog.count(), before + 10);
+      const { execFileSync } = require('node:child_process');
+      execFileSync(process.execPath, [require.resolve('../scripts/set-api-tier'), 'other@example.com', 'premium']);
+      await rotate();
+      const active = await db.ApiClient.findOne({ where: { user_id: other, is_active: true } });
+      assert.equal(active.api_tier_id, premium.id);
+      await db.ApiLog.bulkCreate(Array.from({ length: 89 }, () => ({
+        api_client_id: active.id, endpoint: '/analyze', request_method: 'POST', status_code: 200,
+      })));
+      await burst(5, 1);
+      assert.equal(await db.ApiLog.count(), before + 100);
+      // Isolate the daily window while keeping the original 100 admitted requests.
+      await premium.update({ rate_limit: 200, daily_limit: 100 });
+      const daily = await call('/ai/analyze', {});
+      assert.equal(daily.status, 429);
+      assert.ok(daily.retryAfter > 0 && daily.retryAfter <= 86400);
+      assert.equal(dispatched, 9);
     });
   } finally {
     axios.defaults.adapter = original;

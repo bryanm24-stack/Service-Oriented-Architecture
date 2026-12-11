@@ -105,6 +105,26 @@ test('AI wallet MySQL: credit, reserve, commit, release, rollback, idempotency d
     const finalWallet = await db.TokenWallet.findByPk(user.id);
     assert(BigInt(finalWallet.available_tokens) >= 0n);
     assert(BigInt(finalWallet.reserved_tokens) >= 0n);
+
+    const stale = [];
+    for (const state of ['before', 'after']) {
+      const { usage } = await service.reserve({
+        userId: user.id, idempotencyKey: 'expired-dispatch-' + state,
+        promptHash: 'a'.repeat(64), reserveTokens: 30, provider: 'test', model: 'test',
+      });
+      stale.push(usage.id);
+    }
+    await service.markDispatched({ usageId: stale[1], userId: user.id });
+    await db.AIUsage.update({ reservation_expires_at: new Date(Date.now() - 2000) },
+      { where: { id: stale } });
+    assert.deepEqual(await service.recoverExpiredReservations(), {
+      inspected: 2, released_before_dispatch: 1, marked_for_reconciliation: 1,
+    });
+    assert.equal((await service.recoverExpiredReservations()).inspected, 0);
+    assert.equal((await db.AIUsage.findByPk(stale[1])).status, 'needs_reconciliation');
+    const recovered = await service.walletSummary(user.id);
+    assert.equal(recovered.available_tokens, '770');
+    assert.equal(recovered.reserved_tokens, '130');
   } finally {
     await db.sequelize.close();
     await connection.query('DROP DATABASE IF EXISTS ' + mysql.escapeId(name));

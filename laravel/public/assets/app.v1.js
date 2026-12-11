@@ -35,7 +35,7 @@
             return;
         }
         form.dataset.submitting = 'true';
-        form.querySelectorAll('button[type="submit"]').forEach((button) => {
+        form.querySelectorAll('button[type="submit"], button:not([type])').forEach((button) => {
             button.disabled = true;
             button.dataset.submitting = 'true';
             button.dataset.originalHtml = button.innerHTML;

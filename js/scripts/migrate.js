@@ -163,8 +163,14 @@ const main = async () => {
     await addColumn('ai_usages', 'dispatch_started_at', 'DATETIME NULL');
     const [apiKeyIndex] = await connection.query("SHOW INDEX FROM api_clients WHERE Key_name = 'uq_api_client_key_hash'");
     if (!apiKeyIndex.length) await connection.query('ALTER TABLE api_clients ADD UNIQUE KEY uq_api_client_key_hash (key_hash)');
-    await connection.query(`INSERT INTO api_tiers (name, rate_limit, window_seconds, is_active)
-      SELECT 'AI Basic', 10, 60, 1 WHERE NOT EXISTS (SELECT 1 FROM api_tiers WHERE is_active = 1)`);
+    await addColumn('api_tiers', 'daily_limit', 'INT UNSIGNED NULL');
+    for (const [name, minute, daily] of [['AI Basic', 10, 100], ['AI Premium', 100, 10000]]) {
+      await connection.query(
+        'INSERT INTO api_tiers (name, rate_limit, daily_limit, window_seconds, is_active) VALUES (?, ?, ?, 60, 1) ' +
+        'ON DUPLICATE KEY UPDATE daily_limit = COALESCE(daily_limit, ?)',
+        [name, minute, daily, daily],
+      );
+    }
 
     // Wish installment interest is nominal flat annual interest; additive for existing DBs.
     for (const [name, definition] of [

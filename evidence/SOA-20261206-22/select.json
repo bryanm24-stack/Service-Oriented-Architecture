@@ -1,0 +1,398 @@
+{
+  "budgets": {
+    "rows": 3,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "budget",
+        "join": true,
+        "pivot": true
+      }
+    ],
+    "total": 3,
+    "afterJWT": 1
+  },
+  "transactions?period=2026-09&limit=1": {
+    "rows": 1,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "transactions",
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "transactions",
+        "join": true,
+        "pivot": false
+      }
+    ],
+    "total": 4,
+    "afterJWT": 2
+  },
+  "transactions?period=2026-09&limit=50": {
+    "rows": 50,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "transactions",
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "transactions",
+        "join": true,
+        "pivot": false
+      }
+    ],
+    "total": 4,
+    "afterJWT": 2
+  },
+  "categories": {
+    "rows": 29,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "categories",
+        "join": false,
+        "pivot": false
+      }
+    ],
+    "total": 3,
+    "afterJWT": 1
+  },
+  "wishes": {
+    "rows": 5,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "wishes",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "installment_schedules",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "wish_payments",
+        "join": false,
+        "pivot": false
+      }
+    ],
+    "total": 5,
+    "afterJWT": 3
+  },
+  "recurring-costs": {
+    "rows": 1,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "recurring_costs",
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "recurring_occurrences",
+        "join": true,
+        "pivot": false
+      }
+    ],
+    "total": 4,
+    "afterJWT": 2
+  },
+  "token-bundles": {
+    "rows": 3,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "token_bundles",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "token_bundles",
+        "join": false,
+        "pivot": false
+      }
+    ],
+    "total": 4,
+    "afterJWT": 2
+  },
+  "token-purchases": {
+    "rows": 1,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "token_purchases",
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "token_purchases",
+        "join": true,
+        "pivot": false
+      }
+    ],
+    "total": 4,
+    "afterJWT": 2
+  },
+  "token-ledger": {
+    "rows": 0,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "token_ledgers",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "token_ledgers",
+        "join": false,
+        "pivot": false
+      }
+    ],
+    "total": 4,
+    "afterJWT": 2
+  },
+  "transactions/summary?period=2026-12&view=dashboard": {
+    "rows": null,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "budget",
+        "join": true,
+        "pivot": true
+      },
+      {
+        "table": "token_wallets",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "recurring_occurrences",
+        "join": true,
+        "pivot": false
+      }
+    ],
+    "total": 6,
+    "afterJWT": 4
+  },
+  "planning": {
+    "rows": null,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "savings_goals",
+        "join": false,
+        "pivot": false
+      }
+    ],
+    "total": 4,
+    "afterJWT": 2
+  },
+  "reports/expenses?startDate=2026-09-01&endDate=2026-09-30": {
+    "rows": null,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "transactions",
+        "join": true,
+        "pivot": false
+      }
+    ],
+    "total": 3,
+    "afterJWT": 1
+  },
+  "ai/usages": {
+    "rows": 0,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "api_clients",
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "ai_usages",
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "ai_usages",
+        "join": true,
+        "pivot": false
+      }
+    ],
+    "total": 5,
+    "afterJWT": 3
+  },
+  "recommendations/free?period=2026-12": {
+    "rows": null,
+    "select": [
+      {
+        "table": "users",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "auth_sessions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "transactions",
+        "join": false,
+        "pivot": false
+      },
+      {
+        "table": "recurring_occurrences",
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "installment_schedules",
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "wishes",
+        "join": true,
+        "pivot": false
+      },
+      {
+        "table": "installment_schedules",
+        "join": false,
+        "pivot": false
+      }
+    ],
+    "total": 7,
+    "afterJWT": 5
+  }
+}
