@@ -14,6 +14,9 @@
         <a class="text-link" href="{{ route('expenses.pdf', ['period' => $period]) }}">PDF pengeluaran {{ $period }}</a>
     </form>
     @include('partials.cash-flow')
+    @if(isset($summary['trend']))
+        @include('partials.dashboard-insights')
+    @endif
     <section class="panel">
         <div class="section-heading">
             <div>

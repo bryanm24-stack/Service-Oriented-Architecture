@@ -146,6 +146,7 @@ const deleteTransaction = async (req, res) => {
   res.status(204).send();
 };
 const getCashFlow = async (req, res) => {
+  if (req.query.view === 'dashboard') return require('./dashboard').dashboard(req, res);
   const p = plan(req);
   const [row] = await sequelize.query(
     `SELECT COALESCE(SUM(CASE WHEN t.type='income' THEN t.nominal ELSE 0 END),0) AS income,

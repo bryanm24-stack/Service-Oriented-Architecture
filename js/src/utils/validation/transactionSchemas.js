@@ -67,4 +67,4 @@ const query = Joi.object({
     return h.message('Nominal minimum melebihi maksimum');
   return v;
 });
-module.exports = { create, put, patch, query };
+module.exports = { create, put, patch, query, date };

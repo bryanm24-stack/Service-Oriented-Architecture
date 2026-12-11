@@ -25,6 +25,8 @@ final class AiController extends Controller
         $filters = $request->validate([
             'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'usage_page' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'sort' => ['nullable', 'in:asc,desc'],
+            'sort_by' => ['nullable', 'in:createdAt,actual_tokens,input_tokens,output_tokens'],
             'usage_status' => ['nullable', 'in:reserved,completed,failed,needs_reconciliation'],
             'type' => ['nullable', 'in:credit,debit,reserve,release'],
             'start_date' => ['nullable', 'date_format:Y-m-d'],
@@ -34,16 +36,23 @@ final class AiController extends Controller
         $page = (int) ($filters['page'] ?? 1);
         $period = $filters['period'] ?? now()->format('Y-m');
         $apiKey = $this->apiKey($request, $api);
+        $customDates = !empty($filters['start_date']) || !empty($filters['end_date']);
+        $month = \Illuminate\Support\Carbon::parse($period.'-01');
         $ledgerFilters = array_filter([
             'type' => $filters['type'] ?? null,
-            'start_date' => $filters['start_date'] ?? null,
-            'end_date' => $filters['end_date'] ?? null,
+            'start_date' => $filters['start_date'] ?? ($customDates ? null : $month->toDateString()),
+            'end_date' => $filters['end_date'] ?? ($customDates ? null : $month->endOfMonth()->toDateString()),
             'limit' => 10,
             'offset' => ($page - 1) * 10,
         ], fn ($value) => $value !== null && $value !== '');
         $ledger = $api->ledger($ledgerFilters);
         $usagePage = (int) ($filters['usage_page'] ?? 1);
-        $usageFilters = array_filter(['limit' => 10, 'offset' => ($usagePage - 1) * 10, 'status' => $filters['usage_status'] ?? null], fn ($value) => $value !== null && $value !== '');
+        $usageFilters = array_filter([
+            'limit' => 10, 'offset' => ($usagePage - 1) * 10,
+            'status' => $filters['usage_status'] ?? null,
+            'period' => $period, 'sort' => $filters['sort'] ?? 'desc',
+            'sort_by' => $filters['sort_by'] ?? 'createdAt',
+        ], fn ($value) => $value !== null && $value !== '');
         $usage = $api->usages($usageFilters, $apiKey);
         $summary = $api->usageSummary($period, $apiKey);
         return view('tokens.wallet', [

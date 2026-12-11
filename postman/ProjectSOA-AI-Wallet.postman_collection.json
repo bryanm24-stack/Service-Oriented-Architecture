@@ -1,15 +1,24 @@
 {
   "info": {
     "name": "ProjectSOA — AI Wallet & Usage",
-    "description": "Kontrak wallet atomik dan AI usage aktual. Jalankan Issue AI API Key lebih dahulu; accessToken harus berasal dari login JWT. Provider key tetap berada di environment Node.",
+    "description": "Kontrak wallet atomik dan AI usage aktual. Jalankan Issue AI API Key lebih dahulu; accessToken harus berasal dari login JWT. Provider key tetap di Node. Kirim ulang Analyze untuk memeriksa replay. Kosongkan aiRequestId di collection hanya untuk analisis baru. Period menentukan bulan transaksi, riwayat mengikuti bulan permintaan WIB.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://127.0.0.1:3001/api/v1" },
     { "key": "accessToken", "value": "" },
     { "key": "aiApiKey", "value": "" },
-    { "key": "period", "value": "2026-11" }
+    { "key": "period", "value": "" },
+    { "key": "aiRequestId", "value": "" }
   ],
+  "event": [{
+    "listen": "prerequest",
+    "script": { "type": "text/javascript", "exec": [
+      "const currentMonth = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 7);",
+      "pm.variables.set('usageMonth', currentMonth);",
+      "if (!pm.variables.get('period')) pm.variables.set('period', currentMonth);"
+    ] }
+  }],
   "item": [
     {
       "name": "Issue AI API Key (JWT)",
@@ -27,7 +36,7 @@
         "script": { "type": "text/javascript", "exec": [
           "pm.test('API key berhasil diterbitkan', function () { pm.response.to.have.status(201); });",
           "const body = pm.response.json();",
-          "if (body.data && body.data.api_key) pm.collectionVariables.set('aiApiKey', body.data.api_key);"
+          "if (body.data && body.data.api_key) { const scope = pm.environment.has('aiApiKey') ? pm.environment : pm.collectionVariables; scope.set('aiApiKey', body.data.api_key); }"
         ] }
       }]
     },
@@ -41,12 +50,28 @@
     },
     {
       "name": "POST AI Analyze",
+      "event": [{
+        "listen": "prerequest",
+        "script": { "type": "text/javascript", "exec": [
+          "if (!pm.collectionVariables.get('aiRequestId')) pm.collectionVariables.set('aiRequestId', pm.variables.replaceIn('{{$guid}}'));"
+        ] }
+      }, {
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "if (pm.response.code === 200) {",
+          "  const {usage, replayed} = pm.response.json().data;",
+          "  pm.test('Debit sesuai metadata', () => pm.expect(+usage.actual_tokens).to.eql(+usage.input_tokens + +usage.output_tokens));",
+          "  if (replayed && pm.collectionVariables.get('lastUsageId')) pm.test('ID penggunaan tetap', () => pm.expect(usage.id).to.eql(pm.collectionVariables.get('lastUsageId')));",
+          "  pm.collectionVariables.set('lastUsageId', usage.id);",
+          "}"
+        ] }
+      }],
       "request": {
         "method": "POST",
         "header": [
           { "key": "Authorization", "value": "Bearer {{accessToken}}" },
           { "key": "X-API-Key", "value": "{{aiApiKey}}" },
-          { "key": "Idempotency-Key", "value": "postman-ai-{{$guid}}" },
+          { "key": "Idempotency-Key", "value": "postman-ai-{{aiRequestId}}" },
           { "key": "Content-Type", "value": "application/json" }
         ],
         "body": { "mode": "raw", "raw": "{\n  \"question\": \"Analisis pengeluaran saya dan berikan saran yang realistis.\",\n  \"period\": \"{{period}}\",\n  \"answer_length\": \"normal\"\n}", "options": { "raw": { "language": "json" } } },
@@ -55,11 +80,17 @@
     },
     {
       "name": "GET AI Usages",
-      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "X-API-Key", "value": "{{aiApiKey}}" }], "url": "{{baseUrl}}/ai/usages?limit=10&offset=0" }
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "X-API-Key", "value": "{{aiApiKey}}" }], "url": "{{baseUrl}}/ai/usages?period={{usageMonth}}&sort_by=createdAt&sort=desc&limit=10&offset=0" }
     },
     {
       "name": "GET AI Usage Summary",
-      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "X-API-Key", "value": "{{aiApiKey}}" }], "url": "{{baseUrl}}/ai/usage-summary?period={{period}}" }
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Rekap sama dengan debit ledger', () => { const data = pm.response.json().data; pm.expect(data.ledger_matches).to.eql(true); pm.expect(data.total_tokens).to.eql(data.ledger_debit); });"
+        ] }
+      }],
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "X-API-Key", "value": "{{aiApiKey}}" }], "url": "{{baseUrl}}/ai/usage-summary?period={{usageMonth}}" }
     },
     {
       "name": "Admin — Reconcile Expired Reservations",

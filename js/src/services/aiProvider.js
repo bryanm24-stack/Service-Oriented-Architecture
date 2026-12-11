@@ -34,7 +34,7 @@ function providerError(error, provider) {
   const detail = error.response?.data?.error;
   const reasons = Array.isArray(detail?.details) ? detail.details.map(item => item.reason) : [];
   const name = provider === 'gemini' ? 'Gemini' : 'Provider AI';
-  const timeout = status === 408 || ['ECONNABORTED','ETIMEDOUT','ERR_CANCELED'].includes(error.code);
+  const timeout = status === 408 || status === 504 || ['ECONNABORTED','ETIMEDOUT','ERR_CANCELED'].includes(error.code);
   const rejected = (!timeout && status >= 400 && status < 500) ||
     ['ECONNREFUSED','ENOTFOUND','EAI_AGAIN'].includes(error.code);
   let message = name + ' tidak memberikan hasil yang dapat dipastikan. Periksa riwayat kuota sebelum mencoba lagi.';
@@ -50,7 +50,7 @@ function providerError(error, provider) {
     ? 'Kuota atau batas permintaan Gemini tercapai. Periksa Usage di Google AI Studio, lalu tunggu kuota tersedia.'
     : 'Kuota atau batas permintaan provider AI tercapai. Periksa penggunaan provider.';
   const mapped = new Error(message);
-  mapped.status = status === 429 ? 429 : 502;
+  mapped.status = timeout ? 504 : status === 429 ? 429 : 502;
   mapped.expose = true;
   mapped.definitive = rejected;
   mapped.ambiguous = !rejected;

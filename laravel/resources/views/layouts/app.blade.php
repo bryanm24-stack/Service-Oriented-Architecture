@@ -19,6 +19,7 @@
     <script src="{{ asset('assets/navigation.v1.js') }}" defer></script>
     <script src="{{ asset('assets/category.v1.js') }}" defer></script>
     <script src="{{ asset('assets/payment-watch.v1.js') }}" defer></script>
+    @stack('head')
 </head>
 
 <body @if(session('recurring_recorded')) data-recurring-recorded @endif>

@@ -22,11 +22,11 @@ const writeLedger = async ({ userId, eventKey, purchaseId = null, type, status =
   reserved_after: safe(wallet.reserved_tokens).toString(), balance_after: safe(wallet.available_tokens).toString(), reason,
 }, { transaction });
 
-const reserve = async ({ userId, idempotencyKey, promptHash, reserveTokens, provider, model }) => sequelize.transaction(async (transaction) => {
+const reserve = async ({ userId, idempotencyKey, promptHash, legacyPromptHash, reserveTokens, provider, model }) => sequelize.transaction(async (transaction) => {
   await User.findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE }).then((user) => { if (!user) throw httpError(401, 'Akun tidak tersedia'); });
   const existing = await AIUsage.findOne({ where: { user_id: userId, idempotency_key: idempotencyKey }, transaction, lock: transaction.LOCK.UPDATE });
   if (existing) {
-    if (existing.prompt_hash !== promptHash) throw httpError(409, 'Idempotency-Key sudah digunakan untuk permintaan berbeda');
+    if (existing.prompt_hash !== promptHash && existing.prompt_hash !== legacyPromptHash) throw httpError(409, 'Idempotency-Key sudah digunakan untuk permintaan berbeda');
     return { usage: existing, replay: true };
   }
   const wallet = await ensureWallet(userId, transaction);
@@ -144,10 +144,25 @@ const jakartaDateRange = (startDate, endDate) => ({
   ...(endDate ? { [Op.lt]: new Date(new Date(`${endDate}T00:00:00+07:00`).getTime() + 86400000) } : {}),
 });
 
-const usageList = async ({ userId, limit, offset, status, startDate, endDate }) => {
-  const where = { user_id: userId, ...(status ? { status } : {}), ...(startDate || endDate ? { createdAt: jakartaDateRange(startDate, endDate) } : {}) };
-  const { rows, count } = await AIUsage.findAndCountAll({ where, limit, offset, order: [['id', 'DESC']], attributes: { exclude: ['prompt_hash', 'response_text'] } });
-  return { rows, count };
+const monthRange = period => {
+  const [year, month] = period.split('-').map(Number);
+  const bound = index => new Date(Date.UTC(year, index, 1) - 7 * 3600000);
+  return { start: bound(month - 1), end: bound(month) };
+};
+
+const usageList = async ({ userId, limit, offset, status, period, startDate, endDate,
+  sortBy = 'createdAt', sort = 'DESC' }) => {
+  const where = { user_id: userId };
+  if (status) where.status = status;
+  if (period) {
+    const { start, end } = monthRange(period);
+    where.createdAt = { [Op.gte]: start, [Op.lt]: end };
+  } else if (startDate || endDate) where.createdAt = jakartaDateRange(startDate, endDate);
+  return AIUsage.findAndCountAll({
+    where, limit, offset, order: [[sortBy, sort], ['id', sort]],
+    attributes: { exclude: ['prompt_hash', 'response_text', 'idempotency_key'] },
+    include: [{ model: User, as: 'user', attributes: ['id'], required: true }],
+  });
 };
 
 const ledgerList = async ({ userId, limit, offset, type, startDate, endDate }) => {
@@ -156,4 +171,4 @@ const ledgerList = async ({ userId, limit, offset, type, startDate, endDate }) =
   return { rows, count };
 };
 
-module.exports = { reserve, markDispatched, commitUsage, release, grantPurchase, markNeedsReconciliation, recoverExpiredReservations, walletSummary, usageList, ledgerList, MAX_TOKENS };
+module.exports = { monthRange, reserve, markDispatched, commitUsage, release, grantPurchase, markNeedsReconciliation, recoverExpiredReservations, walletSummary, usageList, ledgerList, MAX_TOKENS };

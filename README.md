@@ -6,6 +6,17 @@ Lihat [panduan Gemini](Panduan_Gemini.md) untuk konfigurasi AI dan [panduan biay
 
 Laravel/Blade menyajikan web dan PWA di **http://127.0.0.1:8000**. Express di port **3001** menangani login, MySQL/MariaDB, transaksi, pembelian dan pembayaran. Ini proyek lengkap; tidak perlu memasang patch lain.
 
+## SOA-20261129-18 · Dashboard dan penggunaan AI
+
+Buka **Ringkasan** untuk melihat arus kas, kategori pengeluaran, anggaran dan tiga tagihan terbuka pertama sesuai bulan WIB. Saldo token menunjukkan kondisi saat ini. Laravel meminta `GET /api/v1/transactions/summary?view=dashboard&period=YYYY-MM` untuk akun yang masuk. Grafik dan kartu menggunakan seluruh transaksi bulan itu. Daftar terbaru menampilkan lima baris.
+
+Di **AI & Token**, beli paket dan tunggu status terverifikasi. Buka **Analisis AI**, pilih bulan transaksi, lalu lihat **Kuota & pemakaian** pada bulan permintaan. Aplikasi mengelola kunci sesi. Siapkan `GEMINI_API_KEY` dan `MIDTRANS_SERVER_KEY` sandbox di `js/.env` sebelum menjalankan server.
+
+- `GET /api/v1/ai/usages` menerima `period` atau rentang `start_date` dan `end_date`, serta `status`, `sort_by`, `sort`, `limit` dan `offset`. Pilihan urutan mencakup `createdAt`, `input_tokens`, `output_tokens` dan `actual_tokens`.
+- `GET /api/v1/ai/usage-summary?period=YYYY-MM` mencocokkan debit tiap permintaan selesai dengan ledger. Kuota tertahan untuk pemeriksaan tampil terpisah.
+- Untuk menguji replay lewat Postman, gunakan koleksi dan environment `postman/ProjectSOA-AI-Wallet` di folder utama. Isi accessToken dari login dan jalankan Issue AI API Key. Ulangi Analyze dengan badan identik. Kosongkan variabel koleksi `aiRequestId` hanya saat memulai analisis baru. Penerbitan key baru menonaktifkan key sebelumnya.
+- Jalankan `npm run test:mysql` dari `js` untuk tes dengan database lokal sementara dan respons provider simulasi. Hasil dan batas uji tersedia di [bukti 11 Desember 2026](evidence/SOA-20261129-18/hasil.json).
+
 ## Mulai di Windows / Laragon
 
 1. Hentikan server lama dengan Ctrl+C, aktifkan MySQL di Laragon, lalu ekstrak ZIP ke **folder baru**. Untuk upgrade, cadangkan database dan gunakan nama database yang sama. Tidak perlu mengimpor ulang SQL.

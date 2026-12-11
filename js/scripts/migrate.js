@@ -157,6 +157,10 @@ const main = async () => {
       INDEX idx_ai_usage_status_expiry (status, reservation_expires_at),
       CONSTRAINT fk_ai_usage_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE CASCADE
     ) ENGINE=InnoDB`);
+    for (const field of ['provider_total_tokens', 'thinking_tokens', 'cache_tokens', 'tool_tokens']) {
+      await addColumn('ai_usages', field, 'INT UNSIGNED NULL');
+    }
+    await addColumn('ai_usages', 'dispatch_started_at', 'DATETIME NULL');
     const [apiKeyIndex] = await connection.query("SHOW INDEX FROM api_clients WHERE Key_name = 'uq_api_client_key_hash'");
     if (!apiKeyIndex.length) await connection.query('ALTER TABLE api_clients ADD UNIQUE KEY uq_api_client_key_hash (key_hash)');
     await connection.query(`INSERT INTO api_tiers (name, rate_limit, window_seconds, is_active)

@@ -1,0 +1,295 @@
+{
+  "milestone": "SOA-20261129-18",
+  "tanggal_WIB": "2026-12-11",
+  "runtime": "Express + Sequelize (dialek mysql), MariaDB 11.8, Laravel Blade, PHP 8.4, Chart.js 4.4.9",
+  "alur_akun_uji": {
+    "langkah": [
+      "Registrasi, login lalu terbitkan API key lewat REST lokal",
+      "Ambil paket aktif dan buat order DEMO Rutin dari API",
+      "BCA VA di Midtrans Sandbox dan pembayaran melalui simulator",
+      "Sinkronkan status dua kali, cek kredit wallet",
+      "Login kembali pada akun yang sama dan terbitkan ulang key sesi",
+      "Analisis menggunakan adapter Gemini simulasi, ulangi dengan kunci idempotensi yang sama dan periksa rekap"
+    ],
+    "midtrans_sandbox": {
+      "pembuatan": {
+        "utc": "2026-12-10T18:10:18.367847+00:00",
+        "http": 200,
+        "status_code": "201",
+        "status": "pending"
+      },
+      "simulator": "BCA VA success",
+      "inquiry": {
+        "http": 200,
+        "status": "settlement",
+        "amount": "65000.00",
+        "order_tail": "08e4f0",
+        "utc": "2026-12-10T18:14:06.227861+00:00"
+      },
+      "status_lokal": "paid",
+      "saldo_sebelum": {
+        "balance": "0",
+        "available_tokens": "0",
+        "reserved_tokens": "0",
+        "total_tokens": "0"
+      },
+      "saldo_sesudah": {
+        "balance": "5000",
+        "available_tokens": "5000",
+        "reserved_tokens": "0",
+        "total_tokens": "5000"
+      },
+      "sesudah_sinkronisasi_ulang": {
+        "balance": "5000",
+        "available_tokens": "5000",
+        "reserved_tokens": "0",
+        "total_tokens": "5000"
+      }
+    },
+    "analisis_simulasi": {
+      "order_tail": "08e4f0",
+      "ai": "Gemini adapter fixture",
+      "usage": {
+        "id": "1",
+        "status": "completed",
+        "input_tokens": 420,
+        "output_tokens": 60,
+        "provider_total_tokens": 480,
+        "actual_tokens": 480,
+        "reserved_tokens": 873,
+        "thinking_tokens": 3,
+        "cache_tokens": null,
+        "tool_tokens": null,
+        "createdAt": "2026-12-11T01:32:35.000Z",
+        "completed_at": "2026-12-11T01:32:35.000Z"
+      },
+      "after": {
+        "balance": "4520",
+        "available_tokens": "4520",
+        "reserved_tokens": "0",
+        "total_tokens": "4520"
+      },
+      "after_replay": {
+        "balance": "4520",
+        "available_tokens": "4520",
+        "reserved_tokens": "0",
+        "total_tokens": "4520"
+      },
+      "summary": {
+        "period": "2026-12",
+        "requests": 1,
+        "input_tokens": 420,
+        "output_tokens": 60,
+        "total_tokens": 480,
+        "ledger_debit": 480,
+        "ledger_matches": true
+      }
+    }
+  },
+  "gemini_asli_terpisah": {
+    "utc": "2026-12-10T18:05:54.870920+00:00",
+    "provider": "Gemini",
+    "model": "gemini-3.5-flash-lite",
+    "maxOutputTokens": 128,
+    "synthetic_input": true,
+    "http": 200,
+    "promptTokenCount": 23,
+    "candidatesTokenCount": 2,
+    "totalTokenCount": 25,
+    "response_received": true,
+    "verified": true
+  },
+  "uji_adapter_dan_db": {
+    "sumber": "js/tests/ai-flow-mysql.test.js",
+    "saldo_awal": 12000,
+    "metadata_simulasi": [
+      {
+        "skenario": "input panjang, output pendek",
+        "input": 1600,
+        "output": 12,
+        "debit": 1612
+      },
+      {
+        "skenario": "input pendek, output panjang",
+        "input": 210,
+        "output": 380,
+        "debit": 590
+      }
+    ],
+    "saldo_setelah_dua_debit": 9798,
+    "debit_ledger": 2202,
+    "http": {
+      "kunci_aplikasi_salah": 403,
+      "prompt_6001_karakter": 400,
+      "saldo_kurang": 409,
+      "provider_rate_limit": 429,
+      "batas_api_lokal": 429,
+      "kunci_provider_salah": 502,
+      "timeout": 504,
+      "koneksi_terputus": 502,
+      "usage_tidak_lengkap": 502,
+      "gagal_insert_debit": 503,
+      "replay_ambigu": 409
+    },
+    "reservasi": "Penolakan definitif mengembalikan reservasi. Timeout, reset koneksi, metadata tidak lengkap dan rollback debit menahan reservasi untuk rekonsiliasi. Jumlah tersedia ditambah tertahan tetap 9798.",
+    "subtests": [
+      "✔ no credit for invalid key, oversized prompt, insufficient funds or duplicate settlement (261.468522ms)",
+      "✔ long/short, short/long, simultaneous replay, changed context and changed body (331.65185ms)",
+      "✔ failed requests release funds, ambiguous requests remain held without debit (932.471418ms)",
+      "✔ WIB usage, stable pagination, ledger verification and API rate limit (344.427674ms)",
+      "✔ a failed ledger insert rolls back the debit and isolates the ambiguous request (145.210974ms)",
+      "✔ owner and period isolation, WIB midnight, dashboard totals match list (172.614245ms)"
+    ]
+  },
+  "browser": {
+    "chromium": "137.0.7151.0",
+    "utc": "2026-12-11T01:43:26.931Z",
+    "providers": "Snap, status and AI fixtures",
+    "checks": [
+      "login",
+      "catalog",
+      "checkout",
+      "manipulated redirect still pending",
+      "automatic verification",
+      "5000 -> 4520",
+      "usage vs ledger",
+      "tips",
+      "PDF",
+      "desktop",
+      "mobile 390px",
+      "November WIB boundary",
+      "October empty charts and usage",
+      "wallet available after tips & PDF"
+    ],
+    "pdfBytes": 1915,
+    "charts": [
+      [
+        5300000,
+        2148000
+      ],
+      [
+        2148000
+      ]
+    ],
+    "errors": []
+  },
+  "dashboard_sebelum_pembelian_akun_browser": {
+    "label": "Arus kas tercatat",
+    "timezone": "Asia/Jakarta",
+    "filters": {
+      "period": "2026-12"
+    },
+    "total_transactions": 10,
+    "income": "5300000.00",
+    "expense": "2148000.00",
+    "difference": "3152000.00",
+    "budget": {
+      "id": 4,
+      "allocated": "1600000.00",
+      "spent": "1300000.00",
+      "remaining": "300000.00"
+    },
+    "trend": [
+      {
+        "date": "2026-12-01",
+        "income": "4200000.00",
+        "expense": "0.00"
+      },
+      {
+        "date": "2026-12-02",
+        "income": "0.00",
+        "expense": "810000.00"
+      },
+      {
+        "date": "2026-12-03",
+        "income": "0.00",
+        "expense": "180000.00"
+      },
+      {
+        "date": "2026-12-04",
+        "income": "0.00",
+        "expense": "220000.00"
+      },
+      {
+        "date": "2026-12-05",
+        "income": "0.00",
+        "expense": "195000.00"
+      },
+      {
+        "date": "2026-12-06",
+        "income": "1100000.00",
+        "expense": "0.00"
+      },
+      {
+        "date": "2026-12-08",
+        "income": "0.00",
+        "expense": "128000.00"
+      },
+      {
+        "date": "2026-12-09",
+        "income": "0.00",
+        "expense": "240000.00"
+      },
+      {
+        "date": "2026-12-10",
+        "income": "0.00",
+        "expense": "250000.00"
+      },
+      {
+        "date": "2026-12-11",
+        "income": "0.00",
+        "expense": "125000.00"
+      }
+    ],
+    "categories": [
+      {
+        "name": "Belanja uji",
+        "amount": "1300000.00"
+      },
+      {
+        "name": "Makan uji",
+        "amount": "500000.00"
+      },
+      {
+        "name": "Angkutan uji",
+        "amount": "348000.00"
+      }
+    ],
+    "wallet": {
+      "available": "0",
+      "reserved": "0"
+    },
+    "bills": [
+      {
+        "name": "Internet rumah",
+        "due_date": "2026-12-18",
+        "amount": "340000.00"
+      }
+    ]
+  },
+  "pengujian": {
+    "node": {
+      "tests": 143,
+      "pass": 143,
+      "fail": 0,
+      "skipped": 0
+    },
+    "phpunit": {
+      "tool": "phpunit",
+      "result": "passed",
+      "tests": 51,
+      "passed": 51,
+      "assertions": 398,
+      "duration_ms": 1026
+    },
+    "postman": "Skrip koleksi AI-Wallet dijalankan di Node VM dengan objek pm simulasi."
+  },
+  "batas_verifikasi": [
+    "Charge sandbox menggunakan Core API melalui klien HTTPS pengujian. Permintaan Node langsung sempat timeout. Adapter transport pengujian meneruskan permintaan status ke Midtrans melalui Python HTTPS. Identitas, nominal, status dan kredit diperiksa oleh kode backend.",
+    "Pemeriksaan memakai GET Status API asli. Webhook publik dan Snap asli di browser tidak diuji dalam sesi ini.",
+    "Uji langsung Gemini memakai pertanyaan sintetis terpisah. Debit 480 berasal dari metadata simulasi pada akun yang sebelumnya mendapat kredit sandbox. Angka 25 pada uji langsung tidak dibebankan ke wallet.",
+    "Uji Chromium menggunakan akun uji lain, data contoh tersimpan di DB, server Laravel dan Express lokal serta respons eksternal simulasi. PDF diperiksa dari HTTP 200 dan awalan %PDF-.",
+    "Pengujian berjalan pada Linux dan MariaDB. Peluncur Windows dan Postman Desktop belum dijalankan di sesi ini.",
+    "Permintaan ambigu membutuhkan pemeriksaan manual. Rekap menjumlahkan penggunaan selesai per bulan permintaan WIB dan mencocokkan debit berdasarkan ID penggunaan."
+  ]
+}

@@ -1,6 +1,6 @@
 require('dotenv').config();
 const { spawnSync } = require('node:child_process');
-const files = process.argv.includes('--recurring') ? ['tests/recurring-execution.test.js'] : ['tests/cashflow.test.js', 'tests/tokens-mysql.test.js', 'tests/ai-wallet.test.js', 'tests/bank-free-mysql.test.js', 'tests/recurring-execution.test.js'];
+const files = process.argv.includes('--recurring') ? ['tests/recurring-execution.test.js'] : ['tests/cashflow.test.js', 'tests/tokens-mysql.test.js', 'tests/ai-wallet.test.js', 'tests/ai-flow-mysql.test.js', 'tests/bank-free-mysql.test.js', 'tests/recurring-execution.test.js'];
 const result = spawnSync(process.execPath, ['--test', ...files], {
   stdio: 'inherit',
   env: { ...process.env, RUN_MYSQL_TESTS: '1' },
