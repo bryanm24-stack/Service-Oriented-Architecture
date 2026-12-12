@@ -6,7 +6,7 @@ const mysql = require('mysql2/promise');
 const crypto = require('node:crypto');
 const enabled = process.env.RUN_MYSQL_TESTS === '1';
 test(
-  'HTTP + MySQL: migrasi, auth, ownership, CRUD, ORM/raw, Budget dan arus kas nyata',
+  'HTTP + MySQL: migrasi, auth, ownership, CRUD, ORM/raw, arus kas nyata',
   { skip: !enabled, timeout: 120000 },
   async (t) => {
     const name = process.env.TEST_DB_NAME || `soa_test_${crypto.randomBytes(6).toString('hex')}`;
@@ -242,7 +242,6 @@ test(
             `/users/${a.id}`,
             `/users/${a.id}/transactions`,
             `/users/${a.id}/transactions?mode=raw`,
-            `/users/${a.id}/budgets`,
             `/users/${a.id}/subscription-status`,
           ])
             await call('GET', url, undefined, b.token, 404);
@@ -418,45 +417,6 @@ test(
           assert.equal(s.expense, '15001.30');
         },
       );
-      await t.test('Budget N:M, hanya expense, ownership seluruh CRUD/summary', async () => {
-        const payload = {
-          month: 11,
-          year: 2026,
-          budget_categories: [{ category_id: category.id, allocated_amount: '20000.00' }],
-        };
-        budget = (await call('POST', '/budgets', payload, a.token, 201)).data.data;
-        assert.equal(budget.user_id, a.id);
-        const summary = (
-          await call('GET', `/budgets/${budget.budget_id}/summary`, undefined, a.token, 200)
-        ).data.data;
-        assert.equal(summary.total_spent, '15001.30');
-        assert.equal(summary.total_remaining, '4998.70');
-        await call('POST', '/budgets', payload, a.token, 409);
-        for (const url of [
-          `/budgets/${budget.budget_id}`,
-          `/budgets/${budget.budget_id}/summary`,
-          `/budgets?user_id=${a.id}`,
-        ])
-          await call('GET', url, undefined, b.token, 404);
-        await call('PATCH', `/budgets/${budget.budget_id}`, { month: 12 }, b.token, 404);
-        await call('PUT', `/budgets/${budget.budget_id}`, payload, b.token, 404);
-        await call('DELETE', `/budgets/${budget.budget_id}`, undefined, b.token, 404);
-        assert.equal((await call('GET', '/budgets', undefined, b.token, 200)).data.data.length, 0);
-        await call(
-          'PUT',
-          `/budgets/${budget.budget_id}`,
-          { ...payload, user_id: b.id },
-          a.token,
-          403,
-        );
-        await call('PUT', `/budgets/${budget.budget_id}`, payload, a.token, 200);
-        await call('PATCH', `/budgets/${budget.budget_id}`, { year: 2027 }, a.token, 200);
-        await call('PATCH', `/budgets/${budget.budget_id}`, { year: 2026 }, a.token, 200);
-        assert.equal(
-          (await call('GET', `/users/${a.id}/budgets`, undefined, a.token, 200)).data.data.length,
-          1,
-        );
-      });
       await t.test(
         'Edit type, kategori, PUT/PATCH dan total selalu berubah dari database',
         async () => {
@@ -472,11 +432,6 @@ test(
           ).data.data;
           assert.equal(s.income, '115000.30');
           assert.equal(s.expense, '1.20');
-          assert.equal(
-            (await call('GET', `/budgets/${budget.budget_id}/summary`, undefined, a.token, 200))
-              .data.data.total_spent,
-            '1.20',
-          );
           await call(
             'PATCH',
             `/transactions/${expense.id_transaction}`,
@@ -520,7 +475,7 @@ test(
           await call(
             'PUT',
             '/users/' + a.id,
-            { name: 'User A', email: a.email, password: a.password },
+            { name: 'User A', email: a.email },
             a.token,
             200,
           );

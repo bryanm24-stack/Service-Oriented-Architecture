@@ -1,3 +1,5 @@
+> Arsip versi sebelumnya. Kontrak dan panduan aktif: [SOA-20261214-29.md](SOA-20261214-29.md) dan [README final](../README.md). Fitur tips gratis, anggaran, Rekening & target sudah dihapus.
+
 # Milestone 30 November 2026 — Wish payments and access/session audit
 
 ## 1. Wish: confirmed cash and installment expenses

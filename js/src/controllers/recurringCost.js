@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { User, RecurringCost, RecurringOccurrence, Category, sequelize } = require('../models');
+const { User, RecurringCost, RecurringOccurrence, Category, Transaction, sequelize } = require('../models');
 const { parse, idSchema } = require('../utils/validation/resourceSchemas');
 const schemas = require('../utils/validation/recurringCostSchemas');
 const httpError = require('../utils/httpError');
@@ -13,7 +13,8 @@ const { dateParts, addPeriod, todayJakarta } = require('../services/recurringCal
 const recurring = require('../services/recurringExecution');
 const serializeOccurrence = (row) => {
   const value = row.toJSON ? row.toJSON() : row;
-  return { ...value, amount_snapshot: money(value.amount_snapshot) };
+  const actualDate=value.transaction?.createdAt ? new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value.transaction.createdAt)) : null;
+  return { ...value, amount_snapshot: money(value.amount_snapshot), transaction_date: actualDate }; 
 };
 const serialize = (row, includeOccurrences = true) => {
   const value = row.toJSON ? row.toJSON() : row;
@@ -32,7 +33,7 @@ const owned = (req, options = {}) => RecurringCost.findOne({
 });
 const include = [
   { model: Category, as: 'category', attributes: ['id', 'name', 'icon'] },
-  { model: RecurringOccurrence, as: 'occurrences', separate: true, include: [{ model: Category, as: 'snapshot_category', attributes: ['name'] }], order: [['due_date', 'ASC']] },
+  { model: RecurringOccurrence, as: 'occurrences', separate: true, include: [{ model: Category, as: 'snapshot_category', attributes: ['name'] }, {model:Transaction,as:'transaction',attributes:['id_transaction','createdAt']}], order: [['due_date', 'ASC']] },
 ];
 const previewRows = (input, count = 12, anchor = null) => {
   let date = input.next_due_date;
@@ -126,7 +127,7 @@ const listOccurrences = async (req, res) => {
   if (req.query.status === 'upcoming') where.status = { [Op.in]: ['planned', 'locked'] };
   if (req.query.status === 'paid') where.status = 'paid';
   if (row.stopped_on) where[Op.or] = [{ transaction_id: { [Op.ne]: null } }, {status:'paid'}, {due_date:{[Op.lte]:row.stopped_on}}];
-  const occurrences = await RecurringOccurrence.findAll({ where, order: [['scheduled_for', 'ASC']] });
+  const occurrences = await RecurringOccurrence.findAll({ where, include:[{model:Transaction,as:'transaction',attributes:['id_transaction','createdAt']}], order: [['scheduled_for', 'ASC']] });
   res.json({ success: true, data: occurrences.map(serializeOccurrence) });
 };
 const updateOccurrence = async (req, res) => {

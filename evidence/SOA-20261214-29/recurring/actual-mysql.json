@@ -1,0 +1,383 @@
+{
+  "date": "2026-12-12",
+  "mode": "Real MariaDB/InnoDB + HTTP; fake business clock only; no payment/AI provider",
+  "checks": [
+    {
+      "name": "Expected totals fixed before calls: salary, expense, tiny decimals and every 2 months",
+      "status": "passed"
+    },
+    {
+      "name": "Run twice and concurrent workers do not duplicate income or expense",
+      "status": "passed"
+    },
+    {
+      "name": "Edit salary to business and amount; original income snapshot remains intact",
+      "status": "passed"
+    },
+    {
+      "name": "Pause skips missed months; resume and delete keep actual transactions",
+      "status": "passed"
+    },
+    {
+      "name": "Failed occurrence write rolls back inserted transaction and cursor; retry parallel inserts once",
+      "status": "passed"
+    },
+    {
+      "name": "Compatibility migration requires review and never retroactively posts old unpaid history",
+      "status": "passed"
+    },
+    {
+      "name": "Owned preview preserves day 31 when February cursor has clamped; cannot inspect another owner",
+      "status": "passed"
+    },
+    {
+      "name": "Moved pending date is processed even before canonical cursor; large decimal remains exact",
+      "status": "passed"
+    },
+    {
+      "name": "Actual background worker catches up 32 days across batches without manual endpoint",
+      "status": "passed"
+    },
+    {
+      "name": "Demo accounts, private categories, wallets, wishes and seeding twice without duplication",
+      "status": "passed"
+    }
+  ],
+  "comparisons": [
+    {
+      "label": "Default mode",
+      "expected": "automatic",
+      "actual": "automatic",
+      "pass": true
+    },
+    {
+      "label": "Income due recorded",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "label": "Electric next canonical date",
+      "expected": "2027-02-10",
+      "actual": "2027-02-10",
+      "pass": true
+    },
+    {
+      "label": "Dashboard income",
+      "expected": "5000000.01",
+      "actual": "5000000.01",
+      "pass": true
+    },
+    {
+      "label": "Dashboard expense",
+      "expected": "600000.05",
+      "actual": "600000.05",
+      "pass": true
+    },
+    {
+      "label": "Dashboard surplus",
+      "expected": "4399999.96",
+      "actual": "4399999.96",
+      "pass": true
+    },
+    {
+      "label": "ORM/raw identical entries",
+      "expected": 5,
+      "actual": 5,
+      "pass": true
+    },
+    {
+      "label": "PDF dataset expense total",
+      "expected": "600000.05",
+      "actual": "600000.05",
+      "pass": true
+    },
+    {
+      "label": "PDF dataset count",
+      "expected": 3,
+      "actual": 3,
+      "pass": true
+    },
+    {
+      "label": "WIB date stored in UTC instant",
+      "expected": "2026-11-30T17:00:00.000Z",
+      "actual": "2026-11-30T17:00:00.000Z",
+      "pass": true
+    },
+    {
+      "label": "Parallel runs after create",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "Transaction count unchanged",
+      "expected": 5,
+      "actual": 5,
+      "pass": true
+    },
+    {
+      "label": "Original salary name",
+      "expected": "Salary",
+      "actual": "Salary",
+      "pass": true
+    },
+    {
+      "label": "Original salary amount",
+      "expected": "5000000.00",
+      "actual": "5000000.00",
+      "pass": true
+    },
+    {
+      "label": "Next name",
+      "expected": "Pendapatan bisnis",
+      "actual": "Pendapatan bisnis",
+      "pass": true
+    },
+    {
+      "label": "Next amount",
+      "expected": "6000000.01",
+      "actual": "6000000.01",
+      "pass": true
+    },
+    {
+      "label": "January income",
+      "expected": "6000000.01",
+      "actual": "6000000.01",
+      "pass": true
+    },
+    {
+      "label": "Historical type unchanged",
+      "expected": "income",
+      "actual": "income",
+      "pass": true
+    },
+    {
+      "label": "Future type changed",
+      "expected": "expense",
+      "actual": "expense",
+      "pass": true
+    },
+    {
+      "label": "Resume keeps canonical month day",
+      "expected": "2027-05-01",
+      "actual": "2027-05-01",
+      "pass": true
+    },
+    {
+      "label": "No charges for paused months",
+      "expected": 2,
+      "actual": 2,
+      "pass": true
+    },
+    {
+      "label": "Due settled once before deletion",
+      "expected": 3,
+      "actual": 3,
+      "pass": true
+    },
+    {
+      "label": "Archive still available with income history",
+      "expected": "5000000.00",
+      "actual": "5000000.00",
+      "pass": true
+    },
+    {
+      "label": "Rollback inserted transaction count",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "label": "Rollback cursor",
+      "expected": "2026-12-12",
+      "actual": "2026-12-12",
+      "pass": true
+    },
+    {
+      "label": "Rollback occurrence insert",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "Parallel retry processed exactly one",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "label": "Retry occurrence count",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "label": "Retry transaction count",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "label": "No legacy unpaid converted to actual",
+      "expected": 10,
+      "actual": 10,
+      "pass": true
+    },
+    {
+      "label": "Past unrecorded confirmation discarded",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "Reviewed future snapshot",
+      "expected": "income",
+      "actual": "income",
+      "pass": true
+    },
+    {
+      "label": "Large automatic amount",
+      "expected": "9999999999999.99",
+      "actual": "9999999999999.99",
+      "pass": true
+    },
+    {
+      "label": "Moved occurrence posted only once",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "label": "Worker startup + bounded catchup",
+      "expected": 32,
+      "actual": 32,
+      "pass": true
+    },
+    {
+      "label": "Unique worker occurrence count",
+      "expected": 32,
+      "actual": 32,
+      "pass": true
+    },
+    {
+      "label": "Original earliest financial date",
+      "expected": "2026-11-01",
+      "actual": "2026-11-01",
+      "pass": true
+    },
+    {
+      "label": "Fresh demo accounts",
+      "expected": 4,
+      "actual": 4,
+      "pass": true
+    },
+    {
+      "label": "Fresh demo rules",
+      "expected": 28,
+      "actual": 28,
+      "pass": true
+    },
+    {
+      "label": "Second seed added accounts",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "Second seed added manual transactions",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "Second seed added rules",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    }
+  ],
+  "financial_snapshot": {
+    "dashboard": {
+      "label": "Arus kas tercatat",
+      "income": "5000000.01",
+      "expense": "600000.05",
+      "difference": "4399999.96",
+      "total_transactions": 5,
+      "timezone": "Asia/Jakarta",
+      "filters": {
+        "period": "2026-12",
+        "start_date": null,
+        "end_date": null,
+        "type": null,
+        "category_id": null,
+        "search": ""
+      }
+    },
+    "report": {
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "count": 3,
+      "total": "600000.05",
+      "entries": [
+        {
+          "id": 2,
+          "occurrence": 13,
+          "amount": "500000.00",
+          "date": "2026-12-10",
+          "category": "Automatic main",
+          "note": "Token listrik · Otomatis 2026-12-10"
+        },
+        {
+          "id": 4,
+          "occurrence": null,
+          "amount": "100000.03",
+          "date": "2026-12-12",
+          "category": "Automatic main",
+          "note": "Controlled decimal"
+        },
+        {
+          "id": 5,
+          "occurrence": null,
+          "amount": "0.02",
+          "date": "2026-12-12",
+          "category": "Automatic main",
+          "note": "Controlled decimal"
+        }
+      ]
+    }
+  },
+  "rollback": {
+    "transaction_count_before": 9,
+    "transaction_count_after_failed": 9,
+    "retry_processed": 1,
+    "transaction_id": 11
+  },
+  "demo": {
+    "first": {
+      "accounts": 4,
+      "manual_transactions": 104,
+      "rules": 28,
+      "wishes": 12,
+      "orders": 12
+    },
+    "second": {
+      "accounts": 0,
+      "manual_transactions": 0,
+      "rules": 0,
+      "wishes": 0,
+      "orders": 0
+    },
+    "counts": {
+      "User": 9,
+      "Transaction": 231,
+      "RecurringCost": 35,
+      "RecurringOccurrence": 148,
+      "Wish": 12,
+      "WishPayment": 12,
+      "TokenLedger": 4,
+      "TokenPurchase": 12
+    }
+  },
+  "status": "passed"
+}

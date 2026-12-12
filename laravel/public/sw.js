@@ -1,9 +1,12 @@
 'use strict';
-const CACHE_NAME = 'projectsoa-pwa-shell-v13-automatic-recurring';
+const CACHE_NAME = 'projectsoa-pwa-shell-v14-final29-profile-theme';
 const STATIC_ASSETS = [
     '/offline.html',
     '/assets/app.v1.css',
     '/assets/app.v1.js',
+    '/assets/theme.v1.js',
+    '/assets/theme.v1.css',
+    '/assets/profile.v1.css',
     '/assets/category.v1.js',
     '/assets/payment-watch.v1.js',
     '/assets/navigation.v1.css',

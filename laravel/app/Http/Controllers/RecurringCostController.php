@@ -26,7 +26,7 @@ class RecurringCostController extends Controller
         $today=now('Asia/Jakarta')->toDateString();
         $history=$recurring->flatMap(fn($rule)=>collect($rule['occurrences'] ?? [])->filter(fn($o)=>!empty($o['transaction_id']))
             ->map(fn($o)=>[...$o,'rule_id'=>$rule['id_recurring_cost'],'rule_name'=>$o['name_snapshot'] ?? $rule['name'],'type'=>$o['type_snapshot'] ?? $rule['type'] ?? 'expense']))
-            ->sortByDesc(fn($o)=>$o['due_date'].'-'.str_pad((string)$o['id_occurrence'],12,'0',STR_PAD_LEFT))->take(50);
+            ->sortByDesc(fn($o)=>($o['transaction_date'] ?? $o['due_date']).'-'.str_pad((string)$o['id_occurrence'],12,'0',STR_PAD_LEFT))->take(50);
         $tab=$filters['tab'] ?? 'rules';
         return view('recurring.index',compact('recurring','history','filters','today','tab'));
     }

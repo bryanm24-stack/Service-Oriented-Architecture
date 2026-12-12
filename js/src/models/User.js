@@ -42,6 +42,7 @@ const User = sequelize.define(
       allowNull: false,
       defaultValue: 'user',
     },
+    theme: { type: DataTypes.ENUM('system','light','dark'), allowNull: false, defaultValue: 'system' },
     profile_info: {
       type: DataTypes.VIRTUAL,
       get() {

@@ -1,0 +1,58 @@
+{
+  "release": "Final Kenneth29",
+  "prepared_on": "2026-12-13",
+  "milestone": "SOA-20261214-29",
+  "source_release": "ProjectSOA_Automatic_v2_Lengkap.zip v0",
+  "unit": {
+    "passed": 53,
+    "skipped_database_scenarios": 10,
+    "failed": 0
+  },
+  "database_suite": {
+    "passed": 86,
+    "failed": 0
+  },
+  "laravel": {
+    "tool": "phpunit",
+    "result": "passed",
+    "tests": 66,
+    "passed": 66,
+    "assertions": 520,
+    "duration_ms": 1578
+  },
+  "newman": {
+    "requests": 177,
+    "assertions": 229,
+    "failed": 0
+  },
+  "method_path_presence": {
+    "covered": 79,
+    "total": 79
+  },
+  "real_http_smoke": {
+    "passed": 9,
+    "failed": 0
+  },
+  "pdf": {
+    "file": "Laporan_Kenneth29.pdf",
+    "extracted_total": "Rp410.000,22",
+    "expense_count": 7
+  },
+  "browser_visual": {
+    "status": "blocked",
+    "reason": "Remote local access returned 401 Missing or invalid bearer token. No screenshot or phone-layout pass is claimed."
+  },
+  "provider_real": {
+    "status": "not_executed",
+    "note": "Local suites disable real provider keys; provider behavior is isolated or mocked."
+  },
+  "windows_launcher": {
+    "status": "reviewed",
+    "note": "Runtime tests ran on Linux; .bat execution is not available here."
+  },
+  "recurring_newman": {
+    "requests": 22,
+    "assertions": 36,
+    "failed": 0
+  }
+}

@@ -21,7 +21,7 @@ class BankTipsTest extends TestCase {
   $this->signed()->get('/app/bank')->assertStatus(410)->assertSee('Gunakan transaksi manual')->assertSee('Catat pengeluaran')->assertDontSee('Bank &amp; mutasi', false);
  }
  public function test_tips_does_not_call_ai_or_wallet(): void {
-  $this->signed()->get('/app/tips?period=2026-11')->assertOk()->assertSee('Tidak memakai kuota AI')->assertSee('Data belum lengkap')->assertSee('Tambah pemasukan');
+  $this->signed()->get('/app/tips?period=2026-11')->assertStatus(410)->assertSee('Fitur ini telah dihapus');
   Http::assertNotSent(fn($r)=>str_contains($r->url(),'/ai/')||str_contains($r->url(),'token-wallet'));
  }
 }

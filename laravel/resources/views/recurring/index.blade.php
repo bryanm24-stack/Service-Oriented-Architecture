@@ -38,7 +38,7 @@
                 @php
                     $id=$rule['id_recurring_cost'];$archived=!empty($rule['deletedAt']);$auto=($rule['execution_mode'] ?? 'confirmation')==='automatic';
                     $finished=$rule['completed'] ?? (!empty($rule['end_date']) && $rule['next_due_date']>$rule['end_date']);
-                    $state=$archived?'archived':(!$auto?'review':($rule['status']==='paused'?'paused':($finished?'completed':'active')));
+                    $state=$archived?'archived':($rule['status']==='paused'?'paused':($finished?'completed':(!$auto?'review':'active')));
                     $income=($rule['type'] ?? 'expense')==='income';
                 @endphp
                 <tr><td><div class="rec-rule-name"><span class="rec-direction {{ $income?'is-income':'is-expense' }}" aria-hidden="true">{{ $income?'↙':'↗' }}</span><div><a href="{{ route('recurring.show',$id) }}">{{ $rule['name'] }}</a><span>{{ $income?'Pemasukan':'Pengeluaran' }} · {{ $rule['category']['name'] ?? 'Tanpa kategori' }}</span></div></div></td>
@@ -53,7 +53,7 @@
         </div>
         @else
         <div class="rec-table-wrap" tabindex="0" role="region" aria-label="Riwayat transaksi yang tercatat"><table class="rec-table"><thead><tr><th>Tanggal transaksi</th><th>Nama saat dicatat</th><th>Jenis</th><th>Nominal</th><th>Sumber</th><th>Referensi</th></tr></thead><tbody>
-        @forelse($history as $entry)<tr><td class="rec-date">{{ \Carbon\CarbonImmutable::parse($entry['due_date'],'Asia/Jakarta')->locale('id')->translatedFormat('d M Y') }}</td><td>{{ $entry['rule_name'] }}</td><td><span class="rec-kind {{ $entry['type']==='income'?'is-income':'is-expense' }}">{{ $entry['type']==='income'?'Pemasukan':'Pengeluaran' }}</span></td><td class="rec-amount">{{ \App\Support\Money::displayDecimal((string)$entry['amount_snapshot']) }}</td><td>{{ !empty($entry['recorded_automatically'])?'Otomatis':'Konfirmasi sebelumnya' }}</td><td><a href="{{ route('expenses.receipt',$entry['transaction_id']) }}">#{{ $entry['transaction_id'] }}</a></td></tr>
+        @forelse($history as $entry)<tr><td class="rec-date">{{ \Carbon\CarbonImmutable::parse($entry['transaction_date'] ?? $entry['due_date'],'Asia/Jakarta')->locale('id')->translatedFormat('d M Y') }}</td><td>{{ $entry['rule_name'] }}</td><td><span class="rec-kind {{ $entry['type']==='income'?'is-income':'is-expense' }}">{{ $entry['type']==='income'?'Pemasukan':'Pengeluaran' }}</span></td><td class="rec-amount">{{ \App\Support\Money::displayDecimal((string)$entry['amount_snapshot']) }}</td><td>{{ !empty($entry['recorded_automatically'])?'Otomatis':'Konfirmasi pembayaran' }}</td><td><a href="{{ route('expenses.receipt',$entry['transaction_id']) }}">#{{ $entry['transaction_id'] }}</a></td></tr>
         @empty<tr><td colspan="6"><div class="rec-empty"><h2>Belum ada pencatatan</h2><p>Transaksi akan muncul di sini saat jadwalnya tiba.</p></div></td></tr>@endforelse
         </tbody></table></div>
         @endif

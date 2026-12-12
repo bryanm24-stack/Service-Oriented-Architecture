@@ -1,3 +1,4 @@
+// Legacy storage retained for additive migrations and historical foreign keys; no active feature API.
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../databases/connection');
 

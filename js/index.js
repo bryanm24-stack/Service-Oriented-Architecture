@@ -37,13 +37,12 @@ app.use('/api/v1/ai', require('./src/middlewares/aiApiKey').verifyOwnedApiKey, r
 app.use('/api/v1', routes.transactionRouter);
 app.use('/api/v1/users', routes.userRouter);
 app.use('/api/v1/categories', routes.categoryRouter);
-app.use('/api/v1/budgets', routes.budgetRouter);
+
 app.use('/api/v1', require('./src/routes/tokens'));
-app.get('/api/v1/recommendations/free', require('./src/utils/asyncHandler')(require('./src/controllers/recommendations').free));
 app.use('/api/v1/bank', (req, res) => res.status(410).json({
   msg: 'Fitur bank dan impor mutasi sudah dihentikan. Catat pemasukan/pengeluaran secara manual melalui /api/v1/transactions.',
 }));
-app.use('/api/v1', require('./src/routes/planning'));
+app.use('/api/v1', require('./src/routes/retired'));
 app.use('/api/v1/wishes', require('./src/routes/wish'));
 app.use('/api/v1/reports', require('./src/routes/reportRoutes'));
 app.use('/api/v1/recurring-costs', routes.recurringCostRouter);

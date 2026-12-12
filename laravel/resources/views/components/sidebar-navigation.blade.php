@@ -4,14 +4,11 @@
         [
             'label' => 'Keuangan',
             'icon' => 'wallet',
-            'patterns' => ['expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'planning.*', 'recurring.*', 'recommendations.*'],
+            'patterns' => ['expenses.*', 'categories.*', 'wishes.*', 'recurring.*'],
             'items' => [
-                ['label' => 'Rekening & target', 'route' => 'planning.index', 'patterns' => ['planning.*']],
                 ['label' => 'Transaksi', 'route' => 'expenses.index', 'patterns' => ['expenses.*']],
-                ['label' => 'Anggaran', 'route' => 'budgets.index', 'patterns' => ['budgets.*']],
                 ['label' => 'Wish & cicilan', 'route' => 'wishes.index', 'patterns' => ['wishes.*']],
                 ['label' => 'Transaksi berulang', 'route' => 'recurring.index', 'patterns' => ['recurring.*']],
-                ['label' => 'Tips keuangan', 'route' => 'recommendations.index', 'patterns' => ['recommendations.*']],
                 ['label' => 'Kategori', 'route' => 'categories.index', 'patterns' => ['categories.*']],
             ],
         ],
@@ -67,4 +64,5 @@
         @endforeach
     </div>
 
+    <div class="navigation-utility"><a class="navigation-link {{ request()->routeIs('profile.*')?'active':'' }}" href="{{ route('profile.edit') }}" @if(request()->routeIs('profile.*')) aria-current="page" @endif><span class="navigation-icon"><x-icon name="settings" /></span><span>Pengaturan akun</span></a></div>
 </nav>

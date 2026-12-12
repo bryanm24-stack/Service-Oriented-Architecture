@@ -1,3 +1,5 @@
+> Arsip versi sebelumnya. Kontrak dan panduan aktif: [SOA-20261214-29.md](SOA-20261214-29.md) dan [README final](../README.md). Fitur tips gratis, anggaran, Rekening & target sudah dihapus.
+
 > Arsip milestone arus kas. Untuk endpoint, hak akses, dan halaman pada rilis 7 Desember 2026, gunakan [RANCANGAN.md](../RANCANGAN.md).
 
 # Kontrak API pada milestone arus kas

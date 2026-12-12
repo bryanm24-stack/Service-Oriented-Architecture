@@ -1,0 +1,29 @@
+{
+  "as_of": "2026-12-13",
+  "period": "2026-12",
+  "account": "kenneth.soa.demo@example.com",
+  "comparisons": [
+    {
+      "name": "Demo income",
+      "expected": "6100000.00",
+      "actual": "6100000.00"
+    },
+    {
+      "name": "Demo expense",
+      "expected": "4929500.50",
+      "actual": "4929500.50"
+    },
+    {
+      "name": "Demo difference",
+      "expected": "1170499.50",
+      "actual": "1170499.50"
+    }
+  ],
+  "retired_data_created": {
+    "budget": 0,
+    "manual_account": 0,
+    "savings_goals": 0
+  },
+  "pending_confirmation": "150000.00",
+  "status": "passed"
+}

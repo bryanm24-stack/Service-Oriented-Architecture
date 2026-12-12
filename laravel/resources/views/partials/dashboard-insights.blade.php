@@ -55,20 +55,6 @@
 </div>
 <div class="dashboard-facts">
     <section class="panel">
-        <h2>Anggaran</h2>
-        <p class="muted small">{{ $periodLabel }} · Kategori yang dianggarkan</p>
-        @if($summary['budget'])
-            @php($budget = $summary['budget'])
-            <strong class="fact-number">{{ \App\Support\Money::displayDecimal($budget['remaining']) }}</strong>
-            <p class="small">Sisa anggaran · Terpakai {{ \App\Support\Money::displayDecimal($budget['spent']) }}
-                dari {{ \App\Support\Money::displayDecimal($budget['allocated']) }}</p>
-            <a class="text-link" href="{{ route('budgets.show', $budget['id']) }}">Rincian anggaran</a>
-        @else
-            <p>Belum ada anggaran bulan ini.</p>
-            <a class="text-link" href="{{ route('budgets.index') }}">Lihat anggaran</a>
-        @endif
-    </section>
-    <section class="panel">
         <h2>Token AI</h2>
         <p class="muted small">Saldo saat ini</p>
         <strong class="fact-number">{{ number_format((int) $summary['wallet']['available'], 0, ',', '.') }} token</strong>
@@ -76,16 +62,16 @@
         <a class="text-link" href="{{ route('tokens.wallet', ['period' => $period]) }}">Lihat pemakaian</a>
     </section>
     <section class="panel">
-        <h2>Tagihan terdekat</h2>
-        <p class="muted small">{{ $periodLabel }} · Belum dibayar</p>
+        <h2>Jadwal pengeluaran</h2>
+        <p class="muted small">{{ $periodLabel }} · Belum tercatat</p>
         <ul class="financial-list small">
             @forelse($summary['bills'] as $bill)
                 <li><span>{{ substr($bill['due_date'], -2) }} · {{ $bill['name'] }}</span>
                     <strong>{{ \App\Support\Money::displayDecimal($bill['amount']) }}</strong></li>
             @empty
-                <li>Belum ada tagihan terbuka.</li>
+                <li>Tidak ada jadwal pengeluaran yang belum tercatat.</li>
             @endforelse
         </ul>
-        <a class="text-link" href="{{ route('recurring.index') }}">Lihat tagihan</a>
+        <a class="text-link" href="{{ route('recurring.index') }}">Lihat transaksi berulang</a>
     </section>
 </div>

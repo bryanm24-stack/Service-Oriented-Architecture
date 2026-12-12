@@ -6,6 +6,6 @@ app.use((req,res,next)=>{req.user={id:1,role:'admin',sessionId:'controller-fixtu
 app.get('/',require('../../src/controllers/service').getService);
 const r=require('../../src/routes');
 app.use('/api/v1',r.transactionRouter);app.use('/api/v1/users',r.userRouter);
-app.use('/api/v1/categories',r.categoryRouter);app.use('/api/v1/budgets',r.budgetRouter);
+app.use('/api/v1/categories',r.categoryRouter);app.use('/api/v1',require('../../src/routes/retired'));
 app.use(require('../../src/middlewares/notFound'));app.use(require('../../src/middlewares/errorHandler'));
 module.exports=app;

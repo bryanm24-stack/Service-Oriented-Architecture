@@ -223,18 +223,9 @@ test('SOA-18: dashboard, payment and AI metering with simulated upstreams', {
         }
       };
       for (const month of [1, 2, 3]) {
-        const budget = await db.Budget.create({ user_id: owner, year: 2024, month });
-        await db.BudgetCategory.create({
-          budget_id: budget.budget_id, category_id: category.id, allocated_amount: '1000.00',
-        });
         await db.Transaction.create({ id_user: owner, id_category: category.id, nominal: '9.25',
           type: 'expense', createdAt: new Date(Date.UTC(2024, 0, month)) });
-        const list = await measured('/budgets');
-        assert.equal(list.rows.length, month);
-        assert.equal(list.count, 3); // user, session and a single Budget JOIN
-        for (const row of list.rows) {
-          assert.equal(Number(row.categories[0].Budget_categories.allocated_amount), 1000);
-        }
+
       }
       const first = await measured('/transactions?period=2024-01&limit=1');
       const all = await measured('/transactions?period=2024-01&limit=50');

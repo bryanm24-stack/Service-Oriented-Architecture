@@ -65,6 +65,7 @@ const createUser = async (req, res) => {
 const update = async (req, res, schema) => {
   assertUserPath(req, parse(idSchema, req.params.id));
   const id = parse(idSchema, req.params.id);
+  if (Object.hasOwn(req.body || {}, 'password')) throw httpError(409,'Gunakan PATCH /auth/password dengan password saat ini.');
   const value = parse(schema, req.body);
   const user = await User.findByPk(id);
 
@@ -83,7 +84,7 @@ const update = async (req, res, schema) => {
   res.json(publicUser(user));
 };
 
-const updateUser = (req, res) => update(req, res, userCreate);
+const updateUser = (req, res) => update(req, res, userCreate.fork('password', field=>field.forbidden()));
 
 const patchUser = (req, res) => update(req, res, userPatch);
 

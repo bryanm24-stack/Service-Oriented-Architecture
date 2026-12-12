@@ -105,6 +105,7 @@ const main = async () => {
       if (!found.length) await connection.query(`ALTER TABLE ${mysql.escapeId(table)} ADD COLUMN ${mysql.escapeId(name)} ${definition}`);
     };
     await addColumn('wishes', 'deletedAt', 'DATETIME NULL');
+    await addColumn('users', 'theme', "ENUM('system','light','dark') NOT NULL DEFAULT 'system'");
     await addColumn('recurring_costs', 'stopped_on', 'DATE NULL');
     // Existing schedules keep their old confirmation policy until explicitly edited.
     await addColumn('recurring_costs', 'type', "ENUM('income','expense') NOT NULL DEFAULT 'expense'");

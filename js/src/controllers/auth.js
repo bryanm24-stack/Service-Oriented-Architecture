@@ -7,7 +7,7 @@ const { parse } = require('../utils/validation/resourceSchemas');
 const { settings } = require('../middlewares/auth');
 const httpError = require('../utils/httpError');
 const digest = (token) => createHash('sha256').update(token).digest('hex');
-const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email, role: user.role });
+const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email, role: user.role, theme: user.theme || 'system' });
 const registerSchema = Joi.object({
   name: Joi.string().trim().min(1).max(255).required(),
   email: Joi.string().trim().lowercase().email().max(255).required(),
@@ -50,15 +50,13 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   settings();
   const values = parse(loginSchema, req.body);
-  const user = await User.scope('withPassword').findOne({ where: { email: values.email } });
-  if (!user || !(await verifyPassword(values.password, user.password)))
-    throw httpError(401, 'Email atau password salah');
   const refresh = randomBytes(48).toString('hex');
-  const session = await AuthSession.create({
-    id: randomUUID(),
-    user_id: user.id,
-    token_hash: digest(refresh),
-    expires_at: new Date(Date.now() + 7 * 86400000),
+  // Serialize password verification and session creation with password changes.
+  const { user, session } = await sequelize.transaction(async transaction => {
+    const user = await User.scope('withPassword').findOne({where:{email:values.email},transaction,lock:transaction.LOCK.UPDATE});
+    if (!user || !await verifyPassword(values.password,user.password)) throw httpError(401,'Email atau password salah');
+    const session = await AuthSession.create({id:randomUUID(),user_id:user.id,token_hash:digest(refresh),expires_at:new Date(Date.now()+7*86400000)},{transaction});
+    return {user,session};
   });
   res.cookie('refreshToken', refresh, { ...cookieOptions(), maxAge: 7 * 86400000 });
   res
@@ -103,4 +101,31 @@ const getProfile = async (req, res) => {
   res.set('Cache-Control', 'no-store, private');
   res.json({ user: publicUser(await User.findByPk(req.user.id)) });
 };
-module.exports = { register, login, refresh, logout, getProfile };
+const profileSchema=Joi.object({name:Joi.string().trim().min(1).max(255),theme:Joi.string().valid('system','light','dark')}).min(1).unknown(false);
+const passwordSchema=Joi.object({current_password:Joi.string().min(1).max(100).required(),new_password:Joi.string().min(8).max(100).required(),new_password_confirmation:Joi.string().valid(Joi.ref('new_password')).required()}).unknown(false);
+const updateProfile=async(req,res)=>{
+  const values=parse(profileSchema,req.body);
+  const user=await sequelize.transaction(async transaction=>{
+    const row=await User.findByPk(req.user.id,{transaction,lock:transaction.LOCK.UPDATE});
+    if(!row)throw httpError(404,'Akun tidak ditemukan');
+    return row.update(values,{transaction});
+  });
+  res.set('Cache-Control','no-store, private').json({user:publicUser(user)});
+};
+const changePassword=async(req,res)=>{
+  const values=parse(passwordSchema,req.body);
+  await sequelize.transaction(async transaction=>{
+    const row=await User.scope('withPassword').findByPk(req.user.id,{transaction,lock:transaction.LOCK.UPDATE});
+    if(!row)throw httpError(404,'Akun tidak ditemukan');
+    if(!await verifyPassword(values.current_password,row.password)) {
+      const error=httpError(400,'Password saat ini tidak sesuai');
+      error.details=[{field:'current_password',message:'Password saat ini tidak sesuai.'}];throw error;
+    }
+    if(values.new_password===values.current_password)throw httpError(400,'Password baru harus berbeda dari password saat ini.');
+    await row.update({password:await hashPassword(values.new_password)},{transaction});
+    await AuthSession.update({revoked_at:new Date()},{where:{user_id:row.id,revoked_at:null},transaction});
+  });
+  res.set('Cache-Control','no-store, private').clearCookie('refreshToken',cookieOptions()).status(204).end();
+};
+module.exports = { register, login, refresh, logout, getProfile, updateProfile, changePassword };
+

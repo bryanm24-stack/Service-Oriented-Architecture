@@ -10,7 +10,7 @@ test('semua route bisnis API dipasang setelah middleware JWT', () => {
   const source = read('index.js');
   const authAt = source.indexOf("app.use('/api/v1', require('./src/middlewares/auth').verifyJWT");
   assert.ok(authAt > source.indexOf("app.use('/api/v1/auth'"));
-  for (const route of ["routes.transactionRouter", "routes.userRouter", "routes.budgetRouter", "src/routes/wish", "routes.recurringCostRouter"]) {
+  for (const route of ["routes.transactionRouter", "routes.userRouter", "src/routes/wish", "routes.recurringCostRouter"]) {
     assert.ok(source.indexOf(route, authAt) > authAt, `route ${route} harus berada sesudah JWT`);
   }
 });
@@ -29,9 +29,8 @@ test('refresh dan access menolak akun soft-deleted melalui scope paranoid', () =
   assert.doesNotMatch(refresh, /paranoid:\s*false/);
 });
 
-test('route nested user memakai assertUserPath untuk transaksi dan budget', () => {
+test('route nested user memakai assertUserPath untuk transaksi', () => {
   assert.match(read('src/controllers/transactionControllers.js'), /if \(parentType === 'user'\) assertUserPath\(req, id\)/);
-  assert.match(read('src/controllers/budget.js'), /const getBudgetsByUser[\s\S]*?assertUserPath\(req, id\)/);
 });
 
 test('payment receipt memiliki unique idempotency dan schedule constraints', () => {

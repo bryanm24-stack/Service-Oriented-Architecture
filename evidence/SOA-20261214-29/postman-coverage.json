@@ -1,0 +1,579 @@
+{
+  "scope": "Business/auth method-path pairs including two compatibility aliases; excludes retired bank, internal worker, root metadata and implicit HEAD/OPTIONS",
+  "total": 79,
+  "covered": 79,
+  "missing": [],
+  "matrix": [
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Real-Provider-Midtrans-Replay.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/refresh",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/auth/refresh",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/auth/profile",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/auth/profile",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/auth/password",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/ai/analyze",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Real-Provider-AI.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ai/usages",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ai/usage-summary",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ai/wallet",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ai/ledger",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/transactions/summary",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard/summary",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/transactions",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/transactions",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/transactions/:id/conversion",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/categories/:id/transactions",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/transactions/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/transactions/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/transactions/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/transactions/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/users",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/users",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/users/:id/transactions",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/users/:id/subscription-status",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/users/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/users/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/categories",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/categories",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/categories/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/categories/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/categories/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/categories/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/token-bundles",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/token-bundles",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/token-bundles",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin/token-bundles/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/admin/token-bundles/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/admin/token-bundles/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/admin/token-bundles/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/token-purchases",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/token-purchases",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/token-wallet",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Real-Provider-AI.postman_collection.json",
+        "SOA-Real-Provider-Midtrans-Replay.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/token-ledger",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/token-purchases/:orderId/checkout",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/token-purchases/:orderId/checkout",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/token-purchases/:orderId/sync",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/token-purchases/:orderId",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/wishes/simulate",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/wishes",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/wishes",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/wishes/:id/down-payment/pay",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/wishes/:id/installments/:installmentId/pay",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/wishes/:id/pay",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/wishes/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/wishes/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/wishes/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/reports/expenses",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/reports/expenses/pdf",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/recurring-costs/run",
+      "collections": [
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/recurring-costs/:id/occurrences/:occurrenceId/confirm",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/recurring-costs/preview",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/recurring-costs",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/recurring-costs",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/recurring-costs/:id/occurrences",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/recurring-costs/:id/occurrences/:occurrenceId",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/recurring-costs/:id/status",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/recurring-costs/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/recurring-costs/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/recurring-costs/:id",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json",
+        "SOA-Recurring-Final.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/ai/api-key",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/ai/reconcile-expired",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/admin/ai/usages/:id/resolve",
+      "collections": [
+        "SOA-Final-Kenneth29.postman_collection.json"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/payments/midtrans/notifications",
+      "collections": [
+        "SOA-Real-Provider-Midtrans-Replay.postman_collection.json"
+      ]
+    }
+  ],
+  "note": "Request presence is not proof of success; provider success and UI checks have separate evidence."
+}

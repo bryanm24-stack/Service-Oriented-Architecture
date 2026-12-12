@@ -1,29 +1,20 @@
-# ProjectSOA — transaksi berulang otomatis dan data demo
+# Panduan demo — Final Kenneth 29
 
-Versi 12 Desember 2026. Paket lengkap ini melanjutkan perbaikan Kenneth 21 dan memperbarui alur transaksi berulang.
+Versi 13 Desember 2026 untuk milestone SOA-20261214-29. Gunakan source **ProjectSOA_Final_Kenneth29.zip** secara utuh. Versi ini melanjutkan Automatic v2 dan menghapus tips gratis, anggaran, serta Rekening & target.
 
-## Menjalankan di Laragon
+## Persiapan
 
-1. Ekstrak ZIP ke folder baru, misalnya `C:\laragon\www\Semester5\SOA\ProjectSOA-Automatic`. Di dalamnya harus ada `js`, `laravel`, `sql`, `postman`, dan `RUN_SOA.bat`. Pertahankan seluruh struktur `js/src`; jangan menyalin `index.js` sendirian atau meratakan folder. Ini juga menghindari error `Cannot find module './resourceSchemas'` dari salinan entry point yang keliru.
-2. Aktifkan MySQL di Laragon. Gunakan Node.js 24 (versi yang diuji) dan PHP 8.3 atau lebih baru. Composer dan npm diperlukan untuk pemasangan dependency pertama.
-3. Untuk mempertahankan database lama, salin `js/.env` dan `laravel/.env` dari proyek lama ke folder yang bersesuaian. Untuk pemasangan baru, perintah setup membuat keduanya dari `.env.example`. Sesuaikan `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan `DB_PASSWORD` di `js/.env`; untuk demo gunakan database pengembangan terpisah.
-4. Jalankan dari folder utama proyek:
-   ```bat
-   RUN_SOA.bat --setup
-   ```
-   Perintah ini memasang dependency yang belum ada, membuat konfigurasi lokal yang belum ada, menjalankan migrasi dan membuka server API serta Laravel. Migrasi mempertahankan data lama. Paket sumber tidak membawa `.env`, `node_modules`, atau `vendor`; dependency dipasang saat setup.
-5. Setelah setup berhasil, buka terminal baru di folder utama dan jalankan:
-   ```bat
-   ISI_DATA_DEMO.bat
-   ```
-   Alternatif dari folder `js`: `npm run db:seed:demo`. Seeder memerlukan `NODE_ENV=development` dan migrasi yang sudah selesai. Tidak perlu mengimpor SQL dummy secara manual.
-6. Buka **http://127.0.0.1:8000**. Untuk menjalankan proyek berikutnya cukup `RUN_SOA.bat`. Jika server lama masih berjalan, hentikan dahulu agar port 3001 dan 8000 tersedia.
+1. Aktifkan MySQL di Laragon. Ekstrak paket ke folder baru; pertahankan struktur `js/src` dan `laravel`.
+2. Salin `.env` lama ke folder yang bersesuaian jika mempertahankan database. Sesuaikan koneksi MySQL pada `js/.env`; setup memakai `.env.example` untuk konfigurasi yang belum ada.
+3. Dari folder utama jalankan `RUN_SOA.bat --setup`. Tunggu migrasi selesai dan kedua server berjalan.
+4. Di terminal baru jalankan `ISI_DATA_DEMO.bat`. Alternatif: dari `js` jalankan `npm run db:seed:demo`. `NODE_ENV` harus `development`.
+5. Buka **http://127.0.0.1:8000**.
 
-Jika hanya menjalankan backend: masuk folder `js`, kemudian `npm start` atau `npm run dev`. Entry point yang benar ada di `js/index.js`, yang memuat modul dari `js/src`.
+Migrasi mempertahankan data dan menambahkan `users.theme`. Tabel historis fitur yang dihentikan tetap disimpan, tetapi UI/API fungsionalnya tidak aktif. Seeder baru tidak membuat anggaran, rekening, atau target tabungan. Tidak perlu mengimpor SQL dummy terpisah.
 
-## Akun demo
+## Login
 
-Password awal semua akun: **DemoSOA2026!**
+Password awal: **DemoSOA2026!**
 
 | Akun | Email | Peran |
 | --- | --- | --- |
@@ -32,66 +23,67 @@ Password awal semua akun: **DemoSOA2026!**
 | Dana Demo | dana.soa.demo@example.com | user |
 | Rafael Demo | rafael.soa.demo@example.com | user |
 
-Keempatnya memiliki data keuangan sendiri. Akun Dana memakai pemasukan bisnis lebih besar untuk membandingkan keadaan antarakun. Admin dapat membuka pengelolaan paket dan kategori. Password akun yang sudah ada tidak ditimpa ketika seeder dijalankan kembali. Akun demo yang nama/perannya sudah berubah ditolak agar tidak menimpa akun lain.
+Seeder tidak mengatur ulang password, nama tampilan atau mode akun demo yang sudah dikenal. Jika Anda pernah mengganti password, gunakan password baru tersebut. Setiap akun memiliki data keuangan sendiri; Dana memakai contoh pemasukan bisnis lebih besar.
 
-## Isi data
+## Isi data demo
 
-Tanggal mengikuti Asia/Jakarta saat seeder dijalankan. Data manual tersebar pada bulan berjalan dan dua bulan sebelumnya; tanggal transaksi setelah hari ini dilewati.
+- Kategori pribadi, transaksi manual dan otomatis pada bulan berjalan serta dua bulan sebelumnya.
+- Lima aturan otomatis: gaji/bisnis bulanan, sewa bulanan, token listrik setiap dua bulan, langganan bulanan, penjualan mingguan.
+- Satu aturan biaya iklan yang dijeda, dan satu tagihan internet Rp150.000 yang memakai konfirmasi untuk demonstrasi pembayaran sekali.
+- Laptop Rp12 juta dengan DP Rp2,4 juta, tenor 12 bulan tanpa bunga dan cicilan Rp800.000; DP serta cicilan pertama sudah tercatat sesuai tanggal contoh. Liburan masih rencana; kursi cash Rp1,8 juta sudah dibayar.
+- Kuota awal 10.000 token per akun melalui ledger `demo_seed` satu kali. Order contoh berstatus failed/cancelled/expired; tidak ada settlement provider palsu.
 
-| Area | Data per akun |
-| --- | --- |
-| Kategori | 10 kategori pribadi, termasuk Gaji, Pendapatan bisnis, Hunian, Konsumsi, dan Wishlist/Cicilan |
-| Rekening | Rekening utama dengan saldo awal demo |
-| Transaksi | Pemasukan usaha, belanja, konsumsi, transportasi, kesehatan; termasuk nominal dengan sen |
-| Aturan otomatis | Gaji/pemasukan bisnis bulanan; sewa bulanan; listrik setiap 2 bulan; langganan bulanan; penjualan mingguan |
-| Aturan dijeda | Biaya iklan setiap 3 bulan |
-| Wishlist | Laptop Rp12 juta, DP Rp2,4 juta, 12 cicilan tanpa bunga; liburan cash masih rencana; kursi kerja cash sudah dibayar |
-| Pembayaran wishlist | DP laptop bulan lalu dan cicilan pertama bulan ini; pembelian kursi. Pembayaran tertaut ke transaksi aktual sehingga tidak dihitung dua kali |
-| Anggaran | 3 anggaran bulanan, masing-masing 7 alokasi kategori |
-| Tabungan | Target dana darurat dan modal usaha |
-| Token | Kuota demo awal 10.000 per akun, melalui ledger `demo_seed` yang tercatat sekali |
-| Pesanan token | Contoh failed, cancelled, expired; tidak menyimulasikan pembayaran provider sebagai paid |
+Transaksi setelah tanggal seed tidak dibuat. Kursi tercatat setelah tanggal 2, cicilan pertama setelah tanggal 5. Menjalankan seed ulang tidak menggandakan transaksi yang sama atau menimpa aturan yang telah diubah/diarsipkan. Analisis AI dan pembayaran provider memerlukan konfigurasi provider sendiri.
 
-Pembayaran kursi tersedia setelah tanggal 2; cicilan laptop pertama setelah tanggal 5. Jadwal yang belum tiba tetap belum dicatat. Data AI/provider asli tidak dipalsukan: analisis AI memerlukan konfigurasi provider sendiri, pembayaran asli memakai konfigurasi sandbox yang sesuai.
+## Urutan demonstrasi UI
 
-Seeder dapat dijalankan ulang tanpa menambahkan ulang data yang sama, mengatur ulang password, atau mengubah aturan yang sudah diedit/dihapus. Ia tidak mengisi data ke akun pribadi Anda. Akun demo memakai penanda data tersendiri; transaksi manual bulanan yang belum tersedia dapat ditambahkan ketika periode berganti.
+| Tahap | Tindakan | Yang diperiksa |
+| --- | --- | --- |
+| 1 | Login Kenneth, buka Ringkasan dan pilih bulan | Periode WIB jelas; pemasukan − pengeluaran = selisih |
+| 2 | Transaksi → Tambah; buat pemasukan dan pengeluaran | Jenis tidak tertukar; `15.000,50` disimpan sebagai `15000.50` |
+| 3 | Filter periode, jenis dan kategori | Daftar, jumlah transaksi, ringkasan dan PDF memakai filter yang dimaksud |
+| 4 | Transaksi berulang → gaji → Edit aturan | Ubah nama menjadi pendapatan bisnis dan nominal berikutnya; histori lama tetap |
+| 5 | Jeda lalu lanjutkan aturan | Masa jeda tidak ditagih; tanggal berikutnya mengikuti kalender aturan |
+| 6 | Buka “Tagihan internet · konfirmasi” | Klik **Catat tagihan dibayar** sekali; hasil muncul pada transaksi. Retry tidak menggandakan expense |
+| 7 | Wish & cicilan → detail laptop | DP, tenor 12 bulan, cicilan yang tercatat dan sisa dibedakan dari rencana |
+| 8 | Buat wish cash kecil, lalu catat dibayar | Satu pembayaran menghasilkan satu expense dan rencana berstatus lunas |
+| 9 | Ekspor PDF pengeluaran periode yang sama | Total expense sama; income dan rencana yang belum dibayar tidak ikut dihitung |
+| 10 | Klik nama/avatar → Pengaturan akun | Simpan nama, pilih mode malam, reload; pilihan tetap tersimpan |
+| 11 | Ganti password dengan password lama yang benar | Semua sesi diakhiri; login kembali memakai password baru |
 
-## Alur transaksi berulang
+Tanggal pada tabel **Jadwal & riwayat** adalah tanggal jatuh tempo jadwal. Riwayat pencatatan menampilkan tanggal finansial transaksi. Untuk aturan otomatis, tanggal finansial mengikuti jadwal; untuk tagihan konfirmasi, tanggal finansial adalah hari pembayaran dicatat. Perbedaan tersebut disengaja dan dapat diperiksa melalui referensi transaksi.
 
-1. Buka **Keuangan → Transaksi berulang → Buat aturan**.
-2. Pilih **Pemasukan** atau **Pengeluaran**. Isi nama, nominal, dan kategori; kategori pribadi bisa ditambahkan dari form yang sama.
-3. Pilih berulang setiap **N hari, minggu, bulan, atau tahun**; N 1–120. Contoh gaji: setiap 1 bulan mulai tanggal 1. Listrik: setiap 2 bulan mulai tanggal 10. Tanggal akhir opsional dan inklusif.
-4. Klik **Lihat jadwal** untuk memeriksa tanggal dari API. Simpan aturan. Jadwal yang sudah jatuh tempo langsung mulai diproses; tanggal mendatang menunggu jadwalnya.
-5. Backend memeriksa jadwal saat startup dan setiap 60 detik. Browser boleh ditutup. Jika komputer/server mati, proses mengejar jadwal tertinggal ketika backend kembali hidup. Batch dibatasi 24 pencatatan, lalu dilanjutkan otomatis selama backlog masih ada.
-6. Catatan otomatis muncul di **Transaksi**, **Riwayat pencatatan**, dashboard, anggaran, dan data laporan sesuai periode. Pembukuan otomatis ini tidak mentransfer uang atau memeriksa rekening bank.
-7. **Edit aturan** dapat mengubah nama gaji menjadi pendapatan bisnis, jenis, nominal, kategori, serta frekuensi/jadwal mendatang. Nama, jenis, nominal, kategori dan tanggal transaksi yang sudah tercatat tetap tersimpan. Penggantian tanggal melalui edit harus setelah hari ini. Preview mempertahankan anchor akhir bulan dari aturan yang sedang diedit.
-8. **Jeda** menghentikan pencatatan selama jeda. **Lanjutkan** mengambil jadwal kanonis berikutnya pada/setelah tanggal dilanjutkan; periode selama jeda dilewati. Tanggal yang sama dengan hari dilanjutkan dapat langsung dicatat.
-9. **Hapus aturan** menghentikan jadwal berikutnya dan mengarsipkan aturan. Jadwal yang sudah jatuh tempo diselesaikan dengan rincian lama sebelum perubahan/penghapusan. Transaksi aktual dan detail arsip tetap bisa dibaca. Setelah itu Anda dapat membuat aturan baru.
+Backend perlu hidup agar jadwal diproses. Pemeriksaan berjalan saat startup dan setiap 60 detik. Browser boleh ditutup. Saat backend kembali hidup, jadwal tertinggal diproses dalam batch, menggunakan tanggal jadwal aslinya. Pencatatan ini tidak memindahkan uang atau memeriksa mutasi bank.
 
-Aturan lama yang memakai konfirmasi tidak langsung diubah menjadi otomatis oleh migrasi. UI memberi badge **Perlu ditinjau** dan tindakan **Atur otomatis**. Periksa jenis serta tanggal berikutnya, lalu simpan. Histori yang sudah tercatat dipertahankan; proyeksi lama yang belum dicatat tidak dijadikan transaksi historis secara diam-diam. Endpoint konfirmasi lama tetap tersedia untuk kompatibilitas API.
+## Contoh akun demo yang diverifikasi
 
-## Kebijakan tanggal dan angka
+Pada seed baru bertanggal **13 Desember 2026**, akun Kenneth, periode **Desember 2026**:
 
-- Tanggal jadwal adalah `YYYY-MM-DD` sebagai kalender bisnis Asia/Jakarta. Tanggal 31 menyesuaikan akhir Februari dan kembali ke 31 pada bulan yang sesuai; anchor 29 Februari tahunan mengikuti tahun kabisat.
-- Tanggal finansial transaksi otomatis mengikuti tanggal jadwal, pukul 00.00 WIB, disimpan sebagai instant UTC. `recorded_at` menyimpan waktu proses sesungguhnya. Mengejar transaksi 1 November pada 12 Desember tetap masuk laporan November.
-- Nominal dipertahankan sebagai string DECIMAL dengan paling banyak dua desimal. Input `15.000,50`, `15000.50`, dan `0,02` diteruskan sebagai nilai tepat tanpa perhitungan uang memakai float.
-- Dashboard dan daftar transaksi menampilkan arus kas aktual. Anggaran menghitung expense pada kategori yang dialokasikan. PDF pengeluaran menghitung expense aktual saja. Tips memisahkan transaksi aktual dan komitmen pengeluaran yang belum tercatat sampai akhir periode; pemasukan terjadwal belum menjadi pemasukan aktual.
-- Badge **Otomatis** menunjukkan asal pencatatan. Transaksi yang terikat pada recurring atau pembayaran wishlist tidak dapat diedit/dihapus terpisah sehingga histori dan angka antarmodul tetap konsisten.
+| Komponen | Nilai |
+| --- | ---: |
+| Gaji otomatis | Rp5.000.000,00 |
+| Penjualan mingguan yang sudah tiba | Rp350.000,00 |
+| Pendapatan usaha manual | Rp750.000,00 |
+| Total pemasukan | **Rp6.100.000,00** |
+| Pengeluaran manual harian | Rp530.500,50 |
+| Sewa, listrik dan langganan otomatis | Rp1.799.000,00 |
+| Kursi cash dan cicilan laptop pertama | Rp2.600.000,00 |
+| Total pengeluaran | **Rp4.929.500,50** |
+| Selisih | **Rp1.170.499,50** |
 
-## Menguji
+Tagihan konfirmasi Rp150.000 masih belum menjadi expense pada keadaan awal. Sesudah dicatat, expense menjadi Rp5.079.500,50 dan selisih Rp1.020.499,50. DP laptop contoh berada pada bulan sebelumnya. Nilai di atas berubah secara wajar jika tanggal seed atau transaksi pengguna berbeda; jangan membandingkannya dengan periode lain tanpa menyesuaikan filter.
 
-Dari folder `js` dengan MySQL lokal aktif dan kredensial database pengembangan yang benar:
+## Dataset pengujian Kenneth 29
 
-```bat
-npm test
-npm run test:mysql
-npm run test:recurring:auto
-```
+Dataset pembuktian terpisah menggunakan waktu uji tetap 14 Desember 2026 dan akun QA yang dibuat runner. Ini bukan akun demo harian.
 
-Pengujian database membuat database sementara `soa_test_*` dan membersihkannya setelah selesai; user MySQL pengujian memerlukan hak membuat/menghapus database uji.
+| Kondisi | Pemasukan | Pengeluaran | Selisih | Jumlah |
+| --- | ---: | ---: | ---: | ---: |
+| Sebelum konfirmasi | Rp1.200.000,22 | Rp385.000,18 | Rp815.000,04 | 8 |
+| Sesudah konfirmasi | Rp1.200.000,22 | Rp410.000,22 | Rp790.000,00 | 9 |
 
-Postman: impor `postman/SOA-Automatic-Recurring-v2.postman_collection.json`, isi `baseUrl=http://127.0.0.1:3001/api/v1`, lalu **Run collection berurutan**. Koleksi membuat akun pengujian baru. Ada 23 request dan 38 assertion untuk alur otomatis. Koleksi final lama tetap menguji kompatibilitas konfirmasi dengan `execution_mode=confirmation` eksplisit.
+Ulangi melalui `npm run test:kenneth29` dari `js`. Detail expected/actual dan PDF hasil nyata ada di `evidence/SOA-20261214-29/`. Koleksi Postman aktif adalah `SOA-Final-Kenneth29.postman_collection.json`; gunakan environment `SOA-Final-Local` dan jalankan berurutan.
 
-Untuk runner Newman opsional, pasang Newman di lingkungan pengujian (`npm install --no-save newman`), kemudian `npm run qa:postman:auto`. Runner ini memakai database sementara; tidak memanggil AI atau payment provider nyata.
+## Pemeriksaan ponsel dan tampilan
 
-Dari folder `laravel`: `php artisan test`. Bukti aktual, tabel expected/actual, rollback, dan anti-duplikasi ada di `evidence/automatic-recurring/VERIFIKASI.md` dan JSON pendampingnya.
+Form pengaturan menggunakan satu kolom pada lebar kecil; navigasi dan tabel memakai komponen bersama. Periksa pada perangkat Anda dengan viewport 390×844 dan desktop 1440×900: form tidak keluar layar, tabel dapat digeser, badge terbaca, tombol simpan terlihat, dan pilihan terang/malam tetap kontras. Browser pengujian jarak jauh pada lingkungan pengerjaan menolak akses lokal dengan 401, sehingga screenshot/responsivitas visual belum dinyatakan lulus. Tes HTTP nyata, render Blade, perilaku mode perangkat, dan angka API/PDF sudah dijalankan; hasilnya dirinci pada `VERIFIKASI.md`.

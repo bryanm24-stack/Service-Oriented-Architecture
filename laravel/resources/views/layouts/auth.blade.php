@@ -1,13 +1,19 @@
 <!doctype html>
-<html lang="id">
+@php
+    $appearance=session('soa.user.theme') ?? request()->cookie('soa_appearance','system');
+    $appearance=in_array($appearance,['system','light','dark'],true)?$appearance:'system';
+@endphp
+<html lang="id" data-theme-preference="{{ $appearance }}" data-theme="{{ $appearance==='dark'?'dark':'light' }}">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0f766e">
+    <script src="{{ asset('assets/theme.v1.js') }}"></script>
     <title>@yield('title') · ProjectSOA</title>
     <link rel="icon" href="{{ asset('icons/icon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/app.v1.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/theme.v1.css') }}">
 </head>
 
 <body class="auth-page">

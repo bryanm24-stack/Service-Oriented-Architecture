@@ -121,6 +121,23 @@ final class AuthApi
         Session::put('soa.user', $user);
     }
 
+    public function updateProfile(array $values): void
+    {
+        $response=$this->authorized('PATCH','/auth/profile',$values);
+        $this->validateResponse($response);
+        $user=$response->json('user');
+        if (!is_array($user) || empty($user['id'])) throw new ApiUnavailable('Respons profil tidak valid.');
+        Session::put('soa.user',$user);
+    }
+
+    public function changePassword(array $values): void
+    {
+        $response=$this->authorized('PATCH','/auth/password',$values);
+        $this->validateResponse($response);
+        Session::invalidate();
+        Session::regenerateToken();
+    }
+
     public function logout(): void
     {
         try {

@@ -30,7 +30,7 @@ const deleteCategory = async (req, res) => {
   const category = await assertForOwner(id, req.user.id);
   assertManageable(category, req.user);
   if (await Transaction.count({where:{id_category:id}}) || await BudgetCategory.count({where:{category_id:id}}) || await RecurringCost.count({where:{category_id:id},paranoid:false}) || await RecurringOccurrence.count({where:{category_id_snapshot:id}})) {
-    throw httpError(409, 'Kategori masih digunakan transaksi, anggaran, atau biaya rutin');
+    throw httpError(409, 'Kategori masih digunakan pada transaksi, jadwal, atau data historis');
   }
   await category.destroy();
   res.status(204).send();

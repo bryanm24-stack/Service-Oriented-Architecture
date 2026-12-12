@@ -1,3 +1,5 @@
+> Arsip versi sebelumnya. Kontrak dan panduan aktif: [SOA-20261214-29.md](SOA-20261214-29.md) dan [README final](../README.md). Fitur tips gratis, anggaran, Rekening & target sudah dihapus.
+
 > Arsip milestone arus kas. Untuk endpoint, hak akses, dan halaman pada rilis 7 Desember 2026, gunakan [RANCANGAN.md](../RANCANGAN.md).
 
 > Update SOA-20261106-05: halaman /app/token-bundles, /app/token-purchases serta /app/admin/token-bundles dan /app/admin/categories tersedia. DataTable, FormField dan StatusBadge Blade dipakai bersama; menu admin hanya untuk role admin yang diverifikasi API. Lihat [SOA-20261106-05.md](SOA-20261106-05.md) untuk status, kontrak dan batas pembayaran.

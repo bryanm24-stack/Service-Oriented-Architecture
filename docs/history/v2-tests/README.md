@@ -1,0 +1,1 @@
+Historical tests from Automatic v2. These refer to removed Budget/tips/planning APIs and are not part of the final runner. Current replacements: kenneth29-mysql.test.js, profile-settings.test.js, recurring-automatic.test.js and current Laravel tests. This folder is documentary history, not runnable against the final version.

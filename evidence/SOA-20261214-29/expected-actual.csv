@@ -1,0 +1,41 @@
+﻿Pemeriksaan,Expected,Actual,Lulus
+Wish rollback transaction count,5,5,True
+Wish rollback state,planned,planned,True
+Cash replay same transaction,7,7,True
+Cash payment rows,1,1,True
+Installment replay same transaction,9,9,True
+Before summary income,1200000.22,1200000.22,True
+Before dashboard income,1200000.22,1200000.22,True
+Before summary expense,385000.18,385000.18,True
+Before dashboard expense,385000.18,385000.18,True
+Before summary difference,815000.04,815000.04,True
+Before dashboard difference,815000.04,815000.04,True
+Before count,8,8,True
+Before ORM/raw rows,8,8,True
+Before PDF dataset total,385000.18,385000.18,True
+Before PDF dataset count,6,6,True
+Confirmation replay same transaction,10,10,True
+Confirmation DB count,1,1,True
+Legacy due date,2026-12-06,2026-12-06,True
+Legacy financial history date,2026-12-14,2026-12-14,True
+After summary income,1200000.22,1200000.22,True
+After dashboard income,1200000.22,1200000.22,True
+After summary expense,410000.22,410000.22,True
+After dashboard expense,410000.22,410000.22,True
+After summary difference,790000.00,790000.00,True
+After dashboard difference,790000.00,790000.00,True
+After count,9,9,True
+After ORM/raw rows,9,9,True
+After PDF dataset total,410000.22,410000.22,True
+After PDF dataset count,7,7,True
+Historical recurring name,Gaji otomatis,Gaji otomatis,True
+Historical recurring amount,200000.12,200000.12,True
+Other owner actual rows,0,0,True
+Dec 1 WIB UTC instant,2026-11-30T17:00:00.000Z,2026-11-30T17:00:00.000Z,True
+Prior month excludes Dec 1 financial income,0.00,0.00,True
+Removed tips never debit token,0,0,True
+Large aggregate summary,10000000410000.21,10000000410000.21,True
+Large aggregate report,10000000410000.21,10000000410000.21,True
+Demo income,6100000.00,6100000.00,True
+Demo expense,4929500.50,4929500.50,True
+Demo difference,1170499.50,1170499.50,True

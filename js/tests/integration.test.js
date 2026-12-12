@@ -240,8 +240,7 @@ test("Users, Categories dan Transactions terhubung melalui HTTP", async () => {
 
         await request("PUT", "/api/v1/users/1", 200, {
             name: "Test",
-            email: "test@example.com",
-            password: "Password456!"
+            email: "test@example.com"
         });
 
         await request("POST", "/api/v1/categories", 400, {

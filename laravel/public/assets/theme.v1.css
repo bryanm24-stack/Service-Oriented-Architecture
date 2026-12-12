@@ -1,0 +1,34 @@
+/* Shared appearance tokens. Server-rendered amounts and PDF data remain unchanged. */
+:root{--surface-soft:#f8faf9;--success:#16715b;--expense:#ad4c36;--chart-grid:#e1e9e5}
+html[data-theme="dark"]{color-scheme:dark;--primary:#64c7ae;--primary-hover:#87d9c4;--primary-soft:#1c3530;--ink:#e2ece7;--muted:#a1b6ad;--background:#101817;--surface:#182220;--surface-soft:#1d2926;--border:#30413b;--danger:#f4a49a;--danger-soft:#3e2522;--success:#85d6b7;--expense:#f0aa96;--chart-grid:#30413b}
+html[data-theme="dark"] body{color:var(--ink);background:var(--background)}
+html[data-theme="dark"] :is(input,select,textarea){background:var(--surface-soft);color:var(--ink);border-color:var(--border)}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8ba197;opacity:1}
+html[data-theme="dark"] .button:not(.secondary){color:#10241c}
+html[data-theme="dark"] .button.destructive{color:#32130e}
+html[data-theme="dark"] :is(.income-value,.wish-card-footer,.wish-complete,.rec-kind.is-income){color:var(--success)}
+html[data-theme="dark"] :is(.expense-value,.rec-kind.is-expense){color:var(--expense)}
+html[data-theme="dark"] :is(.dialog,.auth-form-panel,.rec-form,.rec-preview,.rec-actions>div,.category-quick-form,.bottom-nav,.navigation-fallback){background:var(--surface);color:var(--ink);border-color:var(--border)}
+html[data-theme="dark"] :is(.data-table thead,.data-table th,.rec-table th,.rec-preview-policy,.rec-actions[open]>summary){background:var(--surface-soft);color:var(--muted);border-color:var(--border)}
+html[data-theme="dark"] :is(.data-table tbody tr:hover,.rec-table tbody tr:hover,.rec-actions a:hover,.rec-actions button:hover){background:var(--surface-soft)}
+html[data-theme="dark"] :is(.rec-table td,.rec-preview-line,.installment-row){border-color:var(--border)}
+html[data-theme="dark"] :is(.rec-filters input,.rec-filters select,.rec-type-picker label:has(input:checked),.rec-inline-notice){background:var(--surface-soft);color:var(--ink);border-color:var(--border)}
+html[data-theme="dark"] .rec-type-picker label:has(input:checked){border-color:var(--primary)}
+html[data-theme="dark"] :is(.rec-direction.is-income,.wish-complete){color:var(--success);background:#1c392f}
+html[data-theme="dark"] .rec-direction.is-expense{color:var(--expense);background:#382a24}
+html[data-theme="dark"] .rec-processing{color:#e0c38a}
+html[data-theme="dark"] :is(.wish-card-facts dt,.wish-detail-facts dt,.wish-progress){color:var(--muted)}
+html[data-theme="dark"] :is(.wish-progress progress,.wish-progress progress::-webkit-progress-bar){background:var(--border)}
+html[data-theme="dark"] :is(.status-success,.alert.success){background:#1b382d;color:#a7e2c4;border-color:#345b47}
+html[data-theme="dark"] :is(.status-warning,.alert.warning,.alert.notice){background:#3a3222;color:#ead39e;border-color:#5d5030}
+html[data-theme="dark"] :is(.status-danger,.alert.danger,.danger-tag){background:#402825;color:#ffb8ad;border-color:#70433b}
+html[data-theme="dark"] .status-neutral{background:#283630;color:#c5d5ca}
+html[data-theme="dark"] :is(.tag,.stat-icon,.rec-section-title>span){background:var(--primary-soft);color:var(--primary);border-color:var(--border)}
+html[data-theme="dark"] .rec-table-wrap{scrollbar-color:#52695e var(--surface)}
+html[data-theme="dark"] .bottom-nav .add-nav{color:var(--primary)}
+html[data-theme="dark"] .auth-intro{background:#132a23}
+html[data-theme="dark"] .auth-intro h1,html[data-theme="dark"] .auth-intro .brand{color:#eef7f0}
+html[data-theme="dark"] .rec-table-footer{border-color:var(--border)}
+.profile-link{display:flex;align-items:center;gap:9px;color:var(--ink);min-height:40px;font-size:12px}.profile-link>span:first-child{display:flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;background:var(--primary-soft);color:var(--primary);font-weight:600}.profile-link strong{font-weight:500;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile-link:hover strong{color:var(--primary)}
+@media(max-width:760px){.profile-link strong{display:none}}
+@media print{html[data-theme="dark"]{color-scheme:light;--ink:#152923;--muted:#5a7068;--background:#fff;--surface:#fff;--border:#dce7e1}html[data-theme="dark"] body{background:#fff;color:#152923}}

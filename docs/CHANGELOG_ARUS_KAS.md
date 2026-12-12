@@ -1,3 +1,5 @@
+> Arsip versi sebelumnya. Kontrak dan panduan aktif: [SOA-20261214-29.md](SOA-20261214-29.md) dan [README final](../README.md). Fitur tips gratis, anggaran, Rekening & target sudah dihapus.
+
 # Perubahan yang perlu diketahui tim
 
 - Login/register web dan API sudah aktif; gunakan /api/v1/auth/register, bukan POST /users untuk pendaftaran publik.

@@ -31,7 +31,8 @@ async function seedDemo({ allowTest=false, asOf=todayJakarta() }={}) {
   }
   for (const [profileIndex, account] of ACCOUNTS.entries()) {
     let user=await db.User.scope('withPassword').findOne({where:{email:account.email},paranoid:false});
-    if (user && (user.name!==account.name || user.role!==account.role || user.deletedAt))
+    const knownDemo=user && await db.TokenLedger.findOne({where:{user_id:user.id,event_key:'demo:v2:welcome:'+user.id,reason:'demo_seed'}});
+    if (user && ((!knownDemo && user.name!==account.name) || user.role!==account.role || user.deletedAt))
       throw Error('Alamat akun demo sudah dipakai atau diubah: '+account.email+'. Data akun tersebut tidak ditimpa.');
     if (!user) { user=await db.User.create({...account,password:hash});counts.accounts++; }
     await db.sequelize.transaction(async transaction => {
@@ -52,7 +53,6 @@ async function seedDemo({ allowTest=false, asOf=todayJakarta() }={}) {
       const categories={};
       for(const name of ['Gaji','Pendapatan bisnis','Hunian','Listrik & air','Konsumsi','Transportasi','Langganan','Belanja','Kesehatan','Wishlist/Cicilan'])
         categories[name]=(await ensure(db.Category,{user_id:user.id,name},{icon:'grid'})).row;
-      await ensure(db.ManualAccount,{user_id:user.id},{name:'Rekening utama',opening_balance:profileIndex===2?'3000000.00':'1500000.00'});
       const manual=async(key,type,amount,category,note,businessDate)=>{
         if(businessDate>asOf)return null;
         const result=await ensure(db.Transaction,{id_user:user.id,demo_key:'v2:'+key},{type,nominal:amount,id_category:categories[category].id,catatan:note,
@@ -91,6 +91,10 @@ async function seedDemo({ allowTest=false, asOf=todayJakarta() }={}) {
       const paused = await ensure(db.RecurringCost,{user_id:user.id,demo_key:'v2:paused'},{name:'Anggaran iklan sementara',type:'expense',amount:'300000.00',category_id:categories['Pendapatan bisnis'].id,
         execution_mode:'automatic',interval:'monthly',interval_every:3,start_date:current,next_due_date:addPeriod(current,'monthly',3,1),due_day:1,status:'paused',stopped_on:asOf});
       if(paused.created)counts.rules++;
+      const legacyDate=at(current,1);
+      const legacy=await ensure(db.RecurringCost,{user_id:user.id,demo_key:'v3:legacy-internet'},{name:'Tagihan internet · konfirmasi',type:'expense',amount:'150000.00',category_id:categories['Langganan'].id,
+        execution_mode:'confirmation',interval:'monthly',interval_every:1,start_date:legacyDate,next_due_date:legacyDate,end_date:legacyDate,due_day:1,status:'active'});
+      if(legacy.created){counts.rules++;await recurring.advance(legacy.row,asOf,recurring.BATCH_SIZE,transaction);}
       for(const w of [{key:'laptop',name:'Laptop kerja',price:'12000000.00',payment_method:'installment',down_payment:'2400000.00',tenor_months:12,interest_rate:0},
         {key:'vacation',name:'Liburan keluarga',price:'4500000.00',payment_method:'cash'},
         {key:'chair',name:'Kursi kerja',price:'1800000.00',payment_method:'cash'}]) {
@@ -118,16 +122,6 @@ async function seedDemo({ allowTest=false, asOf=todayJakarta() }={}) {
             await result.row.update({status:'paid',paid_transaction_id:expense.id_transaction},{transaction});}
         }
       }
-      for(let m=0;m<3;m++){
-        const month=date(m,1),[y,mo]=month.split('-').map(Number);
-        const result=await ensure(db.Budget,{user_id:user.id,year:y,month:mo},{});
-        if(result.created)await db.BudgetCategory.bulkCreate([
-          ['Hunian','1500000.00'],['Listrik & air','600000.00'],['Konsumsi','1250000.00'],['Transportasi','500000.00'],['Langganan','150000.00'],['Belanja','750000.00'],['Kesehatan','350000.00']
-        ].map(([category,amount])=>({budget_id:result.row.budget_id,category_id:categories[category].id,allocated_amount:amount})),{transaction});
-      }
-      for(const g of [{name:'Dana darurat',amount_target:'15000000.00',amount_saved:'4500000.00',target_month:addPeriod(current,'monthly',8,1).slice(0,7)},
-        {name:'Modal usaha',amount_target:'10000000.00',amount_saved:'2500000.00',target_month:addPeriod(current,'monthly',6,1).slice(0,7)}])
-        await ensure(db.SavingsGoal,{user_id:user.id,name:g.name},g);
       for(const [i,status]of ['failed','cancelled','expired'].entries()){
         const id='SOA-'+uuid('demo:v2:'+user.id+':'+i);
         const result=await ensure(db.TokenPurchase,{order_id:id},{user_id:user.id,token_bundle_id:bundles[i].id,idempotency_key:'demo:v2:'+i,status,

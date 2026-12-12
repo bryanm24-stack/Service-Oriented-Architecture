@@ -1,3 +1,5 @@
+> Arsip versi sebelumnya. Kontrak dan panduan aktif: [SOA-20261214-29.md](SOA-20261214-29.md) dan [README final](../README.md). Fitur tips gratis, anggaran, Rekening & target sudah dihapus.
+
 # Verifikasi milestone arus kas — 6 November 2026
 
 Pengujian dilakukan pada salinan proyek dan database uji terisolasi. Database pengguna tidak diakses atau diubah. Tidak ada push GitHub.

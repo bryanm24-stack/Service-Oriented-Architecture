@@ -57,11 +57,6 @@ test('Automatic recurring: real InnoDB, HTTP, worker, immutable history and demo
       for(const [type,nominal]of [['income','0.01'],['expense','100000.03'],['expense','0.02']])await call('POST','/transactions',{type,nominal,id_category:category.id,catatan:'Controlled decimal'},201);
       const dash=(await call('GET','/dashboard/summary?period=2026-12')).data;
       compare('Dashboard income',dash.income,'5000000.01');compare('Dashboard expense',dash.expense,'600000.05');compare('Dashboard surplus',dash.difference,'4399999.96');
-      const budget=(await call('POST','/budgets',{year:2026,month:12,budget_categories:[{category_id:category.id,allocated_amount:'1000000.00'}]},201)).data;
-      const budgetSummary=(await call('GET','/budgets/'+budget.budget_id+'/summary')).data;
-      compare('Budget actual expense',budgetSummary.total_spent,'600000.05');compare('Budget remaining',budgetSummary.total_remaining,'399999.95');
-      const tips=(await call('GET','/recommendations/free?period=2026-12&income_confirmed=true&commitments_confirmed=true')).data;
-      compare('Tips expense',tips.expense,'600000.05');compare('Pending future income excluded from commitments',tips.unpaid_commitments,'0.00');
       const orm=await call('GET','/transactions?period=2026-12&limit=100');const raw=await call('GET','/transactions?mode=raw&period=2026-12&limit=100');
       assert.deepEqual(orm,raw);compare('ORM/raw identical entries',orm.data.length,5);
       const report=(await call('GET','/reports/expenses?startDate=2026-12-01&endDate=2026-12-31')).data;
@@ -69,7 +64,7 @@ test('Automatic recurring: real InnoDB, HTTP, worker, immutable history and demo
       assert.equal((await call('GET','/reports/expenses/pdf?startDate=2026-12-01&endDate=2026-12-31')).subarray(0,5).toString(),'%PDF-');
       const row=await db.Transaction.findByPk(salary.occurrences[0].transaction_id);
       compare('WIB date stored in UTC instant',row.createdAt.toISOString(),'2026-11-30T17:00:00.000Z');assert(row.recorded_at);assert(row.is_automatic);
-      evidence.financial_snapshot={dashboard:dash,budget:budgetSummary,tips,report};
+      evidence.financial_snapshot={dashboard:dash,report};
     });
     await scenario('Run twice and concurrent workers do not duplicate income or expense',async()=>{
       const before=await db.Transaction.count({where:{id_user:owner.id}});
@@ -165,8 +160,8 @@ test('Automatic recurring: real InnoDB, HTTP, worker, immutable history and demo
     await scenario('Demo accounts, private categories, wallets, wishes and seeding twice without duplication',async()=>{
       const {seedDemo,ACCOUNTS,PASSWORD}=require('../scripts/seed-demo');
       const first=await seedDemo({allowTest:true,asOf:'2026-12-12'});
-      compare('Fresh demo accounts',first.counts.accounts,4);compare('Fresh demo rules',first.counts.rules,24);
-      const snapshots=async()=>Object.fromEntries(await Promise.all(['User','Transaction','RecurringCost','RecurringOccurrence','Wish','WishPayment','TokenLedger','TokenPurchase','Budget','BudgetCategory'].map(async k=>[k,await db[k].count({paranoid:false})])));
+      compare('Fresh demo accounts',first.counts.accounts,4);compare('Fresh demo rules',first.counts.rules,28);
+      const snapshots=async()=>Object.fromEntries(await Promise.all(['User','Transaction','RecurringCost','RecurringOccurrence','Wish','WishPayment','TokenLedger','TokenPurchase'].map(async k=>[k,await db[k].count({paranoid:false})])));
       const before=await snapshots();const second=await seedDemo({allowTest:true,asOf:'2026-12-12'});assert.deepEqual(await snapshots(),before);
       compare('Second seed added accounts',second.counts.accounts,0);compare('Second seed added manual transactions',second.counts.manual_transactions,0);compare('Second seed added rules',second.counts.rules,0);
       for(const a of ACCOUNTS){
@@ -183,7 +178,7 @@ test('Automatic recurring: real InnoDB, HTTP, worker, immutable history and demo
     evidence.status=evidence.checks.every(x=>x.status==='passed')?'passed':'failed';
   }finally{
     if(!evidence.status)evidence.status='failed';
-    const out=path.join(__dirname,'../../evidence/automatic-recurring');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'actual-mysql.json'),JSON.stringify(evidence,null,2)+'\n');
+    const out=path.join(__dirname,'../../evidence/SOA-20261214-29/recurring');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'actual-mysql.json'),JSON.stringify(evidence,null,2)+'\n');
     if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}
     if(db)await db.sequelize.close();await admin.query('DROP DATABASE IF EXISTS '+mysql.escapeId(name));await admin.end();
   }

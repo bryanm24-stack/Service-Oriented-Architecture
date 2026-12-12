@@ -1,0 +1,2403 @@
+{
+  "tool": "Newman",
+  "mode": "local API + real MariaDB/InnoDB; real providers disabled",
+  "stats": {
+    "iterations": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    },
+    "items": {
+      "total": 179,
+      "pending": 0,
+      "failed": 0
+    },
+    "scripts": {
+      "total": 196,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequests": {
+      "total": 179,
+      "pending": 0,
+      "failed": 0
+    },
+    "requests": {
+      "total": 177,
+      "pending": 0,
+      "failed": 0
+    },
+    "tests": {
+      "total": 177,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 229,
+      "pending": 0,
+      "failed": 0
+    },
+    "testScripts": {
+      "total": 177,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequestScripts": {
+      "total": 19,
+      "pending": 0,
+      "failed": 0
+    }
+  },
+  "timings": {
+    "responseAverage": 16.677966101694906,
+    "responseMin": 1,
+    "responseMax": 171,
+    "responseSd": 21.67800364865136,
+    "dnsAverage": 0,
+    "dnsMin": 0,
+    "dnsMax": 0,
+    "dnsSd": 0,
+    "firstByteAverage": 0,
+    "firstByteMin": 0,
+    "firstByteMax": 0,
+    "firstByteSd": 0,
+    "started": 1797100742934,
+    "completed": 1797100748694
+  },
+  "failures": [],
+  "executions": [
+    {
+      "name": "01. Tanpa login ditolak",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "02. Register A ke MySQL",
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Location header 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "03. Email duplikat ditolak",
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 409,
+      "assertions": [
+        {
+          "name": "HTTP 409",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "04. Register B ke MySQL",
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Location header 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "05. Login A",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Password tidak bocor",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "06. Login B untuk tes lintas akun",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "07. Profil akun A",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Owner A",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "08. Kategori tersedia",
+      "method": "GET",
+      "path": "/api/v1/categories",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Kategori seed tersedia",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "09. Buat expense",
+      "method": "POST",
+      "path": "/api/v1/transactions",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "10. Buat income",
+      "method": "POST",
+      "path": "/api/v1/transactions",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "11. Default type lama adalah expense",
+      "method": "POST",
+      "path": "/api/v1/transactions",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Default expense",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "12. Hapus zero fixture",
+      "method": "DELETE",
+      "path": "/api/v1/transactions/3",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "13. ORM pagination, total bukan jumlah satu halaman",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "1 dari total 2",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "14. RAW setara dengan ORM",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Seluruh hasil ORM dan RAW identik",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "15. Agregasi semua halaman",
+      "method": "GET",
+      "path": "/api/v1/transactions/summary",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Arus kas tepat",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "16. Dashboard membaca agregasi yang sama",
+      "method": "GET",
+      "path": "/api/v1/dashboard/summary",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Selisih dashboard aktual",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "17. Filter income",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Hanya income",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "18. Nested user sendiri",
+      "method": "GET",
+      "path": "/api/v1/users/3/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Dua transaksi milik A",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "19. Nested kategori terfilter owner",
+      "method": "GET",
+      "path": "/api/v1/categories/1/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Owner konsisten",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "20. Detail transaksi",
+      "method": "GET",
+      "path": "/api/v1/transactions/1",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "21. PATCH income lalu summary berubah",
+      "method": "PATCH",
+      "path": "/api/v1/transactions/1",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "22. Agregasi setelah edit",
+      "method": "GET",
+      "path": "/api/v1/transactions/summary",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Edit masuk MySQL",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "23. PUT lengkap mengembalikan expense",
+      "method": "PUT",
+      "path": "/api/v1/transactions/1",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "24. Nominal negatif ditolak",
+      "method": "POST",
+      "path": "/api/v1/transactions",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "25. Type asing ditolak",
+      "method": "POST",
+      "path": "/api/v1/transactions",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "26. PATCH kosong ditolak",
+      "method": "PATCH",
+      "path": "/api/v1/transactions/1",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "27. SQL-like search tetap data",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Tidak ada kecocokan",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "28. Sort SQL injection ditolak",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "29. Tanggal tidak sah ditolak",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "30. Pemilik body tidak boleh dipalsukan",
+      "method": "POST",
+      "path": "/api/v1/transactions",
+      "status": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang A sebelum ownership transaksi",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login refresh segment 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang B sebelum ownership transaksi",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login refresh segment 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "31. B tidak membaca transaksi A",
+      "method": "GET",
+      "path": "/api/v1/transactions/1",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "32. B tidak mengedit transaksi A",
+      "method": "PATCH",
+      "path": "/api/v1/transactions/1",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "33. B tidak menghapus transaksi A",
+      "method": "DELETE",
+      "path": "/api/v1/transactions/1",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "34. B tidak mengakses nested A melalui RAW",
+      "method": "GET",
+      "path": "/api/v1/users/3/transactions",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "35. B tidak mengganti owner query ORM",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "36. B tidak mengganti owner query RAW",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "37. Konversi milik A tidak bocor ke B",
+      "method": "GET",
+      "path": "/api/v1/transactions/1/conversion",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "38. Status Midtrans milik A tidak bocor ke B",
+      "method": "GET",
+      "path": "/api/v1/users/3/subscription-status",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "39. Kategori yang sama tidak membocorkan transaksi A",
+      "method": "GET",
+      "path": "/api/v1/categories/1/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "B kosong",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "40. Agregasi B kosong",
+      "method": "GET",
+      "path": "/api/v1/transactions/summary",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Tidak ada kebocoran angka",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang A sebelum pemeriksaan berikutnya",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login refresh segment 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang B untuk ownership",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login refresh segment 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "50. Pengguna biasa tidak dapat membuat kategori bersama",
+      "method": "POST",
+      "path": "/api/v1/categories",
+      "status": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang A sebelum user/admin checks",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login refresh segment 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang B sebelum user/admin checks",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login refresh segment 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Buat kategori pribadi",
+      "method": "POST",
+      "path": "/api/v1/categories",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "B tidak melihat kategori A",
+      "method": "GET",
+      "path": "/api/v1/categories/26",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Hapus kategori percobaan",
+      "method": "DELETE",
+      "path": "/api/v1/categories/26",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "51. User biasa tidak membaca daftar seluruh user",
+      "method": "GET",
+      "path": "/api/v1/users",
+      "status": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "52. User biasa tidak membuat akun melalui endpoint admin",
+      "method": "POST",
+      "path": "/api/v1/users",
+      "status": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "53. Detail akun sendiri",
+      "method": "GET",
+      "path": "/api/v1/users/3",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "54. Edit profil sendiri",
+      "method": "PATCH",
+      "path": "/api/v1/users/3",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "55. PUT akun sendiri",
+      "method": "PUT",
+      "path": "/api/v1/users/3",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "56. B tidak mengubah profil A",
+      "method": "PATCH",
+      "path": "/api/v1/users/3",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "57. B tidak menghapus profil A",
+      "method": "DELETE",
+      "path": "/api/v1/users/3",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "58. Integrasi kurs milik sendiri, konfigurasi belum tersedia ditangani",
+      "method": "GET",
+      "path": "/api/v1/transactions/1/conversion",
+      "status": 503,
+      "assertions": [
+        {
+          "name": "Status provider ditangani",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "59. Status Midtrans milik sendiri ditangani",
+      "method": "GET",
+      "path": "/api/v1/users/3/subscription-status",
+      "status": 503,
+      "assertions": [
+        {
+          "name": "Status provider ditangani",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "60. Method salah 405",
+      "method": "POST",
+      "path": "/api/v1/transactions/1",
+      "status": 405,
+      "assertions": [
+        {
+          "name": "HTTP 405",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "62. Hapus expense fixture",
+      "method": "DELETE",
+      "path": "/api/v1/transactions/1",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "63. Hapus income fixture",
+      "method": "DELETE",
+      "path": "/api/v1/transactions/2",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "64. Summary nol setelah hapus",
+      "method": "GET",
+      "path": "/api/v1/transactions/summary",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Total nol dari server",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "65. Login A untuk cookie refresh aktif",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "66. Refresh token berotasi melalui cookie",
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "67. Logout mencabut sesi",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "68. JWT setelah logout ditolak",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "status": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang A — Wish",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login A 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Wish simulate installment",
+      "method": "POST",
+      "path": "/api/v1/wishes/simulate",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Simulasi 200",
+          "passed": true
+        },
+        {
+          "name": "Ada total dan jadwal",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create Wish cash — 201 + Location",
+      "method": "POST",
+      "path": "/api/v1/wishes",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "Create 201",
+          "passed": true
+        },
+        {
+          "name": "Location tersedia",
+          "passed": true
+        },
+        {
+          "name": "Owner dari sesi",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang B — Wish ownership",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login B 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "B tidak dapat membaca Wish A",
+      "method": "GET",
+      "path": "/api/v1/wishes/1",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "Ownership disembunyikan 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Pay cash — idempotency key",
+      "method": "POST",
+      "path": "/api/v1/wishes/1/pay",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Pembayaran tercatat",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Replay pembayaran cash — tidak double debit",
+      "method": "POST",
+      "path": "/api/v1/wishes/1/pay",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Replay idempoten",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Pembayaran kedua dengan key baru — 409",
+      "method": "POST",
+      "path": "/api/v1/wishes/1/pay",
+      "status": 409,
+      "assertions": [
+        {
+          "name": "Wish sudah lunas konflik 409",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Wish milik sendiri terdaftar",
+      "method": "GET",
+      "path": "/api/v1/wishes",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "List Wish 200",
+          "passed": true
+        },
+        {
+          "name": "Wish cash milik A ada",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create Wish cicilan",
+      "method": "POST",
+      "path": "/api/v1/wishes",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "Create installment 201 + Location",
+          "passed": true
+        },
+        {
+          "name": "Jadwal cicilan terbentuk",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Bayar DP cicilan",
+      "method": "POST",
+      "path": "/api/v1/wishes/2/down-payment/pay",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "DP berhasil",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Bayar cicilan pertama",
+      "method": "POST",
+      "path": "/api/v1/wishes/2/installments/1/pay",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Cicilan pertama berhasil",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Detail Wish cicilan sesudah bayar",
+      "method": "GET",
+      "path": "/api/v1/wishes/2",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Detail dan histori pembayaran ada",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang A — Recurring",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login A 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Recurring preview",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs/preview",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Preview kalender 200",
+          "passed": true
+        },
+        {
+          "name": "Preview berisi jadwal",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create recurring — 201 + Location",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "Create recurring 201",
+          "passed": true
+        },
+        {
+          "name": "Location tersedia",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang B — Recurring ownership",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login B 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "B tidak dapat membaca recurring A",
+      "method": "GET",
+      "path": "/api/v1/recurring-costs/1",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "Ownership recurring 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List occurrence recurring",
+      "method": "GET",
+      "path": "/api/v1/recurring-costs/1/occurrences",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Occurrence list 200",
+          "passed": true
+        },
+        {
+          "name": "Ada jadwal",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Pause recurring",
+      "method": "PATCH",
+      "path": "/api/v1/recurring-costs/1/status",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Pause 200",
+          "passed": true
+        },
+        {
+          "name": "Status paused",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Resume recurring",
+      "method": "PATCH",
+      "path": "/api/v1/recurring-costs/1/status",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Resume 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Recurring method salah — 405 + Allow",
+      "method": "PUT",
+      "path": "/api/v1/recurring-costs/1",
+      "status": 405,
+      "assertions": [
+        {
+          "name": "HTTP 405",
+          "passed": true
+        },
+        {
+          "name": "Allow header",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Arsipkan recurring runner sendiri",
+      "method": "DELETE",
+      "path": "/api/v1/recurring-costs/1",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "Archive 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Laporan PDF pengeluaran",
+      "method": "GET",
+      "path": "/api/v1/reports/expenses/pdf",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "PDF 200",
+          "passed": true
+        },
+        {
+          "name": "Content-Type PDF",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang A — Token dan AI",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login A 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Katalog paket token aktif",
+      "method": "GET",
+      "path": "/api/v1/token-bundles",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Katalog 200",
+          "passed": true
+        },
+        {
+          "name": "Ada paket aktif untuk order",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Buat pembelian token — 201 + Location",
+      "method": "POST",
+      "path": "/api/v1/token-purchases",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "Purchase 201",
+          "passed": true
+        },
+        {
+          "name": "Location dan snapshot",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Replay purchase key sama — tidak membuat order kedua",
+      "method": "POST",
+      "path": "/api/v1/token-purchases",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Replay 200",
+          "passed": true
+        },
+        {
+          "name": "Replay header true",
+          "passed": true
+        },
+        {
+          "name": "Order sama",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Detail purchase milik A",
+      "method": "GET",
+      "path": "/api/v1/token-purchases/SOA-2ca145c1-531a-41e5-b8e9-a1fe580f78e2",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Detail purchase 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login ulang B — Purchase ownership",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Login B 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "B tidak dapat membaca purchase A",
+      "method": "GET",
+      "path": "/api/v1/token-purchases/SOA-2ca145c1-531a-41e5-b8e9-a1fe580f78e2",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "Purchase foreign 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Wallet tersedia dan ditahan",
+      "method": "GET",
+      "path": "/api/v1/token-wallet",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Wallet 200",
+          "passed": true
+        },
+        {
+          "name": "Saldo dipisah available/reserved",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Issue AI API key — satu kali",
+      "method": "POST",
+      "path": "/api/v1/ai/api-key",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "API key issued 201",
+          "passed": true
+        },
+        {
+          "name": "Key tersedia sekali",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "AI Wallet via owned API key",
+      "method": "GET",
+      "path": "/api/v1/ai/wallet",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "AI wallet 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "AI API key user A ditolak untuk user B — 403",
+      "method": "GET",
+      "path": "/api/v1/ai/wallet",
+      "status": 403,
+      "assertions": [
+        {
+          "name": "API key cross-owner 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "AI ledger milik A",
+      "method": "GET",
+      "path": "/api/v1/ai/ledger",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Ledger 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "AI usages milik A",
+      "method": "GET",
+      "path": "/api/v1/ai/usages",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Usages 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "AI usage summary",
+      "method": "GET",
+      "path": "/api/v1/ai/usage-summary",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Summary 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Snapshot wallet sesudah AI pertama",
+      "method": "GET",
+      "path": "/api/v1/token-wallet",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Wallet snapshot 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verifikasi saldo tidak berubah setelah AI replay",
+      "method": "GET",
+      "path": "/api/v1/token-wallet",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Wallet setelah replay 200",
+          "passed": true
+        },
+        {
+          "name": "Tanpa hasil AI completed tidak klaim debit replay",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Register spoof role/isAdmin — must reject unknown fields",
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "Unknown privilege fields rejected 400",
+          "passed": true
+        },
+        {
+          "name": "Multiple validation fields",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Register invalid fields — 400 multiple Joi details",
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "400 Joi validation",
+          "passed": true
+        },
+        {
+          "name": "More than one field error",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Protected route without token — 401",
+      "method": "GET",
+      "path": "/api/v1/token-wallet",
+      "status": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Missing wish ID — 404",
+      "method": "GET",
+      "path": "/api/v1/wishes/999999999",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Wrong method on wish — 405 + Allow",
+      "method": "PATCH",
+      "path": "/api/v1/wishes/1",
+      "status": 405,
+      "assertions": [
+        {
+          "name": "HTTP 405",
+          "passed": true
+        },
+        {
+          "name": "Allow header",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Not found unknown API route — 404",
+      "method": "GET",
+      "path": "/api/v1/route-tidak-ada-runner",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404 JSON",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login spoof account sesudah register ditolak — 401",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 401,
+      "assertions": [
+        {
+          "name": "Akun spoof tidak tersimpan",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K21 Operator login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K21 Admin bundle create",
+      "method": "POST",
+      "path": "/api/v1/admin/token-bundles",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K21 Admin bundle list",
+      "method": "GET",
+      "path": "/api/v1/admin/token-bundles",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K21 Admin bundle detail",
+      "method": "GET",
+      "path": "/api/v1/admin/token-bundles/4",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K21 Admin bundle replace",
+      "method": "PUT",
+      "path": "/api/v1/admin/token-bundles/4",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K21 Admin bundle deactivate",
+      "method": "PATCH",
+      "path": "/api/v1/admin/token-bundles/4",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K21 Admin bundle archive",
+      "method": "DELETE",
+      "path": "/api/v1/admin/token-bundles/4",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K21 Operator scans expired reservations",
+      "method": "POST",
+      "path": "/api/v1/admin/ai/reconcile-expired",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K21 Operator resolve unknown usage is 404",
+      "method": "POST",
+      "path": "/api/v1/admin/ai/usages/999999999999/resolve",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Register isolated account",
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Create private category",
+      "method": "POST",
+      "path": "/api/v1/categories",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Manual income",
+      "method": "POST",
+      "path": "/api/v1/transactions",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Manual expense",
+      "method": "POST",
+      "path": "/api/v1/transactions",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Small decimal",
+      "method": "POST",
+      "path": "/api/v1/transactions",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Automatic income",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Automatic expense",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Confirmation rule",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Cash wish",
+      "method": "POST",
+      "path": "/api/v1/wishes",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Cash actual once",
+      "method": "POST",
+      "path": "/api/v1/wishes/3/pay",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Cash same expense on retry",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Cash replay",
+      "method": "POST",
+      "path": "/api/v1/wishes/3/pay",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Cash same expense on retry",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Installment wish",
+      "method": "POST",
+      "path": "/api/v1/wishes",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Last rounding exact",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 DP",
+      "method": "POST",
+      "path": "/api/v1/wishes/4/down-payment/pay",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 First installment",
+      "method": "POST",
+      "path": "/api/v1/wishes/4/installments/4/pay",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Before confirmation fixed expected",
+      "method": "GET",
+      "path": "/api/v1/transactions/summary",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Income expense difference and count",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Confirm bill once",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs/4/occurrences/16/confirm",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Confirm bill retry",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs/4/occurrences/16/confirm",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Same transaction",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 After confirmation fixed expected",
+      "method": "GET",
+      "path": "/api/v1/transactions/summary",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Final expected unchanged",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 ORM",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 RAW",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Full equality ORM/raw",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 PDF dataset",
+      "method": "GET",
+      "path": "/api/v1/reports/expenses",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "PDF expense once",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 PDF export",
+      "method": "GET",
+      "path": "/api/v1/reports/expenses/pdf",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "PDF content type",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "K29 Rename rule leaves historical name and amount",
+      "method": "PATCH",
+      "path": "/api/v1/recurring-costs/2",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Historical snapshot preserved",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Settings current profile",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "No password",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Settings save dark mode and name",
+      "method": "PATCH",
+      "path": "/api/v1/auth/profile",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Saved appearance",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Settings role escalation rejected",
+      "method": "PATCH",
+      "path": "/api/v1/auth/profile",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Settings invalid theme rejected",
+      "method": "PATCH",
+      "path": "/api/v1/auth/profile",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Settings legacy password bypass blocked",
+      "method": "PATCH",
+      "path": "/api/v1/users/6",
+      "status": 409,
+      "assertions": [
+        {
+          "name": "HTTP 409",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Settings wrong password rejected",
+      "method": "PATCH",
+      "path": "/api/v1/auth/password",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Retired /recommendations/free",
+      "method": "GET",
+      "path": "/api/v1/recommendations/free",
+      "status": 410,
+      "assertions": [
+        {
+          "name": "HTTP 410",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Retired /budgets",
+      "method": "GET",
+      "path": "/api/v1/budgets",
+      "status": 410,
+      "assertions": [
+        {
+          "name": "HTTP 410",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Retired /planning",
+      "method": "GET",
+      "path": "/api/v1/planning",
+      "status": 410,
+      "assertions": [
+        {
+          "name": "HTTP 410",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Retired /manual-account",
+      "method": "GET",
+      "path": "/api/v1/manual-account",
+      "status": 410,
+      "assertions": [
+        {
+          "name": "HTTP 410",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Retired /savings-goals",
+      "method": "GET",
+      "path": "/api/v1/savings-goals",
+      "status": 410,
+      "assertions": [
+        {
+          "name": "HTTP 410",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Settings change password",
+      "method": "PATCH",
+      "path": "/api/v1/auth/password",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Settings previous token revoked",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "status": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Settings login with new password",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Profile remains dark",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Refresh GET compatibility alias",
+      "method": "GET",
+      "path": "/api/v1/auth/refresh",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Profile GET compatibility alias",
+      "method": "GET",
+      "path": "/api/v1/auth/profile",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Replace own category",
+      "method": "PUT",
+      "path": "/api/v1/categories/27",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Patch own category",
+      "method": "PATCH",
+      "path": "/api/v1/categories/27",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Own purchase list",
+      "method": "GET",
+      "path": "/api/v1/token-purchases",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Own token ledger",
+      "method": "GET",
+      "path": "/api/v1/token-ledger",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Missing private order GET checkout",
+      "method": "GET",
+      "path": "/api/v1/token-purchases/SOA-00000000-0000-4000-8000-000000000001/checkout",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Missing private order POST checkout",
+      "method": "POST",
+      "path": "/api/v1/token-purchases/SOA-00000000-0000-4000-8000-000000000001/checkout",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Missing private order POST sync",
+      "method": "POST",
+      "path": "/api/v1/token-purchases/SOA-00000000-0000-4000-8000-000000000001/sync",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "New disposable wish",
+      "method": "POST",
+      "path": "/api/v1/wishes",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Edit unpaid wish",
+      "method": "PUT",
+      "path": "/api/v1/wishes/5",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Archive unpaid wish",
+      "method": "DELETE",
+      "path": "/api/v1/wishes/5",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create future rule for occurrence edit",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List own recurring rules",
+      "method": "GET",
+      "path": "/api/v1/recurring-costs",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Edit one future occurrence",
+      "method": "PATCH",
+      "path": "/api/v1/recurring-costs/5/occurrences/17",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Archive future rule",
+      "method": "DELETE",
+      "path": "/api/v1/recurring-costs/5",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "note": "AI analyze skipped by explicit environment flag; real provider settlement not executed. No JWTs/passwords/cookies in this report."
+}

@@ -1,0 +1,22 @@
+{
+  "id":"SOA-20261214-29",
+  "period":"2026-12",
+  "timezone":"Asia/Jakarta",
+  "as_of":"2026-12-14",
+  "dataset":[
+    {"name":"Pemasukan manual","type":"income","amount":"1000000.10"},
+    {"name":"Pemasukan otomatis","type":"income","amount":"200000.12"},
+    {"name":"Pengeluaran manual","type":"expense","amount":"100000.01"},
+    {"name":"Desimal kecil","type":"expense","amount":"0.02"},
+    {"name":"Pengeluaran otomatis","type":"expense","amount":"50000.03"},
+    {"name":"Pembelian cash","type":"expense","amount":"75000.05"},
+    {"name":"Uang muka","type":"expense","amount":"120000.07"},
+    {"name":"Cicilan pertama","type":"expense","amount":"40000.00"}
+  ],
+  "before_confirmation":{"income":"1200000.22","expense":"385000.18","difference":"815000.04","count":8,"expense_count":6},
+  "legacy_bill":"25000.04",
+  "after_confirmation":{"income":"1200000.22","expense":"410000.22","difference":"790000.00","count":9,"expense_count":7},
+  "rounding":{"price":"240000.08","down_payment":"120000.07","installments":["40000.00","40000.00","40000.01"]},
+  "large_aggregate_expense":"10000000410000.21",
+  "retired_features":["free_tips","budget","manual_account","savings_goal"]
+}

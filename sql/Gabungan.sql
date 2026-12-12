@@ -1,5 +1,5 @@
 -- DATABASE ASISTEN KEUANGAN
--- Lima tabel keuangan: users, categories, transactions, budget, budget_categories.
+-- Versi final Kenneth29. Tabel anggaran/rekening/target/bank dipertahankan hanya untuk kompatibilitas historis.
 -- Jalankan npm run db:migrate dari js untuk memperbarui struktur dan tier API.
 -- Seluruh struktur aktif, termasuk token, wish, recurring, dan payment, berada di file ini.
 -- Tidak menyertakan tabel dan seed template buku, karakter, atau penulis.
@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS users (
   email VARCHAR(255) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
   role VARCHAR(50) NOT NULL DEFAULT 'user',
+  theme ENUM('system','light','dark') NOT NULL DEFAULT 'system',
   createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deletedAt DATETIME NULL DEFAULT NULL

@@ -9,4 +9,6 @@ router.get('/refresh', wrap(controller.refresh));
 router.post('/logout', verifyJWT, wrap(controller.logout));
 router.get('/me', verifyJWT, wrap(controller.getProfile));
 router.get('/profile', verifyJWT, wrap(controller.getProfile));
+router.patch('/profile', verifyJWT, wrap(controller.updateProfile));
+router.patch('/password', verifyJWT, require('../middlewares/passwordAttempts'), wrap(controller.changePassword));
 module.exports = router;

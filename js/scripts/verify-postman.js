@@ -23,7 +23,7 @@ async function main() {
   for(const [key,value]of Object.entries(values)){const existing=environment.values.find(v=>v.key===key);if(existing)existing.value=value;else environment.values.push({key,value,enabled:true});}
   const newman=require(process.env.NEWMAN_MODULE || 'newman');
   const automatic=process.argv.includes('--automatic');
-  const collection=automatic?require('../../postman/SOA-Automatic-Recurring-v2.postman_collection.json'):require('../../postman/SOA-Final-SOA-20261209-24.postman_collection.json');
+  const collection=automatic?require('../../postman/SOA-Recurring-Final.postman_collection.json'):require('../../postman/SOA-Final-Kenneth29.postman_collection.json');
   const summary=await new Promise((resolve,reject)=>newman.run({collection,environment,reporters:[],timeoutRequest:10000},(error,result)=>error?reject(error):resolve(result)));
   const result={tool:'Newman',mode:'local API + real MariaDB/InnoDB; real providers disabled',
    stats:summary.run.stats,timings:summary.run.timings,
@@ -31,7 +31,7 @@ async function main() {
    executions:summary.run.executions.map(x=>({name:x.item.name,method:x.request.method,path:x.request.url.getPath(),status:x.response?.code,
     assertions:(x.assertions||[]).map(a=>({name:a.assertion,passed:!a.error,error:a.error?.message}))})),
    note:'AI analyze skipped by explicit environment flag; real provider settlement not executed. No JWTs/passwords/cookies in this report.'};
-  const out=path.join(__dirname,automatic?'../../evidence/automatic-recurring':'../../evidence/SOA-20261204-21');fs.mkdirSync(out,{recursive:true});
+  const out=path.join(__dirname,automatic?'../../evidence/SOA-20261214-29/recurring':'../../evidence/SOA-20261214-29');fs.mkdirSync(out,{recursive:true});
   fs.writeFileSync(path.join(out,'postman-runner.json'),JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify({requests:result.stats.requests,assertions:result.stats.assertions,failures:result.failures},null,2));
   if(result.failures.length)process.exitCode=1;

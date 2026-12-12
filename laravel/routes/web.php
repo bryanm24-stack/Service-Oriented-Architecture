@@ -4,9 +4,8 @@ use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminTokenBundleController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\TokenController;
@@ -24,7 +23,12 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::middleware(EnsureApiAuthenticated::class)->group(function () {
     Route::redirect('/', '/app/dashboard');
     Route::any('/app/bank/{path?}', fn () => response()->view('errors.bank-retired', [], 410))->where('path', '.*');
-    Route::get('/app/tips', [\App\Http\Controllers\RecommendationController::class,'index'])->name('recommendations.index');
+    foreach (['/app/tips', '/anggaran/{path?}', '/app/rencana/{path?}'] as $retired) {
+        Route::any($retired, fn()=>response()->view('errors.feature-retired', [], 410))->where('path','.*');
+    }
+    Route::get('/app/profile', [ProfileController::class,'edit'])->name('profile.edit');
+    Route::patch('/app/profile', [ProfileController::class,'update'])->middleware('throttle:20,1')->name('profile.update');
+    Route::patch('/app/profile/password', [ProfileController::class,'password'])->middleware('throttle:5,15')->name('profile.password');
     Route::get('/app/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/app/transactions', [ExpenseController::class, 'index'])->name('expenses.index');
     Route::get('/app/transactions/create', [ExpenseController::class, 'create'])->name('expenses.create');
@@ -56,15 +60,6 @@ Route::middleware(EnsureApiAuthenticated::class)->group(function () {
     Route::patch('/app/recurring-costs/{id}', [RecurringCostController::class, 'update'])->whereNumber('id')->name('recurring.update');
     Route::patch('/app/recurring-costs/{id}/status', [RecurringCostController::class, 'status'])->whereNumber('id')->name('recurring.status');
     Route::delete('/app/recurring-costs/{id}', [RecurringCostController::class, 'destroy'])->whereNumber('id')->name('recurring.destroy');
-    Route::get('/anggaran', [BudgetController::class, 'index'])->name('budgets.index');
-    Route::get('/anggaran/{id}', [BudgetController::class, 'show'])->whereNumber('id')->name('budgets.show');
-    Route::get('/app/rencana', [PlanningController::class, 'index'])->name('planning.index');
-    Route::put('/app/rencana/rekening', [PlanningController::class, 'account'])->name('planning.account');
-    Route::get('/app/rencana/target/baru', [PlanningController::class, 'create'])->name('planning.create');
-    Route::post('/app/rencana/target', [PlanningController::class, 'store'])->name('planning.store');
-    Route::get('/app/rencana/target/{id}', [PlanningController::class, 'edit'])->whereNumber('id')->name('planning.edit');
-    Route::put('/app/rencana/target/{id}', [PlanningController::class, 'update'])->whereNumber('id')->name('planning.update');
-    Route::delete('/app/rencana/target/{id}', [PlanningController::class, 'destroy'])->whereNumber('id')->name('planning.destroy');
     Route::get('/kategori/{id}/ubah', [CategoryController::class, 'edit'])->whereNumber('id')->name('categories.edit');
     Route::patch('/kategori/{id}', [CategoryController::class, 'update'])->whereNumber('id')->name('categories.update');
     Route::delete('/kategori/{id}', [CategoryController::class, 'destroy'])->whereNumber('id')->name('categories.destroy');

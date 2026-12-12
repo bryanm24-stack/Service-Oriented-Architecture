@@ -1,0 +1,42 @@
+{
+  "mode": "Real HTTP through Laravel/Express/MariaDB; no browser layout engine",
+  "checks": [
+    {
+      "name": "Real Laravel + Express login",
+      "status": "passed"
+    },
+    {
+      "name": "Real page /app/dashboard",
+      "status": "passed"
+    },
+    {
+      "name": "Real page /app/transactions",
+      "status": "passed"
+    },
+    {
+      "name": "Real page /app/recurring-costs",
+      "status": "passed"
+    },
+    {
+      "name": "Real page /app/wishes",
+      "status": "passed"
+    },
+    {
+      "name": "Real page /app/profile",
+      "status": "passed"
+    },
+    {
+      "name": "Real profile save dark theme + reload",
+      "status": "passed"
+    },
+    {
+      "name": "Served appearance assets",
+      "status": "passed"
+    },
+    {
+      "name": "Removed pages return 410",
+      "status": "passed"
+    }
+  ],
+  "visual_browser": "blocked by environment proxy with 401; responsive screenshots not verified"
+}

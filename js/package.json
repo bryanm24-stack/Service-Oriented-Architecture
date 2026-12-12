@@ -1,7 +1,7 @@
 {
   "name": "soa-minggu6",
   "version": "1.0.0",
-  "description": "API keuangan pribadi, transaksi berulang otomatis, anggaran dan wishlist",
+  "description": "Keuangan pribadi: transaksi, recurring, wishlist, laporan dan pengaturan akun",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -13,7 +13,6 @@
     "test:mysql": "node scripts/test-mysql.js",
     "user:tier": "node scripts/set-api-tier.js",
     "user:admin": "node scripts/promote-admin.js",
-    "evidence:budget": "node scripts/bukti-budget-join.js",
     "db:seed:tokens": "node scripts/seed-token-bundles.js",
     "db:seed:wishes": "node scripts/seed-wishes.js",
     "db:seed:dummy": "node scripts/seed-demo.js",
@@ -25,12 +24,13 @@
     "test:automatic": "node --test tests/auto-payment-categories.test.js",
     "test:recurring": "node scripts/test-mysql.js --recurring",
     "ai:check": "node scripts/check-ai.js",
-    "test:kenneth21": "node scripts/test-mysql.js --kenneth21",
+    "test:kenneth21": "node scripts/test-mysql.js --kenneth29",
     "qa:postman": "node scripts/verify-postman.js",
     "qa:postman:coverage": "node scripts/verify-postman-coverage.js",
     "db:seed:demo": "node scripts/seed-demo.js",
     "test:recurring:auto": "node scripts/test-mysql.js --automatic",
-    "qa:postman:auto": "node scripts/verify-postman.js --automatic"
+    "qa:postman:auto": "node scripts/verify-postman.js --automatic",
+    "test:kenneth29": "node scripts/test-mysql.js --kenneth29"
   },
   "engines": {
     "node": ">=24"

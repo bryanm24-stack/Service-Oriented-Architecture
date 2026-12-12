@@ -1,13 +1,18 @@
 <!doctype html>
-<html lang="id">
+@php
+    $appearance=session('soa.user.theme') ?? request()->cookie('soa_appearance','system');
+    $appearance=in_array($appearance,['system','light','dark'],true)?$appearance:'system';
+@endphp
+<html lang="id" data-theme-preference="{{ $appearance }}" data-theme="{{ $appearance==='dark'?'dark':'light' }}">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f766e">
-    <meta name="description" content="Catat pengeluaran dan pantau anggaran pribadi bersama ProjectSOA.">
+    <meta name="description" content="Catat pemasukan, pengeluaran, transaksi berulang dan wishlist dalam satu akun.">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <script src="{{ asset('assets/theme.v1.js') }}"></script>
     <title>@yield('title', 'Keuangan') · ProjectSOA</title>
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="icon" href="{{ asset('icons/icon.svg') }}" type="image/svg+xml">
@@ -20,6 +25,7 @@
     <script src="{{ asset('assets/category.v1.js') }}" defer></script>
     <script src="{{ asset('assets/payment-watch.v1.js') }}" defer></script>
     @stack('head')
+    <link rel="stylesheet" href="{{ asset('assets/theme.v1.css') }}">
 </head>
 
 <body @if(session('recurring_recorded')) data-recurring-recorded @endif>
@@ -41,7 +47,7 @@
                     <a class="mobile-brand" href="{{ route('dashboard') }}"><span class="brand-mark"><x-icon name="wallet" /></span>ProjectSOA</a>
                 </div>
                 <span class="desktop-label">Ruang keuangan pribadi</span>
-                <div class="topbar-actions"><span class="account-name">{{ session('soa.user.name') }}</span>
+                <div class="topbar-actions"><a href="{{ route('profile.edit') }}" class="profile-link" aria-label="Pengaturan akun {{ session('soa.user.name') }}"><span aria-hidden="true">{{ mb_strtoupper(mb_substr(session('soa.user.name','U'),0,1)) }}</span><strong>{{ session('soa.user.name') }}</strong></a>
                     <form method="post" action="{{ route('logout') }}">@csrf<button
                             class="button secondary compact-button" type="submit">Keluar</button></form>
                 </div>
@@ -80,11 +86,11 @@
                 @endif
                 @yield('content')
             </main>
-            <footer class="page-footer">ProjectSOA <span>·</span> Catatan kecil, keputusan lebih baik.</footer>
+            <footer class="page-footer">ProjectSOA <span>·</span> Keuangan pribadi · Asia/Jakarta</footer>
         </div>
     </div>
     @php
-        $financeActive = request()->routeIs('expenses.*', 'budgets.*', 'categories.*', 'wishes.*', 'recurring.*', 'recommendations.*');
+        $financeActive = request()->routeIs('expenses.*', 'categories.*', 'wishes.*', 'recurring.*');
         $aiActive = request()->routeIs('ai.*', 'tokens.*', 'token-purchases.*');
     @endphp
     <nav class="bottom-nav" aria-label="Navigasi mobile">

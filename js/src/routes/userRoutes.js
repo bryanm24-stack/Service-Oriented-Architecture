@@ -1,7 +1,6 @@
 const router = require('express').Router();
 const controller = require('../controllers/UserController');
 const transactions = require('../controllers/transactionControllers');
-const budgets = require('../controllers/budget');
 const asyncHandler = require('../utils/asyncHandler');
 const methodNotAllowed = require('../middlewares/methodNotAllowed');
 
@@ -16,10 +15,7 @@ router
   .get(asyncHandler(transactions.getTransactionsByUser))
   .all(methodNotAllowed('GET'));
 
-router
-  .route('/:id/budgets')
-  .get(asyncHandler(budgets.getBudgetsByUser))
-  .all(methodNotAllowed('GET'));
+router.all('/:id/budgets', (req,res)=>res.status(410).json({msg:'Fitur anggaran telah dihentikan.'}));
 
 router
   .route('/:id/subscription-status')

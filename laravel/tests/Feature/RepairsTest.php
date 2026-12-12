@@ -55,19 +55,6 @@ final class RepairsTest extends TestCase
         Http::assertNotSent(fn ($request) => str_contains($request->url(), '/token-wallet') || str_contains($request->url(), '/ai/'));
     }
 
-    public function test_tips_serialize_checked_and_unchecked_values_as_explicit_boolean_text(): void
-    {
-        foreach ([false, true] as $checked) {
-            $this->fakeApi();
-            $suffix = $checked ? '&income_confirmed=1&commitments_confirmed=1' : '';
-            $this->signed()->get('/app/tips?period=2026-12'.$suffix)->assertOk()->assertSee('Tips keuangan');
-            Http::assertSent(fn ($request) => str_contains($request->url(), '/recommendations/free')
-                && $request['income_confirmed'] === ($checked ? 'true' : 'false')
-                && $request['commitments_confirmed'] === ($checked ? 'true' : 'false'));
-            Http::assertNotSent(fn ($request) => str_contains($request->url(), '/bank/'));
-        }
-    }
-
     public function test_card_list_is_compact_and_links_to_detail_without_payment_forms(): void
     {
         $this->fakeApi();

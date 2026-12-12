@@ -1,0 +1,1234 @@
+{
+  "milestone": "SOA-20261214-29",
+  "expected_sha256": "8023f1d782e3763bba3d47e066fb42ad3f96042b6d624dfa62ad41c31ae74535",
+  "mode": "Real MariaDB/InnoDB + Express HTTP, fixed financial clock; no real AI/payment provider",
+  "checks": [
+    {
+      "name": "Wish failure rolls back then concurrent identical cash payments create one expense",
+      "status": "passed"
+    },
+    {
+      "name": "Tenor 1 year equals 12 months; interest zero and final rounding remain exact",
+      "status": "passed"
+    },
+    {
+      "name": "Fixed before-confirmation expected totals match summary, dashboard, ORM/raw and report",
+      "status": "passed"
+    },
+    {
+      "name": "One legacy confirmation via supported endpoint and retries create one expense",
+      "status": "passed"
+    },
+    {
+      "name": "Edit recurring, paid wish delete rejection and unpaid archive preserve actual history",
+      "status": "passed"
+    },
+    {
+      "name": "Owner/date/type filters remain equal across ORM/raw, other owner hidden and month boundaries use Jakarta",
+      "status": "passed"
+    },
+    {
+      "name": "Large aggregate remains exact beyond a single DECIMAL amount",
+      "status": "passed"
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "Wish rollback transaction count",
+      "expected": 5,
+      "actual": 5,
+      "pass": true
+    },
+    {
+      "name": "Wish rollback state",
+      "expected": "planned",
+      "actual": "planned",
+      "pass": true
+    },
+    {
+      "name": "Cash replay same transaction",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "name": "Cash payment rows",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "name": "Installment replay same transaction",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "name": "Before summary income",
+      "expected": "1200000.22",
+      "actual": "1200000.22",
+      "pass": true
+    },
+    {
+      "name": "Before dashboard income",
+      "expected": "1200000.22",
+      "actual": "1200000.22",
+      "pass": true
+    },
+    {
+      "name": "Before summary expense",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "name": "Before dashboard expense",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "name": "Before summary difference",
+      "expected": "815000.04",
+      "actual": "815000.04",
+      "pass": true
+    },
+    {
+      "name": "Before dashboard difference",
+      "expected": "815000.04",
+      "actual": "815000.04",
+      "pass": true
+    },
+    {
+      "name": "Before count",
+      "expected": 8,
+      "actual": 8,
+      "pass": true
+    },
+    {
+      "name": "Before ORM/raw rows",
+      "expected": 8,
+      "actual": 8,
+      "pass": true
+    },
+    {
+      "name": "Before PDF dataset total",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "name": "Before PDF dataset count",
+      "expected": 6,
+      "actual": 6,
+      "pass": true
+    },
+    {
+      "name": "Confirmation replay same transaction",
+      "expected": 10,
+      "actual": 10,
+      "pass": true
+    },
+    {
+      "name": "Confirmation DB count",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "name": "Legacy due date",
+      "expected": "2026-12-06",
+      "actual": "2026-12-06",
+      "pass": true
+    },
+    {
+      "name": "Legacy financial history date",
+      "expected": "2026-12-14",
+      "actual": "2026-12-14",
+      "pass": true
+    },
+    {
+      "name": "After summary income",
+      "expected": "1200000.22",
+      "actual": "1200000.22",
+      "pass": true
+    },
+    {
+      "name": "After dashboard income",
+      "expected": "1200000.22",
+      "actual": "1200000.22",
+      "pass": true
+    },
+    {
+      "name": "After summary expense",
+      "expected": "410000.22",
+      "actual": "410000.22",
+      "pass": true
+    },
+    {
+      "name": "After dashboard expense",
+      "expected": "410000.22",
+      "actual": "410000.22",
+      "pass": true
+    },
+    {
+      "name": "After summary difference",
+      "expected": "790000.00",
+      "actual": "790000.00",
+      "pass": true
+    },
+    {
+      "name": "After dashboard difference",
+      "expected": "790000.00",
+      "actual": "790000.00",
+      "pass": true
+    },
+    {
+      "name": "After count",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "name": "After ORM/raw rows",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "name": "After PDF dataset total",
+      "expected": "410000.22",
+      "actual": "410000.22",
+      "pass": true
+    },
+    {
+      "name": "After PDF dataset count",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "name": "Historical recurring name",
+      "expected": "Gaji otomatis",
+      "actual": "Gaji otomatis",
+      "pass": true
+    },
+    {
+      "name": "Historical recurring amount",
+      "expected": "200000.12",
+      "actual": "200000.12",
+      "pass": true
+    },
+    {
+      "name": "Archive paid wish preserves all actual rows",
+      "expected": "[{\"id_transaction\":10,\"recurring_occurrence_id\":3,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":true,\"source\":\"recurring\",\"id_user\":2,\"id_category\":26,\"type\":\"expense\",\"nominal\":\"25000.04\",\"catatan\":\"Tagihan konfirmasi · Tagihan 2026-12-06 (#3)\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":9,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":true,\"source\":\"wish_payment\",\"id_user\":2,\"id_category\":24,\"type\":\"expense\",\"nominal\":\"40000.00\",\"catatan\":\"Cicilan 1/3: K29 cicilan\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":24,\"name\":\"Wishlist/Cicilan\",\"icon\":\"grid\"},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":8,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":true,\"source\":\"wish_payment\",\"id_user\":2,\"id_category\":24,\"type\":\"expense\",\"nominal\":\"120000.07\",\"catatan\":\"Uang muka: K29 cicilan\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":24,\"name\":\"Wishlist/Cicilan\",\"icon\":\"grid\"},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":7,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":true,\"source\":\"wish_payment\",\"id_user\":2,\"id_category\":24,\"type\":\"expense\",\"nominal\":\"75000.05\",\"catatan\":\"Pembelian cash: K29 cash\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":24,\"name\":\"Wishlist/Cicilan\",\"icon\":\"grid\"},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":3,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":false,\"source\":\"manual\",\"id_user\":2,\"id_category\":26,\"type\":\"expense\",\"nominal\":\"0.02\",\"catatan\":\"K29 controlled\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":2,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":false,\"source\":\"manual\",\"id_user\":2,\"id_category\":26,\"type\":\"expense\",\"nominal\":\"100000.01\",\"catatan\":\"K29 controlled\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":1,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":false,\"source\":\"manual\",\"id_user\":2,\"id_category\":26,\"type\":\"income\",\"nominal\":\"1000000.10\",\"catatan\":\"K29 controlled\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":5,\"recurring_occurrence_id\":2,\"is_automatic\":true,\"recorded_at\":\"2026-12-14T05:00:00.000Z\",\"read_only\":true,\"source\":\"recurring\",\"id_user\":2,\"id_category\":26,\"type\":\"expense\",\"nominal\":\"50000.03\",\"catatan\":\"Internet otomatis · Otomatis 2026-12-05\",\"createdAt\":\"2026-12-04T17:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":4,\"recurring_occurrence_id\":1,\"is_automatic\":true,\"recorded_at\":\"2026-12-14T05:00:00.000Z\",\"read_only\":true,\"source\":\"recurring\",\"id_user\":2,\"id_category\":26,\"type\":\"income\",\"nominal\":\"200000.12\",\"catatan\":\"Gaji otomatis · Otomatis 2026-12-01\",\"createdAt\":\"2026-11-30T17:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}}]",
+      "actual": "[{\"id_transaction\":10,\"recurring_occurrence_id\":3,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":true,\"source\":\"recurring\",\"id_user\":2,\"id_category\":26,\"type\":\"expense\",\"nominal\":\"25000.04\",\"catatan\":\"Tagihan konfirmasi · Tagihan 2026-12-06 (#3)\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":9,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":true,\"source\":\"wish_payment\",\"id_user\":2,\"id_category\":24,\"type\":\"expense\",\"nominal\":\"40000.00\",\"catatan\":\"Cicilan 1/3: K29 cicilan\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":24,\"name\":\"Wishlist/Cicilan\",\"icon\":\"grid\"},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":8,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":true,\"source\":\"wish_payment\",\"id_user\":2,\"id_category\":24,\"type\":\"expense\",\"nominal\":\"120000.07\",\"catatan\":\"Uang muka: K29 cicilan\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":24,\"name\":\"Wishlist/Cicilan\",\"icon\":\"grid\"},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":7,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":true,\"source\":\"wish_payment\",\"id_user\":2,\"id_category\":24,\"type\":\"expense\",\"nominal\":\"75000.05\",\"catatan\":\"Pembelian cash: K29 cash\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":24,\"name\":\"Wishlist/Cicilan\",\"icon\":\"grid\"},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":3,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":false,\"source\":\"manual\",\"id_user\":2,\"id_category\":26,\"type\":\"expense\",\"nominal\":\"0.02\",\"catatan\":\"K29 controlled\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":2,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":false,\"source\":\"manual\",\"id_user\":2,\"id_category\":26,\"type\":\"expense\",\"nominal\":\"100000.01\",\"catatan\":\"K29 controlled\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":1,\"recurring_occurrence_id\":null,\"is_automatic\":false,\"recorded_at\":null,\"read_only\":false,\"source\":\"manual\",\"id_user\":2,\"id_category\":26,\"type\":\"income\",\"nominal\":\"1000000.10\",\"catatan\":\"K29 controlled\",\"createdAt\":\"2026-12-14T05:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":5,\"recurring_occurrence_id\":2,\"is_automatic\":true,\"recorded_at\":\"2026-12-14T05:00:00.000Z\",\"read_only\":true,\"source\":\"recurring\",\"id_user\":2,\"id_category\":26,\"type\":\"expense\",\"nominal\":\"50000.03\",\"catatan\":\"Internet otomatis · Otomatis 2026-12-05\",\"createdAt\":\"2026-12-04T17:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}},{\"id_transaction\":4,\"recurring_occurrence_id\":1,\"is_automatic\":true,\"recorded_at\":\"2026-12-14T05:00:00.000Z\",\"read_only\":true,\"source\":\"recurring\",\"id_user\":2,\"id_category\":26,\"type\":\"income\",\"nominal\":\"200000.12\",\"catatan\":\"Gaji otomatis · Otomatis 2026-12-01\",\"createdAt\":\"2026-11-30T17:00:00.000Z\",\"updatedAt\":\"2026-12-14T05:00:00.000Z\",\"category\":{\"id\":26,\"name\":\"K29 controlled\",\"icon\":null},\"user\":{\"id\":2,\"name\":\"Kenneth 29 controlled\",\"email\":\"k29@example.com\"}}]",
+      "pass": true
+    },
+    {
+      "name": "Other owner actual rows",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "name": "Dec 1 WIB UTC instant",
+      "expected": "2026-11-30T17:00:00.000Z",
+      "actual": "2026-11-30T17:00:00.000Z",
+      "pass": true
+    },
+    {
+      "name": "Prior month excludes Dec 1 financial income",
+      "expected": "0.00",
+      "actual": "0.00",
+      "pass": true
+    },
+    {
+      "name": "Removed tips never debit token",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "name": "Large aggregate summary",
+      "expected": "10000000410000.21",
+      "actual": "10000000410000.21",
+      "pass": true
+    },
+    {
+      "name": "Large aggregate report",
+      "expected": "10000000410000.21",
+      "actual": "10000000410000.21",
+      "pass": true
+    }
+  ],
+  "before": {
+    "summary": {
+      "label": "Arus kas tercatat",
+      "income": "1200000.22",
+      "expense": "385000.18",
+      "difference": "815000.04",
+      "total_transactions": 8,
+      "timezone": "Asia/Jakarta",
+      "filters": {
+        "period": "2026-12",
+        "start_date": null,
+        "end_date": null,
+        "type": null,
+        "category_id": null,
+        "search": ""
+      }
+    },
+    "dashboard": {
+      "label": "Arus kas tercatat",
+      "timezone": "Asia/Jakarta",
+      "filters": {
+        "period": "2026-12"
+      },
+      "total_transactions": 8,
+      "income": "1200000.22",
+      "expense": "385000.18",
+      "difference": "815000.04",
+      "trend": [
+        {
+          "date": "2026-12-01",
+          "income": "200000.12",
+          "expense": "0.00"
+        },
+        {
+          "date": "2026-12-05",
+          "income": "0.00",
+          "expense": "50000.03"
+        },
+        {
+          "date": "2026-12-14",
+          "income": "1000000.10",
+          "expense": "335000.15"
+        }
+      ],
+      "categories": [
+        {
+          "name": "Wishlist/Cicilan",
+          "amount": "235000.12"
+        },
+        {
+          "name": "K29 controlled",
+          "amount": "150000.06"
+        }
+      ],
+      "wallet": {
+        "available": "0",
+        "reserved": "0"
+      },
+      "bills": [
+        {
+          "name": "Tagihan konfirmasi",
+          "due_date": "2026-12-06",
+          "amount": "25000.04"
+        }
+      ]
+    },
+    "transactions": {
+      "success": true,
+      "meta": {
+        "total": 8,
+        "count": 8,
+        "limit": 100,
+        "offset": 0,
+        "page": 1,
+        "sort": "desc",
+        "sort_by": "createdAt"
+      },
+      "data": [
+        {
+          "id_transaction": 9,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "wish_payment",
+          "id_user": 2,
+          "id_category": 24,
+          "type": "expense",
+          "nominal": "40000.00",
+          "catatan": "Cicilan 1/3: K29 cicilan",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 24,
+            "name": "Wishlist/Cicilan",
+            "icon": "grid"
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 8,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "wish_payment",
+          "id_user": 2,
+          "id_category": 24,
+          "type": "expense",
+          "nominal": "120000.07",
+          "catatan": "Uang muka: K29 cicilan",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 24,
+            "name": "Wishlist/Cicilan",
+            "icon": "grid"
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 7,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "wish_payment",
+          "id_user": 2,
+          "id_category": 24,
+          "type": "expense",
+          "nominal": "75000.05",
+          "catatan": "Pembelian cash: K29 cash",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 24,
+            "name": "Wishlist/Cicilan",
+            "icon": "grid"
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 3,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": false,
+          "source": "manual",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "expense",
+          "nominal": "0.02",
+          "catatan": "K29 controlled",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 2,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": false,
+          "source": "manual",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "expense",
+          "nominal": "100000.01",
+          "catatan": "K29 controlled",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 1,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": false,
+          "source": "manual",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "income",
+          "nominal": "1000000.10",
+          "catatan": "K29 controlled",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 5,
+          "recurring_occurrence_id": 2,
+          "is_automatic": true,
+          "recorded_at": "2026-12-14T05:00:00.000Z",
+          "read_only": true,
+          "source": "recurring",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "expense",
+          "nominal": "50000.03",
+          "catatan": "Internet otomatis · Otomatis 2026-12-05",
+          "createdAt": "2026-12-04T17:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 4,
+          "recurring_occurrence_id": 1,
+          "is_automatic": true,
+          "recorded_at": "2026-12-14T05:00:00.000Z",
+          "read_only": true,
+          "source": "recurring",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "income",
+          "nominal": "200000.12",
+          "catatan": "Gaji otomatis · Otomatis 2026-12-01",
+          "createdAt": "2026-11-30T17:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        }
+      ]
+    },
+    "report": {
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "count": 6,
+      "total": "385000.18",
+      "entries": [
+        {
+          "id": 5,
+          "occurrence": 2,
+          "amount": "50000.03",
+          "date": "2026-12-05",
+          "category": "K29 controlled",
+          "note": "Internet otomatis · Otomatis 2026-12-05"
+        },
+        {
+          "id": 2,
+          "occurrence": null,
+          "amount": "100000.01",
+          "date": "2026-12-14",
+          "category": "K29 controlled",
+          "note": "K29 controlled"
+        },
+        {
+          "id": 3,
+          "occurrence": null,
+          "amount": "0.02",
+          "date": "2026-12-14",
+          "category": "K29 controlled",
+          "note": "K29 controlled"
+        },
+        {
+          "id": 7,
+          "occurrence": null,
+          "amount": "75000.05",
+          "date": "2026-12-14",
+          "category": "Wishlist/Cicilan",
+          "note": "Pembelian cash: K29 cash"
+        },
+        {
+          "id": 8,
+          "occurrence": null,
+          "amount": "120000.07",
+          "date": "2026-12-14",
+          "category": "Wishlist/Cicilan",
+          "note": "Uang muka: K29 cicilan"
+        },
+        {
+          "id": 9,
+          "occurrence": null,
+          "amount": "40000.00",
+          "date": "2026-12-14",
+          "category": "Wishlist/Cicilan",
+          "note": "Cicilan 1/3: K29 cicilan"
+        }
+      ]
+    }
+  },
+  "after": {
+    "summary": {
+      "label": "Arus kas tercatat",
+      "income": "1200000.22",
+      "expense": "410000.22",
+      "difference": "790000.00",
+      "total_transactions": 9,
+      "timezone": "Asia/Jakarta",
+      "filters": {
+        "period": "2026-12",
+        "start_date": null,
+        "end_date": null,
+        "type": null,
+        "category_id": null,
+        "search": ""
+      }
+    },
+    "dashboard": {
+      "label": "Arus kas tercatat",
+      "timezone": "Asia/Jakarta",
+      "filters": {
+        "period": "2026-12"
+      },
+      "total_transactions": 9,
+      "income": "1200000.22",
+      "expense": "410000.22",
+      "difference": "790000.00",
+      "trend": [
+        {
+          "date": "2026-12-01",
+          "income": "200000.12",
+          "expense": "0.00"
+        },
+        {
+          "date": "2026-12-05",
+          "income": "0.00",
+          "expense": "50000.03"
+        },
+        {
+          "date": "2026-12-14",
+          "income": "1000000.10",
+          "expense": "360000.19"
+        }
+      ],
+      "categories": [
+        {
+          "name": "Wishlist/Cicilan",
+          "amount": "235000.12"
+        },
+        {
+          "name": "K29 controlled",
+          "amount": "175000.10"
+        }
+      ],
+      "wallet": {
+        "available": "0",
+        "reserved": "0"
+      },
+      "bills": []
+    },
+    "transactions": {
+      "success": true,
+      "meta": {
+        "total": 9,
+        "count": 9,
+        "limit": 100,
+        "offset": 0,
+        "page": 1,
+        "sort": "desc",
+        "sort_by": "createdAt"
+      },
+      "data": [
+        {
+          "id_transaction": 10,
+          "recurring_occurrence_id": 3,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "recurring",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "expense",
+          "nominal": "25000.04",
+          "catatan": "Tagihan konfirmasi · Tagihan 2026-12-06 (#3)",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 9,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "wish_payment",
+          "id_user": 2,
+          "id_category": 24,
+          "type": "expense",
+          "nominal": "40000.00",
+          "catatan": "Cicilan 1/3: K29 cicilan",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 24,
+            "name": "Wishlist/Cicilan",
+            "icon": "grid"
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 8,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "wish_payment",
+          "id_user": 2,
+          "id_category": 24,
+          "type": "expense",
+          "nominal": "120000.07",
+          "catatan": "Uang muka: K29 cicilan",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 24,
+            "name": "Wishlist/Cicilan",
+            "icon": "grid"
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 7,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "wish_payment",
+          "id_user": 2,
+          "id_category": 24,
+          "type": "expense",
+          "nominal": "75000.05",
+          "catatan": "Pembelian cash: K29 cash",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 24,
+            "name": "Wishlist/Cicilan",
+            "icon": "grid"
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 3,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": false,
+          "source": "manual",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "expense",
+          "nominal": "0.02",
+          "catatan": "K29 controlled",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 2,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": false,
+          "source": "manual",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "expense",
+          "nominal": "100000.01",
+          "catatan": "K29 controlled",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 1,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": false,
+          "source": "manual",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "income",
+          "nominal": "1000000.10",
+          "catatan": "K29 controlled",
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 5,
+          "recurring_occurrence_id": 2,
+          "is_automatic": true,
+          "recorded_at": "2026-12-14T05:00:00.000Z",
+          "read_only": true,
+          "source": "recurring",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "expense",
+          "nominal": "50000.03",
+          "catatan": "Internet otomatis · Otomatis 2026-12-05",
+          "createdAt": "2026-12-04T17:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        },
+        {
+          "id_transaction": 4,
+          "recurring_occurrence_id": 1,
+          "is_automatic": true,
+          "recorded_at": "2026-12-14T05:00:00.000Z",
+          "read_only": true,
+          "source": "recurring",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "income",
+          "nominal": "200000.12",
+          "catatan": "Gaji otomatis · Otomatis 2026-12-01",
+          "createdAt": "2026-11-30T17:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K29 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 29 controlled",
+            "email": "k29@example.com"
+          }
+        }
+      ]
+    },
+    "report": {
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "count": 7,
+      "total": "410000.22",
+      "entries": [
+        {
+          "id": 5,
+          "occurrence": 2,
+          "amount": "50000.03",
+          "date": "2026-12-05",
+          "category": "K29 controlled",
+          "note": "Internet otomatis · Otomatis 2026-12-05"
+        },
+        {
+          "id": 2,
+          "occurrence": null,
+          "amount": "100000.01",
+          "date": "2026-12-14",
+          "category": "K29 controlled",
+          "note": "K29 controlled"
+        },
+        {
+          "id": 3,
+          "occurrence": null,
+          "amount": "0.02",
+          "date": "2026-12-14",
+          "category": "K29 controlled",
+          "note": "K29 controlled"
+        },
+        {
+          "id": 7,
+          "occurrence": null,
+          "amount": "75000.05",
+          "date": "2026-12-14",
+          "category": "Wishlist/Cicilan",
+          "note": "Pembelian cash: K29 cash"
+        },
+        {
+          "id": 8,
+          "occurrence": null,
+          "amount": "120000.07",
+          "date": "2026-12-14",
+          "category": "Wishlist/Cicilan",
+          "note": "Uang muka: K29 cicilan"
+        },
+        {
+          "id": 9,
+          "occurrence": null,
+          "amount": "40000.00",
+          "date": "2026-12-14",
+          "category": "Wishlist/Cicilan",
+          "note": "Cicilan 1/3: K29 cicilan"
+        },
+        {
+          "id": 10,
+          "occurrence": 3,
+          "amount": "25000.04",
+          "date": "2026-12-14",
+          "category": "K29 controlled",
+          "note": "Tagihan konfirmasi · Tagihan 2026-12-06 (#3)"
+        }
+      ]
+    },
+    "cash": {
+      "id_wish": 1,
+      "user_id": 2,
+      "name": "K29 cash",
+      "demo_key": null,
+      "price": "75000.05",
+      "payment_method": "cash",
+      "down_payment": "0.00",
+      "tenor_months": null,
+      "installment_amount": null,
+      "interest_rate": "0.00",
+      "interest_total": "0.00",
+      "status": "paid",
+      "paid_transaction_id": 7,
+      "createdAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "deletedAt": null,
+      "installment_schedules": [],
+      "payments": [
+        {
+          "id_wish_payment": 1,
+          "payment_type": "cash",
+          "installment_id": null,
+          "amount": "75000.05",
+          "transaction_id": 7,
+          "createdAt": "2026-12-14T05:00:00.000Z"
+        }
+      ]
+    },
+    "wish": {
+      "id_wish": 2,
+      "user_id": 2,
+      "name": "K29 cicilan",
+      "demo_key": null,
+      "price": "240000.08",
+      "payment_method": "installment",
+      "down_payment": "120000.07",
+      "tenor_months": 3,
+      "installment_amount": "40000.00",
+      "interest_rate": "0.00",
+      "interest_total": "0.00",
+      "status": "planned",
+      "paid_transaction_id": null,
+      "createdAt": "2026-12-14T05:00:00.000Z",
+      "updatedAt": "2026-12-14T05:00:00.000Z",
+      "deletedAt": null,
+      "payments": [
+        {
+          "id_wish_payment": 2,
+          "payment_type": "down_payment",
+          "installment_id": null,
+          "amount": "120000.07",
+          "transaction_id": 8,
+          "createdAt": "2026-12-14T05:00:00.000Z"
+        },
+        {
+          "id_wish_payment": 3,
+          "payment_type": "installment",
+          "installment_id": 1,
+          "amount": "40000.00",
+          "transaction_id": 9,
+          "createdAt": "2026-12-14T05:00:00.000Z"
+        }
+      ],
+      "installment_schedules": [
+        {
+          "id_installment": 1,
+          "wish_id": 2,
+          "period_number": 1,
+          "due_date": "2027-01-14",
+          "amount_snapshot": "40000.00",
+          "status": "paid",
+          "transaction_id": 9,
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z"
+        },
+        {
+          "id_installment": 2,
+          "wish_id": 2,
+          "period_number": 2,
+          "due_date": "2027-02-14",
+          "amount_snapshot": "40000.00",
+          "status": "planned",
+          "transaction_id": null,
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z"
+        },
+        {
+          "id_installment": 3,
+          "wish_id": 2,
+          "period_number": 3,
+          "due_date": "2027-03-14",
+          "amount_snapshot": "40000.01",
+          "status": "planned",
+          "transaction_id": null,
+          "createdAt": "2026-12-14T05:00:00.000Z",
+          "updatedAt": "2026-12-14T05:00:00.000Z"
+        }
+      ]
+    },
+    "recurring": [
+      {
+        "id_recurring_cost": 1,
+        "user_id": 2,
+        "category_id": 26,
+        "name": "Pendapatan bisnis",
+        "demo_key": null,
+        "amount": "300000.99",
+        "type": "income",
+        "execution_mode": "automatic",
+        "interval": "monthly",
+        "interval_every": 1,
+        "start_date": "2026-12-01",
+        "next_due_date": "2027-01-01",
+        "due_day": 1,
+        "status": "active",
+        "stopped_on": null,
+        "end_date": "2026-12-01",
+        "createdAt": "2026-12-14T05:00:00.000Z",
+        "updatedAt": "2026-12-14T05:00:00.000Z",
+        "deletedAt": null,
+        "category": {
+          "id": 26,
+          "name": "K29 controlled",
+          "icon": null
+        },
+        "occurrences": [
+          {
+            "id_occurrence": 1,
+            "recurring_cost_id": 1,
+            "scheduled_for": "2026-12-01",
+            "due_date": "2026-12-01",
+            "category_id_snapshot": 26,
+            "name_snapshot": "Gaji otomatis",
+            "type_snapshot": "income",
+            "recorded_automatically": true,
+            "amount_snapshot": "200000.12",
+            "status": "paid",
+            "transaction_id": 4,
+            "locked_at": "2026-12-14T05:00:00.000Z",
+            "createdAt": "2026-12-14T05:00:00.000Z",
+            "updatedAt": "2026-12-14T05:00:00.000Z",
+            "snapshot_category": {
+              "name": "K29 controlled"
+            },
+            "transaction": {
+              "id_transaction": 4,
+              "createdAt": "2026-11-30T17:00:00.000Z"
+            },
+            "transaction_date": "2026-12-01"
+          }
+        ],
+        "schedule_label": "Setiap 1 bulan",
+        "automatic": true,
+        "completed": true
+      },
+      {
+        "id_recurring_cost": 2,
+        "user_id": 2,
+        "category_id": 26,
+        "name": "Internet otomatis",
+        "demo_key": null,
+        "amount": "50000.03",
+        "type": "expense",
+        "execution_mode": "automatic",
+        "interval": "monthly",
+        "interval_every": 1,
+        "start_date": "2026-12-05",
+        "next_due_date": "2027-01-05",
+        "due_day": 5,
+        "status": "active",
+        "stopped_on": null,
+        "end_date": "2026-12-05",
+        "createdAt": "2026-12-14T05:00:00.000Z",
+        "updatedAt": "2026-12-14T05:00:00.000Z",
+        "deletedAt": null,
+        "category": {
+          "id": 26,
+          "name": "K29 controlled",
+          "icon": null
+        },
+        "occurrences": [
+          {
+            "id_occurrence": 2,
+            "recurring_cost_id": 2,
+            "scheduled_for": "2026-12-05",
+            "due_date": "2026-12-05",
+            "category_id_snapshot": 26,
+            "name_snapshot": "Internet otomatis",
+            "type_snapshot": "expense",
+            "recorded_automatically": true,
+            "amount_snapshot": "50000.03",
+            "status": "paid",
+            "transaction_id": 5,
+            "locked_at": "2026-12-14T05:00:00.000Z",
+            "createdAt": "2026-12-14T05:00:00.000Z",
+            "updatedAt": "2026-12-14T05:00:00.000Z",
+            "snapshot_category": {
+              "name": "K29 controlled"
+            },
+            "transaction": {
+              "id_transaction": 5,
+              "createdAt": "2026-12-04T17:00:00.000Z"
+            },
+            "transaction_date": "2026-12-05"
+          }
+        ],
+        "schedule_label": "Setiap 1 bulan",
+        "automatic": true,
+        "completed": true
+      },
+      {
+        "id_recurring_cost": 3,
+        "user_id": 2,
+        "category_id": 26,
+        "name": "Tagihan konfirmasi",
+        "demo_key": null,
+        "amount": "25000.04",
+        "type": "expense",
+        "execution_mode": "confirmation",
+        "interval": "monthly",
+        "interval_every": 1,
+        "start_date": "2026-12-06",
+        "next_due_date": "2027-01-06",
+        "due_day": 6,
+        "status": "active",
+        "stopped_on": null,
+        "end_date": "2026-12-06",
+        "createdAt": "2026-12-14T05:00:00.000Z",
+        "updatedAt": "2026-12-14T05:00:00.000Z",
+        "deletedAt": null,
+        "category": {
+          "id": 26,
+          "name": "K29 controlled",
+          "icon": null
+        },
+        "occurrences": [
+          {
+            "id_occurrence": 3,
+            "recurring_cost_id": 3,
+            "scheduled_for": "2026-12-06",
+            "due_date": "2026-12-06",
+            "category_id_snapshot": 26,
+            "name_snapshot": "Tagihan konfirmasi",
+            "type_snapshot": "expense",
+            "recorded_automatically": false,
+            "amount_snapshot": "25000.04",
+            "status": "paid",
+            "transaction_id": 10,
+            "locked_at": "2026-12-14T05:00:00.000Z",
+            "createdAt": "2026-12-14T05:00:00.000Z",
+            "updatedAt": "2026-12-14T05:00:00.000Z",
+            "snapshot_category": {
+              "name": "K29 controlled"
+            },
+            "transaction": {
+              "id_transaction": 10,
+              "createdAt": "2026-12-14T05:00:00.000Z"
+            },
+            "transaction_date": "2026-12-14"
+          }
+        ],
+        "schedule_label": "Setiap 1 bulan",
+        "automatic": false,
+        "completed": true
+      }
+    ]
+  },
+  "status": "passed"
+}

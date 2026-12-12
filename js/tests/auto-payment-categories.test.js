@@ -60,12 +60,10 @@ test('Automatic payments and personal categories: real DB, owners, migrations an
       await call('DELETE','/categories/'+own.id,undefined,b.token,404);
       await call('PATCH','/categories/'+category.id,{name:'Alter shared'},a.token,403);
     });
-    await t.test('transactions budgets and recurring accept own category and reject another owner category',async()=>{
+    await t.test('transactions and recurring accept own category and reject another owner category',async()=>{
       const tx={id_category:own.id,type:'expense',nominal:'10.00',catatan:'Private category'};
       await call('POST','/transactions',tx,b.token,404);await call('POST','/transactions',tx,a.token,201);
       await call('GET','/categories/'+own.id+'/transactions',undefined,b.token,404);
-      const budget={month:12,year:2026,budget_categories:[{category_id:own.id,allocated_amount:'100.00'}]};
-      await call('POST','/budgets',budget,b.token,404);await call('POST','/budgets',budget,a.token,201);
       const cost={name:'Private recurring',category_id:own.id,amount:'10.00',interval:'monthly',start_date:'2026-12-01',next_due_date:'2026-12-15'};
       await call('POST','/recurring-costs',cost,b.token,404);await call('POST','/recurring-costs',cost,a.token,201);
       const template = (await call('POST', '/recurring-costs', { ...cost, category_id: category.id }, b.token, 201)).data;
@@ -75,36 +73,6 @@ test('Automatic payments and personal categories: real DB, owners, migrations an
       assert.equal(saved.category_id, category.id);
       assert(saved.occurrences.every(row => row.category_id_snapshot === category.id));
       await call('DELETE','/categories/'+own.id,undefined,a.token,409);
-    });
-    await t.test('manual balance is upserted once, uses only owner income/expenses and never credits tokens', async () => {
-      const plan = async token => (await call('GET','/planning',undefined,token,200)).data;
-      assert.equal((await plan(a.token)).account, null);
-      const input = { name: 'Kas', opening_balance: '1000.05' };
-      await call('PUT','/manual-account',{ ...input, user_id:b.id },a.token,400);
-      await call('PUT','/manual-account',input,a.token,204); await call('PUT','/manual-account',input,a.token,204);
-      await call('POST','/transactions',{ id_category:category.id, type:'income', nominal:'200.50' },a.token,201);
-      await call('POST','/transactions',{ id_category:category.id, type:'expense', nominal:'999.00' },b.token,201);
-      // A already recorded a 10.00 expense; B's expense is excluded.
-      assert.equal((await plan(a.token)).account.current_balance,'1190.55');
-      assert.equal((await plan(b.token)).account,null);
-      assert.equal(await db.ManualAccount.count({ where:{user_id:a.id} }),1);
-      assert.equal(await db.TokenLedger.count({ where:{user_id:a.id} }),0);
-    });
-    await t.test('savings goal persists manual progress, rejects other accounts and never changes money', async () => {
-      const values={name:'Uang muka rumah', amount_target:'100000.00', amount_saved:'15000.00', target_month:'2032-06'};
-      const created=(await call('POST','/savings-goals',values,a.token,201)).data;
-      const url='/savings-goals/'+created.id;
-      assert.equal(created.remaining,'85000.00');
-      await call('POST','/savings-goals',{...values,amount_target:'0.00'},a.token,400);
-      await call('GET',url,undefined,b.token,404);
-      await call('PUT',url,values,b.token,404);
-      await call('DELETE',url,undefined,b.token,404);
-      assert.deepEqual((await call('GET','/planning',undefined,b.token,200)).data.goals,[]);
-      const completed=await call('PUT',url,{...values,amount_saved:values.amount_target},a.token,200);
-      assert.equal(completed.data.status,'reached');assert.equal(completed.data.monthly_required,'0.00');
-      await migrate();assert.equal((await call('GET',url,undefined,a.token,200)).data.status,'reached');
-      await call('DELETE',url,undefined,a.token,204);
-      assert.equal((await call('GET','/planning',undefined,a.token,200)).data.account.current_balance,'1190.55');
     });
     await t.test('migration preserves private ownership and used category IDs on retry',async()=>{
       await migrate();const saved=await db.Category.findByPk(own.id);assert.equal(saved.user_id,a.id);assert.equal(saved.name,own.name);

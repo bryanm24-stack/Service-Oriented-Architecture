@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "name": "Profile theme persists per owner, editable name, no password response and role escalation rejected",
+      "status": "passed"
+    },
+    {
+      "name": "Profile update failure rolls back name and preference together",
+      "status": "passed"
+    },
+    {
+      "name": "Removed API endpoints are unavailable, no replacement calculation or token debit",
+      "status": "passed"
+    },
+    {
+      "name": "Password change needs current password and matching confirmation; legacy bypass blocked",
+      "status": "passed"
+    },
+    {
+      "name": "Failed session revocation rolls password back atomically",
+      "status": "passed"
+    },
+    {
+      "name": "Successful password change revokes all access/refresh sessions and preserves profile",
+      "status": "passed"
+    },
+    {
+      "name": "Concurrent old-password login cannot leave a usable session after change",
+      "status": "passed"
+    },
+    {
+      "name": "Repeated wrong password attempts receive 429 and Retry-After",
+      "status": "passed"
+    }
+  ],
+  "status": "passed"
+}

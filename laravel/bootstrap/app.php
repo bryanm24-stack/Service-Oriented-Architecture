@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [PrivateResponse::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['password', 'password_confirmation', 'konfirmasi_password']);
+        $exceptions->dontFlash(['password', 'password_confirmation', 'konfirmasi_password','current_password','new_password','new_password_confirmation']);
         $exceptions->render(function (AuthenticationException $exception, Request $request) {
             return $request->expectsJson() ? response()->json(['message' => 'Silakan login'], 401) : redirect()->guest(route('login'));
         });
