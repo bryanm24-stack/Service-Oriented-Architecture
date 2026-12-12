@@ -197,7 +197,7 @@ const usageSummary = async (req, res) => {
          ON l.event_key = CONCAT('ai:',u.id,':debit') AND l.user_id = u.user_id
         AND l.entry_type = 'debit' AND l.status = 'completed'
       WHERE u.user_id = :owner AND u.status = 'completed' AND u.createdAt >= :start AND u.createdAt < :end`,
-    { type: QueryTypes.SELECT, replacements: { owner: req.user.id, start, end } },
+    { type: QueryTypes.SELECT, replacements: { owner: req.user.id, start: start.toISOString().slice(0,19).replace('T',' '), end: end.toISOString().slice(0,19).replace('T',' ') } },
   );
   res.json({ data: {
     period, requests: Number(row.requests), input_tokens: Number(row.input_tokens),
@@ -205,4 +205,16 @@ const usageSummary = async (req, res) => {
     ledger_debit: Number(row.ledger_debit), ledger_matches: Number(row.matched) === Number(row.requests),
   } });
 };
-module.exports = { apiKey, analyze, walletGet, usages, ledger, usageSummary, reconcileExpired };
+const resolveUsage = async (req, res) => {
+  const usageId = parse(Joi.string().pattern(/^[1-9]\d{0,18}$/).required(), req.params.id);
+  const v = parse(Joi.object({
+    action: Joi.string().valid('debit', 'release').required(),
+    input_tokens: Joi.when('action', { is: 'debit', then: Joi.number().integer().min(0).max(2147483647).required(), otherwise: Joi.forbidden() }),
+    output_tokens: Joi.when('action', { is: 'debit', then: Joi.number().integer().min(0).max(2147483647).required(), otherwise: Joi.forbidden() }),
+    reason: Joi.string().trim().min(20).max(255).required(),
+    evidence_reference: Joi.string().trim().min(3).max(160).required(),
+  }).unknown(false), req.body);
+  res.json({ data: await wallet.resolveUsage({ usageId, actorId: req.user.id, action: v.action,
+    inputTokens: v.input_tokens, outputTokens: v.output_tokens, reason: v.reason, reference: v.evidence_reference }) });
+};
+module.exports = { resolveUsage, apiKey, analyze, walletGet, usages, ledger, usageSummary, reconcileExpired };

@@ -12,7 +12,7 @@
         @foreach (['total_allocated' => 'Alokasi', 'total_spent' => 'Terpakai', 'total_remaining' => 'Sisa alokasi'] as $key => $label)
             <section class="panel metric">
                 <p class="muted small">{{ $label }}</p>
-                <strong>{{ \App\Support\Money::rupiah(\App\Support\Money::cents((string) $summary[$key])) }}</strong>
+                <strong>{{ \App\Support\Money::displayDecimal((string) $summary[$key]) }}</strong>
             </section>
         @endforeach
     </div>
@@ -28,13 +28,13 @@
                             class="tag {{ $category['over_budget'] ? 'danger-tag' : '' }}">{{ $category['over_budget'] ? 'Melebihi alokasi' : 'Dalam alokasi' }}</span>
                     </div>
                     <div class="budget-line">
-                        <span>Alokasi</span><strong>{{ \App\Support\Money::rupiah(\App\Support\Money::cents((string) $category['allocated_amount'])) }}</strong>
+                        <span>Alokasi</span><strong>{{ \App\Support\Money::displayDecimal((string) $category['allocated_amount']) }}</strong>
                     </div>
                     <div class="budget-line">
-                        <span>Terpakai</span><strong>{{ \App\Support\Money::rupiah(\App\Support\Money::cents((string) $category['spent'])) }}</strong>
+                        <span>Terpakai</span><strong>{{ \App\Support\Money::displayDecimal((string) $category['spent']) }}</strong>
                     </div>
                     <div class="budget-line">
-                        <span>Sisa</span><strong>{{ \App\Support\Money::rupiah(\App\Support\Money::cents((string) $category['remaining'])) }}</strong>
+                        <span>Sisa</span><strong>{{ \App\Support\Money::displayDecimal((string) $category['remaining']) }}</strong>
                     </div>
                 </article>
             @endforeach

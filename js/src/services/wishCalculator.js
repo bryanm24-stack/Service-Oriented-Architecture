@@ -1,6 +1,8 @@
 const httpError = require('../utils/httpError');
-const cents = (value) => Math.round(Number(value) * 100);
-const decimal = (value) => (value / 100).toFixed(2);
+const { toCents, fromCents } = require('../utils/money');
+const { todayJakarta, addPeriod } = require('./recurringCalendar');
+const cents = (value) => Number(toCents(value));
+const decimal = (value) => fromCents(BigInt(value));
 
 const quote = (input) => {
   const price = cents(input.price);
@@ -30,20 +32,12 @@ const quote = (input) => {
     total_installment: decimal(remaining), total_payment: decimal(price + interest),
   };
 };
-const buildSchedules = (wishId, tenorMonths, remainingCents) => {
+const buildSchedules = (wishId, tenorMonths, remainingCents, businessDate = todayJakarta()) => {
   const baseAmount = Math.floor(remainingCents / tenorMonths);
-  const today = new Date();
-  const anchorDay = today.getDate();
-  const startMonth = today.getMonth() + 1;
-  const startYear = today.getFullYear();
+  const anchorDay = Number(businessDate.slice(-2));
 
   return Array.from({ length: tenorMonths }, (_, index) => {
-    const absoluteMonth = startMonth + index;
-    const year = startYear + Math.floor(absoluteMonth / 12);
-    const monthIndex = absoluteMonth % 12;
-    const lastDay = new Date(year, monthIndex + 1, 0).getDate();
-    const day = Math.min(anchorDay, lastDay);
-    const dueDate = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const dueDate = addPeriod(businessDate, 'monthly', index + 1, anchorDay);
     const amount = index === tenorMonths - 1
       ? remainingCents - baseAmount * (tenorMonths - 1)
       : baseAmount;

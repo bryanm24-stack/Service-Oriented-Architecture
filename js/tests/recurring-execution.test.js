@@ -47,7 +47,7 @@ test('InnoDB + HTTP: run, konfirmasi paralel, retry, histori, tips dan laporan',
     const call = (method,path,body) => api(method,path,body,a.accessToken);
     const category = await db.Category.findOne();
     const today = todayJakarta(), period = today.slice(0,7);
-    const payload = {name:'Internet',amount:'150000.00',interval:'monthly',category_id:category.id,start_date:today,next_due_date:today};
+    const payload = {execution_mode:'confirmation',name:'Internet',amount:'150000.00',interval:'monthly',category_id:category.id,start_date:today,next_due_date:today};
     const c = (await call('POST','/recurring-costs',payload)).value.data;
     const current = c.occurrences.find(x => x.due_date === today);
     const future = c.occurrences.find(x => x.due_date > today);

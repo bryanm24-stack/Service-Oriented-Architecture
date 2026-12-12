@@ -16,6 +16,7 @@ final class PlanningController extends Controller
 
     public function account(Request $request, FinanceApi $api)
     {
+        \App\Support\Money::normalizeInputs($request, ['opening_balance']);
         $values = $request->validate(['name' => 'required|string|max:80', 'opening_balance' => ['required', self::MONEY]]);
         $api->saveManualAccount($values);
         return to_route('planning.index')->with('success', 'Saldo awal rekening disimpan.');
@@ -33,6 +34,7 @@ final class PlanningController extends Controller
 
     private function goalInput(Request $request): array
     {
+        \App\Support\Money::normalizeInputs($request, ['amount_target', 'amount_saved']);
         return $request->validate([
             'name' => 'required|string|max:100',
             'amount_target' => ['required', self::MONEY, 'numeric', 'gt:0'],

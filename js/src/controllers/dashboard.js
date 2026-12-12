@@ -78,6 +78,7 @@ async function dashboard(req, res) {
     RecurringOccurrence.findAll({
       where: {
         transaction_id: null, status: { [Op.in]: ['planned', 'locked'] },
+        type_snapshot: 'expense',
         due_date: { [Op.between]: [q.period + '-01', lastDay] },
       },
       include: [{ model: RecurringCost, as: 'recurring_cost', attributes: ['name'],

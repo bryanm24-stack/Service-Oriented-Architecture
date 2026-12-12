@@ -1,3 +1,5 @@
+> Pembaruan 12 Desember 2026: alur transaksi berulang otomatis dan akun demo mengikuti [PANDUAN_DEMO.md](PANDUAN_DEMO.md). Keterangan konfirmasi recurring dalam dokumen ini menjelaskan kompatibilitas aturan lama.
+
 # SOA-20261123-15 · Biaya rutin dan konfirmasi tagihan
 **Kenneth · Bukti pengujian 1 Desember 2026**
 

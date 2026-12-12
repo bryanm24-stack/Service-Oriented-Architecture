@@ -1,3 +1,5 @@
+> Pembaruan 12 Desember 2026: alur transaksi berulang otomatis dan akun demo mengikuti [PANDUAN_DEMO.md](PANDUAN_DEMO.md). Keterangan konfirmasi recurring dalam dokumen ini menjelaskan kompatibilitas aturan lama.
+
 # Rancangan final ProjectSOA
 **SOA-20261207-23 · Bryan · 7 Desember 2026**
 
@@ -187,7 +189,7 @@ Di bawah ini adalah alias yang benar-benar terdaftar pada Sequelize. Tanda panah
 
 **Perilaku model.** Category.name memakai setter trim dan normalisasi spasi. Getter formatted_name menghasilkan judul sebagai field VIRTUAL. Budget.keterangan dan User.profile_info juga virtual; ketiganya dihitung ketika dibaca dan tidak disimpan dalam skema SQL. Budget memvalidasi bulan 1–12 dan tahun 2000–2100. TokenBundle memvalidasi kuota integer positif dan menormalisasi nama. [Kategori](js/src/models/Category.js) · [Budget](js/src/models/Budget.js) · [User](js/src/models/User.js) · [Bundle](js/src/models/TokenBundle.js)
 
-**Arsip dan audit.** User, TokenBundle, serta RecurringCost memakai paranoid:true. Penghapusan biasa mengisi deletedAt; login mengecek user aktif dan histori pembelian dapat membaca bundle arsip. TokenPurchase menyimpan snapshot. TokenLedger menyimpan jejak credit, debit, reserve dan release beserta saldo sesudah kejadian. AIUsage mencatat status pemrosesan yang dapat berubah. API tidak menyediakan operasi CRUD publik untuk mengedit ledger atau mengisi saldo sendiri. Pembatasan API tidak berarti administrator DB tidak bisa mengubah tabel. [Order](js/src/models/TokenPurchase.js) · [Model ledger](js/src/models/TokenLedger.js) · [Service wallet](js/src/services/tokenWallet.js)
+**Arsip dan audit.** User, TokenBundle, RecurringCost, serta Wish memakai paranoid:true. Wish yang sudah mempunyai pembayaran ditolak 409 saat diminta arsip; riwayatnya dipertahankan. Penghapusan biasa mengisi deletedAt; login mengecek user aktif dan histori pembelian dapat membaca bundle arsip. TokenPurchase menyimpan snapshot. TokenLedger menyimpan jejak credit, debit, reserve dan release beserta saldo sesudah kejadian. AIUsage mencatat status pemrosesan yang dapat berubah. API tidak menyediakan operasi CRUD publik untuk mengedit ledger atau mengisi saldo sendiri. Pembatasan API tidak berarti administrator DB tidak bisa mengubah tabel. [Order](js/src/models/TokenPurchase.js) · [Model ledger](js/src/models/TokenLedger.js) · [Service wallet](js/src/services/tokenWallet.js)
 
 ## 6. Seluruh endpoint aktif dan matriks peran
 
@@ -207,6 +209,7 @@ Inventaris diambil dari route yang terpasang pada Express: **93 pasangan metode�
 | GET | `/auth/profile` | Alias profil | — | Sendiri | Sendiri | [auth](js/src/routes/auth.js) |
 | POST | `/payments/midtrans/notifications` | Pemberitahuan pembayaran dan inquiry server | Notifikasi server; verifikasi Midtrans | — | — | [index](js/index.js) |
 | POST | `/ai/api-key` | Terbitkan key aplikasi | — | Sendiri | Sendiri | [index](js/index.js) |
+| POST | `/admin/ai/usages/:id/resolve` | Penyelesaian rekonsiliasi dengan action, reason dan evidence_reference; idempotent dan diaudit | — | — | Ya | [AI controller](js/src/controllers/ai.js) |
 | POST | `/admin/ai/reconcile-expired` | Periksa reservasi AI kedaluwarsa | — | — | Ya | [index](js/index.js) |
 | POST | `/ai/analyze` | Analisis dan pembukuan penggunaan | — | AI sendiri | AI sendiri | [ai](js/src/routes/ai.js) |
 | GET | `/ai/usages` | Riwayat pemakaian | — | AI sendiri | AI sendiri | [ai](js/src/routes/ai.js) |
@@ -248,7 +251,7 @@ Inventaris diambil dari route yang terpasang pada Express: **93 pasangan metode�
 | POST | `/wishes/:id/down-payment/pay` | Catat pembayaran uang muka | — | Sendiri | Sendiri | [wish](js/src/routes/wish.js) |
 | POST | `/wishes/:id/installments/:installmentId/pay` | Catat pembayaran cicilan | — | Sendiri | Sendiri | [wish](js/src/routes/wish.js) |
 | POST | `/wishes/:id/pay` | Catat pembelian cash | — | Sendiri | Sendiri | [wish](js/src/routes/wish.js) |
-| GET, PUT, DELETE | `/wishes/:id` | Detail, ubah atau hapus wish | — | Sendiri | Sendiri | [wish](js/src/routes/wish.js) |
+| GET, PUT, DELETE | `/wishes/:id` | Detail, ubah atau arsip wish tanpa pembayaran | — | Sendiri | Sendiri | [wish](js/src/routes/wish.js) |
 | GET | `/reports/expenses` | Laporan pengeluaran JSON | — | Sendiri | Sendiri | [reportRoutes](js/src/routes/reportRoutes.js) |
 | GET | `/reports/expenses/pdf` | Laporan pengeluaran PDF | — | Sendiri | Sendiri | [reportRoutes](js/src/routes/reportRoutes.js) |
 | POST | `/recurring-costs/run` | Persiapkan jadwal akun | — | Sendiri | Sendiri | [recurringCost](js/src/routes/recurringCost.js) |
@@ -305,3 +308,14 @@ Pemeriksaan ini berlaku untuk endpoint dan data pada eksekusi di atas, bukan jam
 
 Isi baris respons dan kredensial tidak dimasukkan ke laporan.
 <!-- SELESAI BUKTI SQL BUDGET OTOMATIS -->
+
+
+## Kenneth 21 — kontrak regresi angka (12 Desember 2026)
+
+Bukti expected/actual, rollback dan anti-duplikasi: [SOA-20261204-21](docs/SOA-20261204-21.md). Timestamps transaksi disimpan dalam UTC dan difilter dengan batas Asia/Jakarta. due_date/start_date/end_date adalah tanggal kalender (DATEONLY); jangan mengonversinya melalui instant UTC. Jadwal Wish memakai todayJakarta dan anchor tanggal asal, termasuk 29/30/31.
+
+Transaksi konfirmasi recurring maupun pembayaran Wish tidak dapat diubah/dihapus lewat CRUD transaksi (409). Respons ORM/raw memiliki read_only dan source (manual/recurring/wish_payment) yang sama. Replay cicilan harus cocok wish_id, installment_id dan jenis pembayaran; replay cash harus cocok nominal aktual.
+
+Input UI 15.000,50 dinormalisasi menjadi string 15000.50 tanpa float. Total agregasi dapat lebih besar dari batas satu transaksi DECIMAL(15,2); UI menampilkan total langsung dari string desimal.
+
+Wish memakai deletedAt untuk arsip tanpa pembayaran; riwayat berbayar dilindungi 409. AIUsage menambah resolved_by, resolution_action, resolution_reason, resolution_reference dan resolved_at. Endpoint resolve hanya admin, hanya usage needs_reconciliation, wajib bukti operator, dan tidak memanggil provider. Keputusan release berarti provider dipastikan tidak memproses; debit memerlukan input_tokens dan output_tokens terverifikasi.

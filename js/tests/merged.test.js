@@ -18,6 +18,7 @@ test('Migrasi gabungan memilih DB_NAME dan tidak berpindah ke database impor man
             mysql.createConnection = async () => ({
                 query: async sql => {
                     calls.push(sql);
+                    if(sql.includes("recurring_costs LIKE 'interval'"))return [[{Type: "enum('monthly','yearly')"}]];
                     if(sql.includes("transactions LIKE 'type'"))return [[{Type: "enum('income','expense')"}]];
                     if (sql.startsWith('SHOW COLUMNS')) return [roleExists ? [{ Field: 'role', Type:"enum('pending','paid','needs_review')", Null:'YES' }] : []];
                     return [[], []];

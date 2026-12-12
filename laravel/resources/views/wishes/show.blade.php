@@ -20,9 +20,9 @@
         <a class="back-link" href="{{ route('wishes.index') }}"><x-icon name="left" />Semua rencana</a>
         <p class="eyebrow">Detail rencana pembelian</p>
         <h1>{{ $wish['name'] }}</h1>
-        <p class="subtitle">{{ $wish['payment_method'] === 'installment' ? 'Cicilan '.$wish['tenor_months'].' bulan' : 'Pembelian tunai' }} · Dibuat {{ \Carbon\CarbonImmutable::parse($wish['createdAt'])->locale('id')->translatedFormat('d M Y') }}</p>
+        <p class="subtitle">{{ $wish['payment_method'] === 'installment' ? 'Cicilan '.$wish['tenor_months'].' bulan' : 'Pembelian tunai' }} · Dibuat {{ \Carbon\CarbonImmutable::parse($wish['createdAt'])->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') }}</p>
     </div>
-    <span class="transaction-type {{ $paid ? 'income-tag' : 'expense-tag' }}">{{ $paid ? 'Lunas' : ($hasPayments ? 'Berjalan' : 'Direncanakan') }}</span>
+    <x-status-badge :status="$paid ? 'wish_paid' : ($hasPayments ? 'running' : 'planned')" />
 </div>
 <div class="cash-flow-grid">
     <section class="panel metric"><p class="muted small">Total rencana termasuk bunga</p><strong>{{ \App\Support\Money::rupiah($totalCents) }}</strong></section>
@@ -45,7 +45,7 @@
         <div class="row-actions">
             <a class="button secondary compact-button" href="{{ route('wishes.edit', $wish['id_wish']) }}"><x-icon name="edit" />Edit rencana</a>
             <form method="post" action="{{ route('wishes.destroy', $wish['id_wish']) }}" data-confirm>
-                @csrf @method('DELETE')<button class="button secondary compact-button" type="submit"><x-icon name="trash" />Hapus</button>
+                @csrf @method('DELETE')<button class="button secondary compact-button" type="submit"><x-icon name="trash" />Arsipkan rencana</button>
             </form>
         </div>
     @endif
@@ -58,7 +58,7 @@
                 <div><h3>Uang muka</h3><p class="muted small">{{ $downPaymentRecorded ? 'Sudah dicatat sebagai pengeluaran' : 'Catat DP agar rencana dapat dinyatakan lunas' }}</p></div>
                 <strong>{{ \App\Support\Money::rupiah($downCents) }}</strong>
                 @if ($downPaymentRecorded)
-                    <span class="transaction-type income-tag">Sudah dibayar</span>
+                    <x-status-badge status="recorded" />
                 @elseif (! $paid)
                     <form method="post" action="{{ route('wishes.down-payment.pay', $wish['id_wish']) }}" data-mutation>
                         @csrf<input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
@@ -72,11 +72,11 @@
                 <div><h3>Cicilan {{ $schedule['period_number'] }}</h3><p class="muted small">Jatuh tempo {{ \Carbon\CarbonImmutable::parse($schedule['due_date'])->locale('id')->translatedFormat('d M Y') }}</p></div>
                 <strong>{{ \App\Support\Money::rupiah(\App\Support\Money::cents((string) $schedule['amount_snapshot'])) }}</strong>
                 @if ($schedule['status'] === 'paid')
-                    <div><span class="transaction-type income-tag">Sudah dibayar</span><p class="muted small">Transaksi #{{ $schedule['transaction_id'] }}</p></div>
+                    <div><x-status-badge status="recorded" /><p class="muted small">Transaksi #{{ $schedule['transaction_id'] }}</p></div>
                 @else
                     <form method="post" action="{{ route('wishes.installments.pay', [$wish['id_wish'], $schedule['id_installment']]) }}" data-mutation>
                         @csrf<input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
-                        <span class="muted small installment-unpaid">Belum dibayar</span>
+                        <x-status-badge :status="$schedule['due_date'] < now('Asia/Jakarta')->toDateString() ? 'overdue' : ($schedule['due_date'] === now('Asia/Jakarta')->toDateString() ? 'due' : 'planned')" />
                         <button class="button secondary compact-button" type="submit">Catat sudah dibayar</button>
                     </form>
                 @endif
@@ -93,7 +93,7 @@
             <form method="post" action="{{ route('wishes.pay', $wish['id_wish']) }}" class="wish-cash-form" data-mutation>
                 @csrf<input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
                 <div class="field"><label for="actual-amount">Harga beli aktual (Rp)</label>
-                <input id="actual-amount" name="actual_amount" type="number" min="0.01" step="0.01" max="9999999999999.99" value="{{ old('actual_amount', $wish['price']) }}" required></div>
+                <input id="actual-amount" name="actual_amount" type="text" inputmode="decimal" min="0.01" step="0.01" max="9999999999999.99" value="{{ old('actual_amount', $wish['price']) }}" required></div>
                 <p class="muted small">Pencatatan ini membuat satu pengeluaran. Tidak melakukan transfer uang.</p>
                 <button class="button" type="submit"><x-icon name="check" />Catat sudah dibayar</button>
             </form>

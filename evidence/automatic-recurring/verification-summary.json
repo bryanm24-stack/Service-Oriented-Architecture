@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-12",
+  "backend_startup": {
+    "command": "npm start",
+    "result": "HTTP GET / = 200; source entry loads correctly"
+  },
+  "unit": {
+    "command": "npm test",
+    "passed": 70,
+    "skipped": 12,
+    "failed": 0,
+    "note": "Database tests skip here and are executed separately below."
+  },
+  "database_existing": {
+    "command": "npm run test:mysql",
+    "passed": 52,
+    "failed": 0
+  },
+  "database_payments_categories": {
+    "command": "RUN_MYSQL_TESTS=1 node --test tests/auto-payment-categories.test.js tests/payment-audit.test.js",
+    "passed": 25,
+    "failed": 0
+  },
+  "database_automatic": {
+    "command": "npm run test:recurring:auto",
+    "passed": 12,
+    "failed": 0
+  },
+  "laravel": {
+    "tool": "phpunit",
+    "result": "passed",
+    "tests": 62,
+    "passed": 62,
+    "assertions": 503,
+    "duration_ms": 1677
+  },
+  "postman_existing": {
+    "requests": 198,
+    "assertions": 249,
+    "failures": 0
+  },
+  "postman_automatic": {
+    "requests": 23,
+    "assertions": 38,
+    "failures": 0
+  },
+  "limitations": [
+    "No real AI or payment-provider integration was executed.",
+    "Laravel render/HTTP tests passed; desktop/mobile browser screenshots could not be verified because the browser environment blocked opening local previews.",
+    "Batch migrations and launcher were tested with Linux runtimes; the Windows .bat launcher was reviewed but cannot be executed in this environment."
+  ]
+}

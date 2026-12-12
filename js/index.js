@@ -32,6 +32,7 @@ app.use('/api/v1', require('./src/middlewares/auth').verifyJWT, (req, res, next)
 const aiController = require('./src/controllers/ai');
 app.post('/api/v1/ai/api-key', require('./src/utils/asyncHandler')(aiController.apiKey));
 app.post('/api/v1/admin/ai/reconcile-expired', require('./src/middlewares/auth').checkRoles(['admin']), require('./src/utils/asyncHandler')(aiController.reconcileExpired));
+app.post('/api/v1/admin/ai/usages/:id/resolve', require('./src/middlewares/auth').checkRoles(['admin']), require('./src/utils/asyncHandler')(aiController.resolveUsage));
 app.use('/api/v1/ai', require('./src/middlewares/aiApiKey').verifyOwnedApiKey, require('./src/routes/ai'));
 app.use('/api/v1', routes.transactionRouter);
 app.use('/api/v1/users', routes.userRouter);

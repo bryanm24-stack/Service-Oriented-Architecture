@@ -10,6 +10,7 @@ final class RecommendationController extends Controller
 {
     public function index(Request $request, FinanceApi $api): View
     {
+        \App\Support\Money::normalizeInputs($request, ['reserve_target', 'goal_target']);
         $values = $request->validate([
             'period' => ['nullable', 'date_format:Y-m'],
             'income_confirmed' => ['nullable', 'in:1'],

@@ -171,6 +171,8 @@ const installStore = () => {
     }
   });
   replace(db.RecurringCost, 'count', async()=>0);
+  replace(db.RecurringOccurrence, 'count', async()=>0);
+  replace(db.WishPayment, 'findOne', async()=>null);
   replace(db.Transaction, 'findAndCountAll', async options=>({rows:await db.Transaction.findAll(options),count:state.transactions.filter(x=>matches(x,options.where)).length}));
   replace(db.sequelize, 'query', async (sql, options) => {
     const q=options.replacements||options.bind||{};

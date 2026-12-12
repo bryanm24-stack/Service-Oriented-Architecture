@@ -14,7 +14,10 @@ const fields = {
   name: Joi.string().trim().min(1).max(180),
   amount,
   category_id: Joi.number().integer().min(1).max(2147483647),
-  interval: Joi.string().valid('monthly', 'yearly'),
+  type: Joi.string().valid('income', 'expense'),
+  execution_mode: Joi.string().valid('automatic', 'confirmation'),
+  interval: Joi.string().valid('daily', 'weekly', 'monthly', 'yearly'),
+  interval_every: Joi.number().integer().min(1).max(120),
   start_date: date,
   next_due_date: date,
   end_date: date.allow(null),
@@ -28,9 +31,13 @@ const create = Joi.object({
   interval: fields.interval.required(),
   start_date: fields.start_date.required(),
   next_due_date: fields.next_due_date.required(),
+  type: fields.type.default('expense'),
+  execution_mode: fields.execution_mode.default('automatic'),
+  interval_every: fields.interval_every.default(1),
 }).custom((value, helpers) => {
   if (value.end_date && value.end_date < value.start_date) return helpers.error('date.order');
   if (value.next_due_date < value.start_date) return helpers.error('date.order');
+  if (value.end_date && value.next_due_date > value.end_date) return helpers.error('date.order');
   return value;
 }).unknown(false);
 const patch = Joi.object(fields).min(1).custom((value, helpers) => {
@@ -41,6 +48,8 @@ const query = Joi.object({
   status: Joi.string().valid('active', 'paused'),
   category_id: fields.category_id,
   include_archived: Joi.boolean().default(false),
+  type: fields.type,
+  search: Joi.string().trim().max(100).allow(''),
 }).unknown(false);
 const occurrencePatch = Joi.object({
   due_date: date,

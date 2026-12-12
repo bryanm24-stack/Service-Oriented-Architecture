@@ -26,7 +26,7 @@ const withStore = async callback => {
 
 test('32 method/path keuangan (30 baseline dan 2 agregasi) dan semuanya tercakup koleksi Postman', () => {
     const routers = require('../src/routes');
-    const collection = require('../../postman/Asisten-Keuangan-30-Endpoint.postman_collection.json');
+    const collection = require('../../postman/legacy/Asisten-Keuangan-30-Endpoint.postman_collection.json');
     const registered = [];
     for (const [name, prefix] of [['userRouter', '/users'], ['categoryRouter', '/categories'], ['transactionRouter', ''], ['budgetRouter', '/budgets']]) {
         for (const layer of routers[name].stack) {

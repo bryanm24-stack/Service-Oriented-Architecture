@@ -1,0 +1,407 @@
+{
+  "tool": "Newman",
+  "mode": "local API + real MariaDB/InnoDB; real providers disabled",
+  "stats": {
+    "iterations": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    },
+    "items": {
+      "total": 23,
+      "pending": 0,
+      "failed": 0
+    },
+    "scripts": {
+      "total": 24,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequests": {
+      "total": 23,
+      "pending": 0,
+      "failed": 0
+    },
+    "requests": {
+      "total": 23,
+      "pending": 0,
+      "failed": 0
+    },
+    "tests": {
+      "total": 23,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 38,
+      "pending": 0,
+      "failed": 0
+    },
+    "testScripts": {
+      "total": 23,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequestScripts": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    }
+  },
+  "timings": {
+    "responseAverage": 21.17391304347826,
+    "responseMin": 4,
+    "responseMax": 97,
+    "responseSd": 24.440970901360163,
+    "dnsAverage": 0,
+    "dnsMin": 0,
+    "dnsMax": 0,
+    "dnsSd": 0,
+    "firstByteAverage": 0,
+    "firstByteMin": 0,
+    "firstByteMax": 0,
+    "firstByteSd": 0,
+    "started": 1797086679401,
+    "completed": 1797086680330
+  },
+  "failures": [],
+  "executions": [
+    {
+      "name": "01 Register isolated account",
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "02 Login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "03 Private category",
+      "method": "POST",
+      "path": "/api/v1/categories",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "04 Income records automatically on due date",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Automatic default and one actual income",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "05 Electricity every 2 months",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Every two months and recorded once",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "06 Run again no duplicates",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs/run",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Nothing posted twice",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "07 Run again no duplicates",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs/run",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Nothing posted twice",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "08 Fixed expected summary 5m income 500k expense",
+      "method": "GET",
+      "path": "/api/v1/dashboard/summary",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Expected fixed before execution",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "09 ORM source and exact decimal",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Two automatic entries",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "10 Raw equals ORM",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Full payload equality",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "11 Tips do not count recorded expense twice",
+      "method": "GET",
+      "path": "/api/v1/recommendations/free",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "One source for actual",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "12 PDF dataset matches actual expense",
+      "method": "GET",
+      "path": "/api/v1/reports/expenses",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "PDF data total",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "13 Rename salary to business and change future value",
+      "method": "PATCH",
+      "path": "/api/v1/recurring-costs/1",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "History preserved, next uses new terms",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "14 Actual transaction is immutable",
+      "method": "PATCH",
+      "path": "/api/v1/transactions/1",
+      "status": 409,
+      "assertions": [
+        {
+          "name": "HTTP 409",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "15 Pause",
+      "method": "PATCH",
+      "path": "/api/v1/recurring-costs/1/status",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Paused",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "16 Resume",
+      "method": "PATCH",
+      "path": "/api/v1/recurring-costs/1/status",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "17 Preview month end every 3 months",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs/preview",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Month-end anchor",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "18 Preview leap year every 4 years",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs/preview",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Leap year retained",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "19 Reject zero interval",
+      "method": "POST",
+      "path": "/api/v1/recurring-costs",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "20 Remove rule, retain history",
+      "method": "DELETE",
+      "path": "/api/v1/recurring-costs/1",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "21 Deleted detail still exposes original snapshot",
+      "method": "GET",
+      "path": "/api/v1/recurring-costs/1",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Archive has original transaction",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "22 Remove electricity",
+      "method": "DELETE",
+      "path": "/api/v1/recurring-costs/2",
+      "status": 204,
+      "assertions": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "23 Summary after archive is unchanged",
+      "method": "GET",
+      "path": "/api/v1/dashboard/summary",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Actuals preserved after remove",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "note": "AI analyze skipped by explicit environment flag; real provider settlement not executed. No JWTs/passwords/cookies in this report."
+}

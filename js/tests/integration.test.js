@@ -17,6 +17,8 @@ test("Users, Categories dan Transactions terhubung melalui HTTP", async () => {
     };
 
     replace(db.sequelize,"transaction",async callback=>callback({LOCK:{UPDATE:"UPDATE"}}));
+    replace(db.WishPayment,"findOne",async()=>null);
+    replace(db.RecurringOccurrence,"count",async()=>0);
     const users = new Map();
     const categories = new Map();
     const transactions = new Map();
@@ -303,7 +305,9 @@ test("Users, Categories dan Transactions terhubung melalui HTTP", async () => {
 
         assert.equal(lastOrm.where.catatan[Op.like], "%Makan%");
 
-        assert.equal(lastOrm.include.length, 2);
+        assert(lastOrm.include.some(include => include.as === 'user'));
+        assert(lastOrm.include.some(include => include.as === 'category'));
+        assert(lastOrm.include.some(include => include.as === 'wish_payments' && include.separate));
 
         const raw = await request("GET", query+"&mode=raw", 200);
 

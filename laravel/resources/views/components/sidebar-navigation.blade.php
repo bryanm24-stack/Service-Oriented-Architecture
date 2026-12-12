@@ -10,7 +10,7 @@
                 ['label' => 'Transaksi', 'route' => 'expenses.index', 'patterns' => ['expenses.*']],
                 ['label' => 'Anggaran', 'route' => 'budgets.index', 'patterns' => ['budgets.*']],
                 ['label' => 'Wish & cicilan', 'route' => 'wishes.index', 'patterns' => ['wishes.*']],
-                ['label' => 'Biaya rutin', 'route' => 'recurring.index', 'patterns' => ['recurring.*']],
+                ['label' => 'Transaksi berulang', 'route' => 'recurring.index', 'patterns' => ['recurring.*']],
                 ['label' => 'Tips keuangan', 'route' => 'recommendations.index', 'patterns' => ['recommendations.*']],
                 ['label' => 'Kategori', 'route' => 'categories.index', 'patterns' => ['categories.*']],
             ],

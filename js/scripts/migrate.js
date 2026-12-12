@@ -104,7 +104,29 @@ const main = async () => {
       const [found] = await connection.query(`SHOW COLUMNS FROM ${mysql.escapeId(table)} LIKE ?`, [name]);
       if (!found.length) await connection.query(`ALTER TABLE ${mysql.escapeId(table)} ADD COLUMN ${mysql.escapeId(name)} ${definition}`);
     };
+    await addColumn('wishes', 'deletedAt', 'DATETIME NULL');
     await addColumn('recurring_costs', 'stopped_on', 'DATE NULL');
+    // Existing schedules keep their old confirmation policy until explicitly edited.
+    await addColumn('recurring_costs', 'type', "ENUM('income','expense') NOT NULL DEFAULT 'expense'");
+    await addColumn('recurring_costs', 'execution_mode', "ENUM('automatic','confirmation') NOT NULL DEFAULT 'confirmation'");
+    await addColumn('recurring_costs', 'interval_every', 'INT UNSIGNED NOT NULL DEFAULT 1');
+    const [recurringInterval] = await connection.query("SHOW COLUMNS FROM recurring_costs LIKE 'interval'");
+    if (!String(recurringInterval[0].Type).includes("'daily'"))
+      await connection.query("ALTER TABLE recurring_costs MODIFY `interval` ENUM('daily','weekly','monthly','yearly') NOT NULL");
+    await addColumn('recurring_occurrences', 'name_snapshot', 'VARCHAR(180) NULL');
+    await addColumn('recurring_occurrences', 'type_snapshot', "ENUM('income','expense') NOT NULL DEFAULT 'expense'");
+    await addColumn('recurring_occurrences', 'recorded_automatically', 'TINYINT(1) NOT NULL DEFAULT 0');
+    await addColumn('transactions', 'is_automatic', 'TINYINT(1) NOT NULL DEFAULT 0');
+    await addColumn('transactions', 'recorded_at', 'DATETIME NULL');
+    for (const [table, owner] of [['recurring_costs','user_id'],['transactions','id_user'],['wishes','user_id']]) {
+      await addColumn(table, 'demo_key', 'VARCHAR(90) NULL');
+      const index = 'uq_' + table + '_demo_key';
+      const [found] = await connection.query('SHOW INDEX FROM ' + mysql.escapeId(table) + ' WHERE Key_name = ?', [index]);
+      if (!found.length) await connection.query('ALTER TABLE ' + mysql.escapeId(table) + ' ADD UNIQUE KEY ' + mysql.escapeId(index) + ' (' + owner + ',demo_key)');
+    }
+    await connection.query(`UPDATE recurring_occurrences o JOIN recurring_costs c ON c.id_recurring_cost=o.recurring_cost_id
+      SET o.name_snapshot=c.name WHERE o.name_snapshot IS NULL`);
+
     await connection.query(`UPDATE recurring_costs SET stopped_on=DATE(DATE_ADD(COALESCE(deletedAt,updatedAt), INTERVAL 7 HOUR))
       WHERE stopped_on IS NULL AND (status='paused' OR deletedAt IS NOT NULL)`);
     await addColumn('transactions', 'recurring_occurrence_id', 'INT UNSIGNED NULL');
@@ -161,6 +183,11 @@ const main = async () => {
       await addColumn('ai_usages', field, 'INT UNSIGNED NULL');
     }
     await addColumn('ai_usages', 'dispatch_started_at', 'DATETIME NULL');
+    for (const [field, definition] of [
+      ['resolved_by', 'INT NULL'], ['resolution_action', 'VARCHAR(16) NULL'],
+      ['resolution_reason', 'VARCHAR(255) NULL'], ['resolution_reference', 'VARCHAR(160) NULL'],
+      ['resolved_at', 'DATETIME NULL'],
+    ]) await addColumn('ai_usages', field, definition);
     const [apiKeyIndex] = await connection.query("SHOW INDEX FROM api_clients WHERE Key_name = 'uq_api_client_key_hash'");
     if (!apiKeyIndex.length) await connection.query('ALTER TABLE api_clients ADD UNIQUE KEY uq_api_client_key_hash (key_hash)');
     await addColumn('api_tiers', 'daily_limit', 'INT UNSIGNED NULL');

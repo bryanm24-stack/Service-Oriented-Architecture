@@ -1,7 +1,7 @@
 {
   "name": "soa-minggu6",
   "version": "1.0.0",
-  "description": "REST API Asisten Keuangan - 30 endpoint",
+  "description": "API keuangan pribadi, transaksi berulang otomatis, anggaran dan wishlist",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -16,7 +16,7 @@
     "evidence:budget": "node scripts/bukti-budget-join.js",
     "db:seed:tokens": "node scripts/seed-token-bundles.js",
     "db:seed:wishes": "node scripts/seed-wishes.js",
-    "db:seed:dummy": "node ../seed-dummy-soa.cjs",
+    "db:seed:dummy": "node scripts/seed-demo.js",
     "test:tokens": "node --test tests/tokens.test.js tests/tokens-mysql.test.js",
     "test:ai-wallet": "node --test tests/ai-wallet.test.js",
     "audit:env": "node scripts/audit-env-examples.js",
@@ -24,7 +24,13 @@
     "evidence:sandbox": "node scripts/sandbox-evidence.js",
     "test:automatic": "node --test tests/auto-payment-categories.test.js",
     "test:recurring": "node scripts/test-mysql.js --recurring",
-    "ai:check": "node scripts/check-ai.js"
+    "ai:check": "node scripts/check-ai.js",
+    "test:kenneth21": "node scripts/test-mysql.js --kenneth21",
+    "qa:postman": "node scripts/verify-postman.js",
+    "qa:postman:coverage": "node scripts/verify-postman-coverage.js",
+    "db:seed:demo": "node scripts/seed-demo.js",
+    "test:recurring:auto": "node scripts/test-mysql.js --automatic",
+    "qa:postman:auto": "node scripts/verify-postman.js --automatic"
   },
   "engines": {
     "node": ">=24"

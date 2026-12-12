@@ -6,6 +6,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class ExpenseRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        \App\Support\Money::normalizeInputs($this, ['nominal'], false);
+    }
+
     public function authorize(): bool
     {
         return true;

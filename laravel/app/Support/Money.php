@@ -6,6 +6,35 @@ use InvalidArgumentException;
 
 final class Money
 {
+    public static function input(string|int $value): string
+    {
+        $value = trim((string) $value);
+        if (preg_match('/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/D', $value)) {
+            $value = str_replace(',', '.', str_replace('.', '', $value));
+        } elseif (preg_match('/^\d+,\d{1,2}$/D', $value)) {
+            $value = str_replace(',', '.', $value);
+        }
+        if (! preg_match('/^\d{1,13}(?:\.\d{1,2})?$/D', $value)) {
+            throw new InvalidArgumentException('Gunakan 15000.50 atau 15.000,50; maksimal dua desimal.');
+        }
+        return self::decimal(self::cents($value));
+    }
+
+    public static function normalizeInputs(\Illuminate\Http\Request $request, array $fields, bool $throw = true): void
+    {
+        foreach ($fields as $field) {
+            if (! $request->filled($field)) continue;
+            $value = $request->input($field);
+            if (! is_string($value) && ! is_int($value)) continue;
+            try {
+                $request->merge([$field => self::input($value)]);
+            } catch (InvalidArgumentException) {
+                if (! $throw) continue;
+                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'Gunakan 15000.50 atau 15.000,50; maksimal dua desimal dan 13 digit rupiah.']);
+            }
+        }
+    }
+
     public static function cents(string|int $value): int
     {
         $value = (string) $value;

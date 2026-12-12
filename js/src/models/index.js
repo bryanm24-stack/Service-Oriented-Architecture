@@ -143,6 +143,7 @@ WishPayment.belongsTo(Wish, { foreignKey: 'wish_id', as: 'wish', onDelete: 'REST
 User.hasMany(WishPayment, { foreignKey: 'user_id', as: 'wish_payments', onDelete: 'RESTRICT' });
 WishPayment.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'RESTRICT' });
 WishPayment.belongsTo(Transaction, { foreignKey: 'transaction_id', as: 'transaction', onDelete: 'RESTRICT' });
+Transaction.hasMany(WishPayment, { foreignKey: 'transaction_id', as: 'wish_payments', onDelete: 'RESTRICT' });
 WishPayment.belongsTo(InstallmentSchedule, { foreignKey: 'installment_id', as: 'installment', onDelete: 'RESTRICT' });
 
 User.hasMany(RecurringCost, { foreignKey: 'user_id', as: 'recurring_costs', onDelete: 'RESTRICT' });

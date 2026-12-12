@@ -24,6 +24,9 @@ const Transaction = sequelize.define(
       validate: { isIn: [['income', 'expense']] },
     },
     recurring_occurrence_id: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true, unique: true },
+    is_automatic: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    demo_key: { type: DataTypes.STRING(90), allowNull: true },
+    recorded_at: { type: DataTypes.DATE, allowNull: true },
     nominal: {
       type: DataTypes.DECIMAL(15, 2),
       allowNull: false,

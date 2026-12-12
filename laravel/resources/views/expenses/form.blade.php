@@ -28,10 +28,10 @@
                 </div>
                 <div class="field"><label for="nominal">Nominal (Rp)</label>
                     <div class="currency-input"><span>Rp</span><input id="nominal" name="nominal" type="text"
-                            inputmode="decimal" value="{{ old('nominal', $expense['nominal'] ?? '') }}" required maxlength="16"
+                            inputmode="decimal" value="{{ old('nominal', $expense['nominal'] ?? '') }}" required maxlength="24"
                             placeholder="15000" aria-describedby="nominal-help"
                             @error('nominal') aria-invalid="true" @enderror></div>
-                    <p id="nominal-help" class="field-help">Tanpa pemisah ribuan. Contoh: 15000 atau 15000.50. Nol
+                    <p id="nominal-help" class="field-help">Format 15000.50 atau 15.000,50. Maksimal dua desimal. Nol
                         diperbolehkan.</p>
                     @error('nominal')
                         <p class="field-error">{{ $message }}</p>

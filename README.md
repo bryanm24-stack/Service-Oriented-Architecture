@@ -1,8 +1,23 @@
-# ProjectSOA — Keuangan pribadi dan token AI
+# ProjectSOA — transaksi berulang otomatis
+
+Mulai dari [PANDUAN_DEMO.md](PANDUAN_DEMO.md) untuk setup Laragon, empat akun demo, dan alur fitur terbaru. Jalankan `RUN_SOA.bat --setup`, lalu `ISI_DATA_DEMO.bat` di terminal baru. Paket ini lengkap, dengan entry point backend `js/index.js` dan seluruh `js/src`; pertahankan struktur folder saat mengekstrak.
+
+Transaksi berulang sekarang mencatat **income maupun expense secara otomatis**, setiap N hari/minggu/bulan/tahun. Edit berlaku untuk jadwal berikutnya; pause/resume melewati masa jeda; hapus aturan mempertahankan histori. Tanggal memakai Asia/Jakarta, penagihan akhir bulan menjaga anchor, dan worker mengejar backlog ketika backend hidup kembali. Aturan konfirmasi lama ditandai untuk ditinjau sebelum diaktifkan otomatis.
+
+Tampilan fitur ini memakai daftar aturan, riwayat pencatatan, detail aturan dan form dengan preview jadwal. Data demo meliputi kategori pribadi, rekening, transaksi tiga bulan, anggaran, tabungan, wishlist cash, DP, cicilan dan token demo.
+
+Pengujian versi ini ada di [evidence/automatic-recurring/VERIFIKASI.md](evidence/automatic-recurring/VERIFIKASI.md). Koleksi baru `postman/SOA-Automatic-Recurring-v2.postman_collection.json` menguji kontrak otomatis. Materi Kenneth 21 di bawah tetap menjadi referensi regresi keuangan dan kompatibilitas; alur recurring terbaru mengikuti panduan demo ini.
+
+## Referensi Kenneth 21
+
+Mulai dari [panduan Kenneth 21](docs/SOA-20261204-21.md) untuk pemasangan, angka expected/actual, perubahan dan bukti pengujian. Paket sumber tidak menyertakan .env, vendor Composer, node_modules atau riwayat Git. Salin konfigurasi js/.env dan laravel/.env milik Anda dari proyek lama, lalu jalankan RUN_SOA.bat --setup; dependency yang belum ada dipasang otomatis.
+
+Koleksi aktif: postman/SOA-Final-SOA-20261209-24.postman_collection.json dan environment SOA-Final-Local. Kini 200 item, dengan laporan aktual 198 request dijalankan dan 249 assertion lulus pada DB uji. Dua request AI asli dilewati. Tes provider asli tetap terpisah. Folder postman/postman sudah disatukan; referensi lama berada di postman/legacy.
+
 
 Kontrak final, ERD, matriks akses, peta halaman dan bukti SQL tersedia di [RANCANGAN.md](RANCANGAN.md).
 
-Lihat [panduan Gemini](Panduan_Gemini.md) untuk konfigurasi AI dan [panduan biaya rutin](Panduan_Progress_Kenneth.md) untuk konfirmasi pengeluaran dan ekspor PDF bulanan.
+Lihat [panduan Gemini](Panduan_Gemini.md) untuk konfigurasi AI dan [panduan transaksi berulang terbaru](PANDUAN_DEMO.md) untuk pencatatan otomatis dan ekspor PDF bulanan.
 
 Laravel/Blade menyajikan web dan PWA di **http://127.0.0.1:8000**. Express di port **3001** menangani login, MySQL/MariaDB, transaksi, pembelian dan pembayaran. Ini proyek lengkap; tidak perlu memasang patch lain.
 

@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'projectsoa-pwa-shell-v11-responsive-tables';
+const CACHE_NAME = 'projectsoa-pwa-shell-v13-automatic-recurring';
 const STATIC_ASSETS = [
     '/offline.html',
     '/assets/app.v1.css',
@@ -9,6 +9,8 @@ const STATIC_ASSETS = [
     '/assets/navigation.v1.css',
     '/assets/navigation.v1.js',
     '/assets/wishes.v1.css',
+    '/assets/recurring.v2.css',
+    '/assets/recurring.v2.js',
     '/icons/icon.svg',
     '/icons/icon-192.png',
     '/icons/icon-512.png',

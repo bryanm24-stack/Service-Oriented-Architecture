@@ -21,7 +21,7 @@
                 </div>
                 <div class="field">
                     <label for="price">Harga barang (Rp)</label>
-                    <input id="price" name="price" type="number" min="0.01" step="0.01" required value="{{ old('price', $wish['price'] ?? '') }}" placeholder="15000000">
+                    <x-money-input name="price" :value="old('price', $wish['price'] ?? '')" required />
                     @error('price')<p class="field-error">{{ $message }}</p>@enderror
                 </div>
                 <div class="field">
@@ -35,7 +35,7 @@
                 <div id="installment-fields" @if(old('payment_method', $wish['payment_method'] ?? 'cash') !== 'installment') hidden @endif>
                     <div class="field">
                         <label for="down_payment">Uang muka (Rp)</label>
-                        <input id="down_payment" name="down_payment" type="number" min="0" step="0.01" value="{{ old('down_payment', $wish['down_payment'] ?? '0.00') }}" placeholder="3000000">
+                        <x-money-input name="down_payment" :value="old('down_payment', $wish['down_payment'] ?? '0.00')" />
                         @error('down_payment')<p class="field-error">{{ $message }}</p>@enderror
                     </div>
                     <div class="field">

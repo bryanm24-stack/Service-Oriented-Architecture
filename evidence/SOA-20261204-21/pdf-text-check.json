@@ -1,0 +1,6 @@
+{
+  "pages": 1,
+  "expected_total": "385.000,18",
+  "total_found": true,
+  "text": "ProjectSOA\n2026-12-01  –  2026-12-31   /   WIB\nLaporan pengeluaran\n6 transaksi\nTotal periode\nRp385.000,18\nTanggal / ID\nKategori dan catatan\nPengeluaran\n2026-12-12\n#2\nRp100.000,01\nK21 controlled\nK21 manual expense\n2026-12-12\n#3\nRp0,02\nK21 controlled\nK21 tiny expense\n2026-12-12\n#4\nRp50.000,03\nK21 controlled\nTagihan #1 | K21 50000.03 · Tagihan 2026-12-05 (#1)\n2026-12-12\n#5\nRp75.000,05\nWishlist/Cicilan\nPembelian cash: K21 cash\n2026-12-12\n#6\nRp120.000,07\nWishlist/Cicilan\nUang muka: K21 installment\n2026-12-12\n#7\nRp40.000,00\nWishlist/Cicilan\nCicilan 1/3: K21 installment\nPengeluaran pribadi  /  IDR\nHalaman 1 dari 1\n"
+}

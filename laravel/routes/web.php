@@ -51,6 +51,7 @@ Route::middleware(EnsureApiAuthenticated::class)->group(function () {
     Route::get('/app/recurring-costs/create', [RecurringCostController::class, 'create'])->name('recurring.create');
     Route::post('/app/recurring-costs/preview', [RecurringCostController::class, 'preview'])->name('recurring.preview');
     Route::post('/app/recurring-costs', [RecurringCostController::class, 'store'])->name('recurring.store');
+    Route::get('/app/recurring-costs/{id}', [RecurringCostController::class, 'show'])->whereNumber('id')->name('recurring.show');
     Route::get('/app/recurring-costs/{id}/edit', [RecurringCostController::class, 'edit'])->whereNumber('id')->name('recurring.edit');
     Route::patch('/app/recurring-costs/{id}', [RecurringCostController::class, 'update'])->whereNumber('id')->name('recurring.update');
     Route::patch('/app/recurring-costs/{id}/status', [RecurringCostController::class, 'status'])->whereNumber('id')->name('recurring.status');

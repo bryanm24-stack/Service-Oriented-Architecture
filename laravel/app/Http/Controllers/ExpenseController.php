@@ -71,7 +71,9 @@ class ExpenseController extends Controller
 
     public function edit(int $id, FinanceApi $api, CurrentUserContext $context)
     {
-        return view('expenses.form', ['expense' => $api->expense($id, $context->id()), 'categories' => $api->categories()]);
+        $expense = $api->expense($id, $context->id());
+        if (!empty($expense['read_only'])) return to_route('expenses.receipt', $id)->with('notice', ($expense['source'] ?? '')==='recurring' ? 'Transaksi ini berasal dari aturan berulang. Histori yang sudah tercatat tidak dapat diubah.' : 'Transaksi ini terikat pada pembayaran wishlist. Riwayatnya tidak dapat diubah.');
+        return view('expenses.form', ['expense' => $expense, 'categories' => $api->categories()]);
     }
 
     public function update(int $id, ExpenseRequest $request, FinanceApi $api, CurrentUserContext $context)

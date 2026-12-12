@@ -1,4 +1,4 @@
-// The worker has only the recurring:prepare capability. Its credential is
+// The worker has only the recurring:record capability. Its credential is
 // process-local; it cannot mint a user session or reach a confirmation route.
 const { randomBytes, timingSafeEqual } = require('node:crypto');
 const { runScheduled } = require('./recurringExecution');
@@ -14,7 +14,7 @@ function mount(app) {
       return res.sendStatus(401);
     if (Object.keys(req.body || {}).length || Object.keys(req.query).length)
       return res.sendStatus(400);
-    res.set('Cache-Control', 'no-store').json({ service: 'recurring:prepare', data: await runScheduled() });
+    res.set('Cache-Control', 'no-store').json({ service: 'recurring:record', data: await runScheduled() });
   }));
 }
 
@@ -22,7 +22,7 @@ function start(server) {
   const { address, port } = server.address();
   const host = address === '0.0.0.0' ? '127.0.0.1' : address === '::' ? '[::1]' :
     address.includes(':') ? '[' + address + ']' : address;
-  let busy = false;
+  let busy = false, stopped = false, catchup;
   const tick = async () => {
     if (busy) return;
     busy = true;
@@ -33,14 +33,15 @@ function start(server) {
       });
       if (!response.ok) throw Error('HTTP ' + response.status);
       const { data } = await response.json();
-      if (data.processed) console.info('[recurring:prepare] Periode diproses:', data.processed);
+      if (data.processed) console.info('[recurring:record] Periode diproses:', data.processed);
+      if (data.more_due && !stopped) catchup = setTimeout(tick, 1500);
     } catch (error) {
-      console.error('[recurring:prepare] Batch akan dicoba kembali:', error.message);
+      console.error('[recurring:record] Batch akan dicoba kembali:', error.message);
     } finally { busy = false; }
   };
   const timer = setInterval(tick, 60000);
   timer.unref();
-  server.once('close', () => clearInterval(timer));
+  server.once('close', () => { stopped = true; clearInterval(timer); clearTimeout(catchup); });
   void tick();
 }
 module.exports = { mount, start };

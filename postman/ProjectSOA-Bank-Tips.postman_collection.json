@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Bank manual dan tips gratis",
+    "name": "ProjectSOA - Free tips (bank retired)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -26,65 +26,6 @@
     }
   ],
   "item": [
-    {
-      "name": "Status bank",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/bank/status"
-      }
-    },
-    {
-      "name": "Rekening impor (bukan koneksi API)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/bank/connections",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"label\": \"Demo alias\",\n  \"account_last4\": \"1234\"\n}"
-        }
-      }
-    },
-    {
-      "name": "Preview DATA SINTETIS",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{accessToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/bank/imports/preview",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"connection_id\": 1,\n  \"category_id\": 1,\n  \"format\": \"json\",\n  \"is_synthetic\": true,\n  \"content\": \"[{\\\"date\\\":\\\"2026-11-01\\\",\\\"external_ref\\\":\\\"DEMO-IN-001\\\",\\\"direction\\\":\\\"credit\\\",\\\"amount\\\":\\\"5000000.00\\\",\\\"description\\\":\\\"DATA SINTETIS pemasukan\\\"},{\\\"date\\\":\\\"2026-11-02\\\",\\\"external_ref\\\":\\\"DEMO-OUT-001\\\",\\\"direction\\\":\\\"debit\\\",\\\"amount\\\":\\\"150000.00\\\",\\\"description\\\":\\\"DATA SINTETIS belanja\\\"}]\\n\"\n}"
-        }
-      }
-    },
     {
       "name": "Tips belum lengkap",
       "request": {

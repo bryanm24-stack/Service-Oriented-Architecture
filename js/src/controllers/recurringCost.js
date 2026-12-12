@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { RecurringCost, RecurringOccurrence, Category, sequelize } = require('../models');
+const { User, RecurringCost, RecurringOccurrence, Category, sequelize } = require('../models');
 const { parse, idSchema } = require('../utils/validation/resourceSchemas');
 const schemas = require('../utils/validation/recurringCostSchemas');
 const httpError = require('../utils/httpError');
@@ -22,6 +22,9 @@ const serialize = (row, includeOccurrences = true) => {
     amount: money(value.amount),
     occurrences: includeOccurrences ? (value.occurrences || []).filter(entry =>
       entry.transaction_id || entry.status === 'paid' || !value.stopped_on || entry.due_date <= value.stopped_on).map(serializeOccurrence) : undefined,
+    schedule_label: `Setiap ${value.interval_every || 1} ${{daily:'hari',weekly:'minggu',monthly:'bulan',yearly:'tahun'}[value.interval]}`,
+    automatic: value.execution_mode === 'automatic',
+    completed: Boolean(value.end_date && value.next_due_date > value.end_date && !(value.occurrences || []).some(o=>!o.transaction_id && o.status!=='paid' && o.due_date<=value.end_date)),
   };
 };
 const owned = (req, options = {}) => RecurringCost.findOne({
@@ -31,14 +34,14 @@ const include = [
   { model: Category, as: 'category', attributes: ['id', 'name', 'icon'] },
   { model: RecurringOccurrence, as: 'occurrences', separate: true, include: [{ model: Category, as: 'snapshot_category', attributes: ['name'] }], order: [['due_date', 'ASC']] },
 ];
-const previewRows = (input, count = 12) => {
+const previewRows = (input, count = 12, anchor = null) => {
   let date = input.next_due_date;
-  const anchorDay = dateParts(input.next_due_date).day;
+  const anchorDay = anchor || dateParts(input.next_due_date).day;
   const rows = [];
   for (let index = 0; index < count; index += 1) {
     if (input.end_date && date > input.end_date) break;
-    rows.push({ occurrence_number: index + 1, scheduled_for: date, due_date: date, amount_snapshot: money(input.amount) });
-    date = addPeriod(date, input.interval, 1, anchorDay);
+    rows.push({ occurrence_number: index + 1, scheduled_for: date, due_date: date, amount_snapshot: money(input.amount), type_snapshot: input.type || 'expense' });
+    date = addPeriod(date, input.interval, input.interval_every || 1, anchorDay);
   }
   return rows;
 };
@@ -47,24 +50,33 @@ const list = async (req, res) => {
   const where = { ...owner(req) };
   if (query.status) where.status = query.status;
   if (query.category_id) where.category_id = query.category_id;
+  if (query.type) where.type = query.type;
+  if (query.search) where.name = { [Op.like]: `%${query.search}%` };
   const options = { where, include };
   options.paranoid = !query.include_archived;
   const rows = await RecurringCost.findAll({ ...options, order: [['createdAt', 'DESC']] });
   res.json({ success: true, data: rows.map((row) => serialize(row)) });
 };
 const getOne = async (req, res) => {
-  const row = await owned(req, { include });
-  if (!row) throw httpError(404, 'Template pengeluaran berulang tidak ditemukan');
+  const row = await owned(req, { include, paranoid: false });
+  if (!row) throw httpError(404, 'Aturan transaksi berulang tidak ditemukan');
   res.json({ success: true, data: serialize(row) });
 };
 const preview = async (req, res) => {
-  const input = parse(schemas.create, req.body);
-  const count = Math.min(Number(req.body.count || 12), 36);
-  res.json({ success: true, data: previewRows(input, count), policy: 'Tanggal 29/30/31 diklem ke hari terakhir bulan target; Februari mengikuti tahun kabisat.' });
+  const { rule_id, ...body } = req.body;
+  const input = parse(schemas.create, body);
+  let anchor = null;
+  if (rule_id !== undefined) {
+    const rule = await RecurringCost.findOne({where:{id_recurring_cost:parse(idSchema, rule_id),...owner(req)}});
+    if (!rule) throw httpError(404, 'Aturan tidak ditemukan');
+    if (rule.next_due_date===input.next_due_date) anchor=rule.due_day;
+  }
+  res.json({ success: true, data: previewRows(input, 12, anchor), policy: 'Tanggal 29/30/31 diklem ke hari terakhir bulan target; Februari mengikuti tahun kabisat.' });
 };
 const create = async (req, res) => {
   const input = parse(schemas.create, req.body);
   const result = await sequelize.transaction(async (transaction) => {
+    if (!await User.findByPk(req.user.id, {transaction,lock:transaction.LOCK.UPDATE})) throw httpError(404,'Akun tidak ditemukan');
     await categoryForOwner(input.category_id, req.user.id, { transaction });
     const row = await RecurringCost.create({ ...input, stopped_on: input.status === 'paused' ? todayJakarta() : null, user_id: req.user.id, due_day: dateParts(input.next_due_date).day }, { transaction });
     if (row.status === 'active') await RecurringOccurrence.bulkCreate(previewRows(input).map((occurrence) => ({
@@ -73,6 +85,7 @@ const create = async (req, res) => {
       due_date: occurrence.due_date,
       amount_snapshot: occurrence.amount_snapshot,
       category_id_snapshot: row.category_id,
+      name_snapshot: row.name, type_snapshot: row.type,
     })), { transaction });
     if (row.status === 'active') await recurring.advance(row, todayJakarta(), recurring.BATCH_SIZE, transaction);
     return RecurringCost.findByPk(row.id_recurring_cost, { include, transaction });
@@ -108,7 +121,7 @@ const confirm = async (req, res) => {
 };
 const listOccurrences = async (req, res) => {
   const row = await owned(req, { attributes: ['id_recurring_cost', 'stopped_on'] });
-  if (!row) throw httpError(404, 'Template pengeluaran berulang tidak ditemukan');
+  if (!row) throw httpError(404, 'Aturan transaksi berulang tidak ditemukan');
   const where = { recurring_cost_id: row.id_recurring_cost };
   if (req.query.status === 'upcoming') where.status = { [Op.in]: ['planned', 'locked'] };
   if (req.query.status === 'paid') where.status = 'paid';

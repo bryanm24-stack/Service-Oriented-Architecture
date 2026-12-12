@@ -1825,3 +1825,15 @@ select:disabled {
         width: 100%;
     }
 }
+
+/* Kenneth 21: amounts stay visible, text wraps, controls remain usable on phones. */
+.recurring-card h2,.wish-detail-panel h3,.table-description{overflow-wrap:anywhere}
+.recurring-card .expense-table td{vertical-align:top;min-width:8rem}
+.recurring-card .expense-table td.amount{white-space:nowrap}
+.recurring-card details{max-width:24rem;white-space:normal}
+.recurring-card details form{display:grid;gap:.7rem;margin-top:.7rem}
+.recurring-card summary{cursor:pointer;min-height:2.75rem;padding:.5rem 0}
+.installment-row .status-badge{white-space:normal;max-width:100%}
+@media(max-width:640px){.installment-row{flex-wrap:wrap;gap:.75rem}.installment-row form{width:100%}.installment-row form .button{min-height:2.75rem}.metric strong{overflow-wrap:anywhere}.recurring-card .row-actions{flex-wrap:wrap}}
+
+.transaction-auto-label{display:inline-flex;margin:5px 0 0;padding:1px 6px;border:1px solid #dce7e1;border-radius:4px;color:#62766a;font-size:10px;font-weight:500;line-height:1.6}

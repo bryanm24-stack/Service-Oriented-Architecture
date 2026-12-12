@@ -3,23 +3,29 @@ const { Wish, InstallmentSchedule, WishPayment, Transaction, Category, sequelize
 const { parse, idSchema } = require('../utils/validation/resourceSchemas');
 const httpError = require('../utils/httpError');
 const { quote, buildSchedules } = require('../services/wishCalculator');
+const { toCents, fromCents } = require('../utils/money');
+const amount = Joi.alternatives().try(
+  Joi.string().pattern(/^\d{1,13}(\.\d{1,2})?$/),
+  Joi.number().min(0).max(9999999999999.99),
+).custom((value, helpers) => /^\d{1,13}(\.\d{1,2})?$/.test(String(value)) ? String(value) : helpers.error('any.invalid'));
+const positiveAmount = amount.custom((value, helpers) => toCents(value) > 0n ? value : helpers.error('any.invalid'));
 
 
 const wishSchema = Joi.object({
   name: Joi.string().trim().min(2).max(180).required(),
-  price: Joi.number().positive().precision(2).max(9999999999999.99).required(),
+  price: positiveAmount.required(),
   payment_method: Joi.string().valid('cash', 'installment').required(),
-  down_payment: Joi.number().min(0).precision(2).default(0),
+  down_payment: amount.default('0'),
   tenor_months: Joi.number().integer().min(1).max(120),
   tenor_years: Joi.number().integer().min(1).max(10),
   interest_rate: Joi.number().min(0).max(100).precision(2).default(0),
 }).custom((value, helpers) => {
   if (value.payment_method === 'cash') {
-    if ((value.down_payment || 0) !== 0 || value.tenor_months || value.tenor_years || (value.interest_rate || 0) !== 0) {
+    if (toCents(value.down_payment || '0') !== 0n || value.tenor_months || value.tenor_years || (value.interest_rate || 0) !== 0) {
       return helpers.error('any.invalid', { message: 'Pembayaran cash tidak memakai uang muka atau tenor' });
     }
   } else {
-    if ((value.down_payment || 0) >= value.price) return helpers.error('any.invalid', { message: 'Uang muka harus lebih kecil dari harga barang' });
+    if (toCents(value.down_payment || '0') >= toCents(value.price)) return helpers.error('any.invalid', { message: 'Uang muka harus lebih kecil dari harga barang' });
     if (Boolean(value.tenor_months) === Boolean(value.tenor_years)) return helpers.error('any.invalid', { message: 'Isi salah satu: tenor bulan atau tenor tahun' });
   }
   return value;
@@ -27,8 +33,8 @@ const wishSchema = Joi.object({
 
 const simulationSchema = wishSchema;
 
-const cents = (value) => Math.round(Number(value) * 100);
-const decimal = (value) => (value / 100).toFixed(2);
+const cents = (value) => Number(toCents(value));
+const decimal = (value) => fromCents(BigInt(value));
 const owner = (req) => ({ user_id: req.user.id });
 const ownedWish = async (req, id, options = {}) => {
   const wish = await Wish.findOne({ where: { id_wish: parse(idSchema, id), ...owner(req) }, ...options });
@@ -193,7 +199,7 @@ const idempotencyKey = (req) => {
   return key;
 };
 const actualAmountSchema = Joi.object({
-  actual_amount: Joi.number().positive().precision(2).max(9999999999999.99).required(),
+  actual_amount: positiveAmount.required(),
 }).unknown(false);
 const paymentResult = async (payment, wish) => ({
   wish: serialized(wish),
@@ -216,6 +222,7 @@ const payCash = async (req, res) => {
     const replay = await findReplay(req.user.id, key, transaction);
     if (replay) {
       if (replay.wish_id !== wish.id_wish || replay.payment_type !== 'cash') throw httpError(409, 'Idempotency-Key sudah digunakan untuk pembayaran lain');
+      if (cents(replay.amount) !== cents(input.actual_amount)) throw httpError(409, 'Idempotency-Key sudah digunakan dengan nominal berbeda');
       return { wish, payment: replay, replay: true };
     }
     if (wish.payment_method !== 'cash') throw httpError(400, 'Wish ini menggunakan pembayaran cicilan');
@@ -261,15 +268,15 @@ const payDownPayment = async (req, res) => {
 
 const payInstallment = async (req, res) => {
   const key = idempotencyKey(req);
+  const scheduleId = parse(idSchema, req.params.installmentId);
   const result = await sequelize.transaction(async (transaction) => {
     const wish = await ownedWish(req, req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
     const replay = await findReplay(req.user.id, key, transaction);
     if (replay) {
-      if (replay.wish_id !== wish.id_wish || replay.payment_type !== 'installment') throw httpError(409, 'Idempotency-Key sudah digunakan untuk pembayaran lain');
+      if (replay.wish_id !== wish.id_wish || replay.payment_type !== 'installment' || replay.installment_id !== scheduleId) throw httpError(409, 'Idempotency-Key sudah digunakan untuk pembayaran atau cicilan lain');
       return { wish, schedule: await InstallmentSchedule.findByPk(replay.installment_id, { transaction }), payment: replay, replay: true };
     }
     if (wish.payment_method !== 'installment') throw httpError(400, 'Wish ini bukan pembayaran cicilan');
-    const scheduleId = parse(idSchema, req.params.installmentId);
     const schedule = await InstallmentSchedule.findOne({
       where: { id_installment: scheduleId, wish_id: wish.id_wish }, transaction, lock: transaction.LOCK.UPDATE,
     });

@@ -1,0 +1,46 @@
+{
+  "node_unit": {
+    "tests": 80,
+    "pass": 69,
+    "fail": 0,
+    "skipped": 11
+  },
+  "mysql_main": {
+    "tests": 52,
+    "pass": 52,
+    "fail": 0,
+    "skipped": 0
+  },
+  "mysql_additional": {
+    "tests": 32,
+    "pass": 32,
+    "fail": 0,
+    "skipped": 0
+  },
+  "mysql_kenneth": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "skipped": 0
+  },
+  "laravel": {
+    "tool": "phpunit",
+    "result": "passed",
+    "tests": 58,
+    "passed": 58,
+    "assertions": 465,
+    "duration_ms": 1315
+  },
+  "postman": {
+    "defined_items": 200,
+    "executed_requests": 198,
+    "assertions": 249,
+    "failed_assertions": 0,
+    "skipped_ai_requests": 2,
+    "real_providers_executed": false
+  },
+  "comparison_count": 54,
+  "expected_sha256": "cab8d2d8b96b443abfa7a5888efd7135b075f3c19d7c1b7e6006cfcb3c7a4829",
+  "browser_visual": "not executed: runtime blocks Unix sockets required by browser; server-rendered HTML and form payloads tested through Laravel",
+  "endpoint_coverage": 92
+}

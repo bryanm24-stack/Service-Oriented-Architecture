@@ -17,7 +17,7 @@
             <tbody>
                 @foreach ($items as $item)
                     <tr>
-                        <td><span class="table-description">{{ $item['catatan'] ?: 'Tanpa catatan' }}</span></td>
+                        <td><span class="table-description">{{ $item['catatan'] ?: 'Tanpa catatan' }}</span>@if(!empty($item['is_automatic']))<span class="transaction-auto-label">Otomatis</span>@endif</td>
                         <td><span
                                 class="transaction-type {{ $item['type'] === 'income' ? 'income-tag' : 'expense-tag' }}">{{ $item['type'] === 'income' ? 'Pemasukan' : 'Pengeluaran' }}</span>
                         </td>
@@ -29,7 +29,7 @@
                             {{ \App\Support\Money::rupiah(\App\Support\Money::cents((string) $item['nominal'])) }}</td>
                         @if ($allowActions)
                             <td>
-                                @if(!empty($item['recurring_occurrence_id']))
+                                @if(!empty($item['read_only']) || !empty($item['recurring_occurrence_id']))
                                     <a href="{{ route('expenses.receipt', $item['id_transaction']) }}">Transaksi #{{ $item['id_transaction'] }}</a>
                                 @else
                                 <div class="row-actions"><a class="icon-button"
@@ -53,14 +53,14 @@
         @foreach ($items as $item)
             <article class="expense-card"><span class="expense-card-icon"><x-icon name="receipt" /></span>
                 <div class="expense-card-main">
-                    <div class="expense-title">{{ $item['catatan'] ?: 'Tanpa catatan' }}</div><span
+                    <div class="expense-title">{{ $item['catatan'] ?: 'Tanpa catatan' }}</div>@if(!empty($item['is_automatic']))<span class="transaction-auto-label">Otomatis</span>@endif<span
                         class="transaction-type {{ $item['type'] === 'income' ? 'income-tag' : 'expense-tag' }}">{{ $item['type'] === 'income' ? 'Pemasukan' : 'Pengeluaran' }}</span>
                     <p>{{ $item['category']['name'] ?? 'Tanpa kategori' }} <span>·</span>
                         {{ \Carbon\CarbonImmutable::parse($item['createdAt'])->timezone(config('app.timezone'))->locale('id')->translatedFormat('d M') }}
                     </p>
                     <strong>{{ \App\Support\Money::rupiah(\App\Support\Money::cents((string) $item['nominal'])) }}</strong>
                     @if ($allowActions)
-                        @if(!empty($item['recurring_occurrence_id']))
+                        @if(!empty($item['read_only']) || !empty($item['recurring_occurrence_id']))
                             <a href="{{ route('expenses.receipt', $item['id_transaction']) }}">Transaksi #{{ $item['id_transaction'] }}</a>
                         @else
                         <div class="mobile-row-actions"><a class="text-action"

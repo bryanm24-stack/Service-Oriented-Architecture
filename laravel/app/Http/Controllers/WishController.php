@@ -55,6 +55,7 @@ class WishController extends Controller
 
     public function payCash(int $id, Request $request, FinanceApi $api): RedirectResponse
     {
+        \App\Support\Money::normalizeInputs($request, ['actual_amount']);
         $values = $request->validate(['actual_amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2'], 'idempotency_key' => ['required', 'uuid']]);
         $api->payCashWish($id, (string) $values['actual_amount'], $values['idempotency_key']);
 
@@ -78,6 +79,7 @@ class WishController extends Controller
 
     private function validated(Request $request): array
     {
+        \App\Support\Money::normalizeInputs($request, ['price', 'down_payment']);
         $values = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:180'],
             'price' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
@@ -94,8 +96,8 @@ class WishController extends Controller
             $values['interest_rate'] = 0;
             unset($values['tenor_type'], $values['tenor_value']);
         } else {
-            $down = (float) ($values['down_payment'] ?? 0);
-            if ($down >= (float) $values['price']) {
+            $down = \App\Support\Money::cents((string) ($values['down_payment'] ?? '0'));
+            if ($down >= \App\Support\Money::cents((string) $values['price'])) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
                     'down_payment' => 'Uang muka harus lebih kecil dari harga barang.',
                 ]);

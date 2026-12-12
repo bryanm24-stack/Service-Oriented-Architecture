@@ -1,0 +1,1001 @@
+{
+  "milestone": "SOA-20261204-21",
+  "expected_sha256": "cab8d2d8b96b443abfa7a5888efd7135b075f3c19d7c1b7e6006cfcb3c7a4829",
+  "mode": "real MariaDB/InnoDB + Express HTTP; no real AI/payment provider",
+  "checks": [
+    {
+      "name": "concurrent recurring confirmation",
+      "statuses": [
+        200,
+        201
+      ],
+      "transaction_id": 4,
+      "count": 1,
+      "amount": "50000.03"
+    },
+    {
+      "name": "two concurrent confirmations and retry create exactly one expense",
+      "status": "passed"
+    },
+    {
+      "name": "fixed expected totals agree across ORM, raw, Budget, dashboard, tips and PDF source",
+      "status": "passed"
+    },
+    {
+      "name": "Wish anti-duplication and immutable payment",
+      "status": "passed"
+    },
+    {
+      "name": "Wish replay rejects changed target/amount and protects historical transactions",
+      "status": "passed"
+    },
+    {
+      "name": "rollback after expense insert",
+      "transaction_count_before": 7,
+      "transaction_count_after": 7,
+      "wish_payments": 0
+    },
+    {
+      "name": "rollback after expense insert restores both financial and payment state",
+      "status": "passed"
+    },
+    {
+      "name": "run twice, historical recurring edit, pause/resume and used category conflict",
+      "status": "passed"
+    },
+    {
+      "name": "WIB boundary",
+      "utc": "2026-11-30T16:59:59.000Z",
+      "business_date": "2026-11-30",
+      "period": "2026-11",
+      "passed": true
+    },
+    {
+      "name": "WIB boundary",
+      "utc": "2026-11-30T17:00:00.000Z",
+      "business_date": "2026-12-01",
+      "period": "2026-12",
+      "passed": true
+    },
+    {
+      "name": "WIB boundary",
+      "utc": "2026-12-31T16:59:59.000Z",
+      "business_date": "2026-12-31",
+      "period": "2026-12",
+      "passed": true
+    },
+    {
+      "name": "WIB boundary",
+      "utc": "2026-12-31T17:00:00.000Z",
+      "business_date": "2027-01-01",
+      "period": "2027-01",
+      "passed": true
+    },
+    {
+      "name": "UTC/WIB month and year boundaries are identical in ORM/raw, dashboard and reports",
+      "status": "passed"
+    },
+    {
+      "name": "maximum DECIMAL stays exact through DB, ORM/raw and report",
+      "status": "passed"
+    },
+    {
+      "name": "operator reconciliation requires admin, evidence and preserves idempotency",
+      "status": "passed"
+    }
+  ],
+  "comparisons": [
+    {
+      "label": "recurring retry transaction_id",
+      "expected": 4,
+      "actual": 4,
+      "pass": true
+    },
+    {
+      "label": "SQL recurring confirmation COUNT",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "label": "SQL recurring confirmation SUM",
+      "expected": "50000.03",
+      "actual": "50000.03",
+      "pass": true
+    },
+    {
+      "label": "installment rounding last",
+      "expected": "40000.01",
+      "actual": "40000.01",
+      "pass": true
+    },
+    {
+      "label": "cashflow income",
+      "expected": "1000000.10",
+      "actual": "1000000.10",
+      "pass": true
+    },
+    {
+      "label": "cashflow expense",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "label": "cashflow difference",
+      "expected": "614999.92",
+      "actual": "614999.92",
+      "pass": true
+    },
+    {
+      "label": "cashflow count",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "label": "UI dashboard income",
+      "expected": "1000000.10",
+      "actual": "1000000.10",
+      "pass": true
+    },
+    {
+      "label": "UI dashboard expense",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "label": "UI dashboard difference",
+      "expected": "614999.92",
+      "actual": "614999.92",
+      "pass": true
+    },
+    {
+      "label": "Budget spent",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "label": "Budget remaining",
+      "expected": "114999.82",
+      "actual": "114999.82",
+      "pass": true
+    },
+    {
+      "label": "dashboard Budget spent",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "label": "tips income",
+      "expected": "1000000.10",
+      "actual": "1000000.10",
+      "pass": true
+    },
+    {
+      "label": "tips expense",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "label": "tips unpaid_commitments",
+      "expected": "65000.04",
+      "actual": "65000.04",
+      "pass": true
+    },
+    {
+      "label": "tips projected_surplus",
+      "expected": "549999.88",
+      "actual": "549999.88",
+      "pass": true
+    },
+    {
+      "label": "ORM/raw rows",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "label": "PDF source total",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "label": "PDF source count",
+      "expected": 6,
+      "actual": 6,
+      "pass": true
+    },
+    {
+      "label": "cash same-key replay",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "label": "protected detail flag",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "label": "unchanged total after retries",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "label": "rollback actual transaction count",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "label": "rollback Wish payment count",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "rollback Wish status",
+      "expected": "planned",
+      "actual": "planned",
+      "pass": true
+    },
+    {
+      "label": "Wish archive retains source row",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "label": "unpaid with disposable Wish",
+      "expected": "65001.05",
+      "actual": "65001.05",
+      "pass": true
+    },
+    {
+      "label": "archived unpaid Wish no longer projected",
+      "expected": "65000.04",
+      "actual": "65000.04",
+      "pass": true
+    },
+    {
+      "label": "archive creates no expense",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "label": "run twice does not post expense",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "label": "paid snapshot remains",
+      "expected": "50000.03",
+      "actual": "50000.03",
+      "pass": true
+    },
+    {
+      "label": "history still counted after template changes",
+      "expected": "385000.18",
+      "actual": "385000.18",
+      "pass": true
+    },
+    {
+      "label": "boundary summary 2026-11",
+      "expected": "0.01",
+      "actual": "0.01",
+      "pass": true
+    },
+    {
+      "label": "boundary dashboard 2026-11",
+      "expected": "0.01",
+      "actual": "0.01",
+      "pass": true
+    },
+    {
+      "label": "boundary report 2026-11",
+      "expected": "0.01",
+      "actual": "0.01",
+      "pass": true
+    },
+    {
+      "label": "boundary summary 2026-12",
+      "expected": "0.02",
+      "actual": "0.02",
+      "pass": true
+    },
+    {
+      "label": "boundary dashboard 2026-12",
+      "expected": "0.02",
+      "actual": "0.02",
+      "pass": true
+    },
+    {
+      "label": "boundary report 2026-12",
+      "expected": "0.02",
+      "actual": "0.02",
+      "pass": true
+    },
+    {
+      "label": "boundary summary 2027-01",
+      "expected": "0.01",
+      "actual": "0.01",
+      "pass": true
+    },
+    {
+      "label": "boundary dashboard 2027-01",
+      "expected": "0.01",
+      "actual": "0.01",
+      "pass": true
+    },
+    {
+      "label": "boundary report 2027-01",
+      "expected": "0.01",
+      "actual": "0.01",
+      "pass": true
+    },
+    {
+      "label": "max DECIMAL persisted",
+      "expected": "9999999999999.99",
+      "actual": "9999999999999.99",
+      "pass": true
+    },
+    {
+      "label": "max DECIMAL API",
+      "expected": "9999999999999.99",
+      "actual": "9999999999999.99",
+      "pass": true
+    },
+    {
+      "label": "large aggregate summary",
+      "expected": "10000000385000.17",
+      "actual": "10000000385000.17",
+      "pass": true
+    },
+    {
+      "label": "large aggregate dashboard",
+      "expected": "10000000385000.17",
+      "actual": "10000000385000.17",
+      "pass": true
+    },
+    {
+      "label": "large aggregate Budget",
+      "expected": "10000000385000.17",
+      "actual": "10000000385000.17",
+      "pass": true
+    },
+    {
+      "label": "large aggregate report",
+      "expected": "10000000385000.17",
+      "actual": "10000000385000.17",
+      "pass": true
+    },
+    {
+      "label": "operator debit initial replay flag",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "label": "operator debit retry replay flag",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "label": "operator debit exact balance",
+      "expected": "970",
+      "actual": "970",
+      "pass": true
+    },
+    {
+      "label": "operator release restores only its reservation",
+      "expected": "970",
+      "actual": "970",
+      "pass": true
+    },
+    {
+      "label": "operator no held tokens",
+      "expected": "0",
+      "actual": "0",
+      "pass": true
+    }
+  ],
+  "snapshot": {
+    "summary": {
+      "label": "Arus kas tercatat",
+      "income": "1000000.10",
+      "expense": "385000.18",
+      "difference": "614999.92",
+      "total_transactions": 7,
+      "timezone": "Asia/Jakarta",
+      "filters": {
+        "period": "2026-12",
+        "start_date": null,
+        "end_date": null,
+        "type": null,
+        "category_id": null,
+        "search": ""
+      }
+    },
+    "dashboard": {
+      "label": "Arus kas tercatat",
+      "timezone": "Asia/Jakarta",
+      "filters": {
+        "period": "2026-12"
+      },
+      "total_transactions": 7,
+      "income": "1000000.10",
+      "expense": "385000.18",
+      "difference": "614999.92",
+      "budget": {
+        "id": 1,
+        "allocated": "500000.00",
+        "spent": "385000.18",
+        "remaining": "114999.82"
+      },
+      "trend": [
+        {
+          "date": "2026-12-12",
+          "income": "1000000.10",
+          "expense": "385000.18"
+        }
+      ],
+      "categories": [
+        {
+          "name": "Wishlist/Cicilan",
+          "amount": "235000.12"
+        },
+        {
+          "name": "K21 controlled",
+          "amount": "150000.06"
+        }
+      ],
+      "wallet": {
+        "available": "0",
+        "reserved": "0"
+      },
+      "bills": [
+        {
+          "name": "K21 25000.04",
+          "due_date": "2026-12-06",
+          "amount": "25000.04"
+        }
+      ]
+    },
+    "budget": {
+      "budget_id": 1,
+      "user_id": 2,
+      "month": 12,
+      "year": 2026,
+      "basis": "Expense tercatat, Asia/Jakarta; hanya kategori yang dialokasikan pada Budget",
+      "total_allocated": "500000.00",
+      "total_spent": "385000.18",
+      "total_remaining": "114999.82",
+      "categories": [
+        {
+          "category_id": 24,
+          "name": "Wishlist/Cicilan",
+          "allocated_amount": "250000.00",
+          "spent": "235000.12",
+          "remaining": "14999.88",
+          "over_budget": false
+        },
+        {
+          "category_id": 26,
+          "name": "K21 controlled",
+          "allocated_amount": "250000.00",
+          "spent": "150000.06",
+          "remaining": "99999.94",
+          "over_budget": false
+        }
+      ]
+    },
+    "tips": {
+      "period": "2026-12",
+      "label": "Surplus proyeksi dari data tercatat; bukan saldo bank atau kas terverifikasi",
+      "free": true,
+      "uses_ai_tokens": false,
+      "data_incomplete": false,
+      "missing_inputs": [],
+      "optional_inputs": [
+        "reserve_target",
+        "goal_target",
+        "horizon_months",
+        "risk_profile"
+      ],
+      "income": "1000000.10",
+      "expense": "385000.18",
+      "unpaid_commitments": "65000.04",
+      "projected_surplus": "549999.88",
+      "commitments": [
+        {
+          "kind": "recurring",
+          "id": 2,
+          "name": "K21 25000.04",
+          "amount": "25000.04",
+          "due_date": "2026-12-06"
+        },
+        {
+          "kind": "installment",
+          "id": 2,
+          "name": "K21 installment",
+          "amount": "40000.00",
+          "due_date": "2026-12-20"
+        }
+      ],
+      "cards": [
+        {
+          "kind": "needs",
+          "priority": 1,
+          "amount": "65000.04",
+          "due_date": "2026-12-06",
+          "reason": "2 kewajiban belum tercatat, total Rp65000.04; sudah dikurangkan dalam proyeksi.",
+          "action": "commitments"
+        },
+        {
+          "kind": "liquidity",
+          "priority": 2,
+          "amount": null,
+          "reason": "Surplus proyeksi Rp549999.88. Isi target cadangan yang masih perlu dipenuhi sebelum membagi dana.",
+          "action": "preferences"
+        }
+      ]
+    },
+    "transactions": {
+      "success": true,
+      "meta": {
+        "total": 7,
+        "count": 7,
+        "limit": 100,
+        "offset": 0,
+        "page": 1,
+        "sort": "asc",
+        "sort_by": "id_transaction"
+      },
+      "data": [
+        {
+          "id_transaction": 1,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": false,
+          "source": "manual",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "income",
+          "nominal": "1000000.10",
+          "catatan": "K21 income",
+          "createdAt": "2026-12-12T05:00:00.000Z",
+          "updatedAt": "2026-12-12T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K21 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 21 controlled",
+            "email": "k21@example.com"
+          }
+        },
+        {
+          "id_transaction": 2,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": false,
+          "source": "manual",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "expense",
+          "nominal": "100000.01",
+          "catatan": "K21 manual expense",
+          "createdAt": "2026-12-12T05:00:00.000Z",
+          "updatedAt": "2026-12-12T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K21 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 21 controlled",
+            "email": "k21@example.com"
+          }
+        },
+        {
+          "id_transaction": 3,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": false,
+          "source": "manual",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "expense",
+          "nominal": "0.02",
+          "catatan": "K21 tiny expense",
+          "createdAt": "2026-12-12T05:00:00.000Z",
+          "updatedAt": "2026-12-12T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K21 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 21 controlled",
+            "email": "k21@example.com"
+          }
+        },
+        {
+          "id_transaction": 4,
+          "recurring_occurrence_id": 1,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "recurring",
+          "id_user": 2,
+          "id_category": 26,
+          "type": "expense",
+          "nominal": "50000.03",
+          "catatan": "K21 50000.03 · Tagihan 2026-12-05 (#1)",
+          "createdAt": "2026-12-12T05:00:00.000Z",
+          "updatedAt": "2026-12-12T05:00:00.000Z",
+          "category": {
+            "id": 26,
+            "name": "K21 controlled",
+            "icon": null
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 21 controlled",
+            "email": "k21@example.com"
+          }
+        },
+        {
+          "id_transaction": 5,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "wish_payment",
+          "id_user": 2,
+          "id_category": 24,
+          "type": "expense",
+          "nominal": "75000.05",
+          "catatan": "Pembelian cash: K21 cash",
+          "createdAt": "2026-12-12T05:00:00.000Z",
+          "updatedAt": "2026-12-12T05:00:00.000Z",
+          "category": {
+            "id": 24,
+            "name": "Wishlist/Cicilan",
+            "icon": "grid"
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 21 controlled",
+            "email": "k21@example.com"
+          }
+        },
+        {
+          "id_transaction": 6,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "wish_payment",
+          "id_user": 2,
+          "id_category": 24,
+          "type": "expense",
+          "nominal": "120000.07",
+          "catatan": "Uang muka: K21 installment",
+          "createdAt": "2026-12-12T05:00:00.000Z",
+          "updatedAt": "2026-12-12T05:00:00.000Z",
+          "category": {
+            "id": 24,
+            "name": "Wishlist/Cicilan",
+            "icon": "grid"
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 21 controlled",
+            "email": "k21@example.com"
+          }
+        },
+        {
+          "id_transaction": 7,
+          "recurring_occurrence_id": null,
+          "is_automatic": false,
+          "recorded_at": null,
+          "read_only": true,
+          "source": "wish_payment",
+          "id_user": 2,
+          "id_category": 24,
+          "type": "expense",
+          "nominal": "40000.00",
+          "catatan": "Cicilan 1/3: K21 installment",
+          "createdAt": "2026-12-12T05:00:00.000Z",
+          "updatedAt": "2026-12-12T05:00:00.000Z",
+          "category": {
+            "id": 24,
+            "name": "Wishlist/Cicilan",
+            "icon": "grid"
+          },
+          "user": {
+            "id": 2,
+            "name": "Kenneth 21 controlled",
+            "email": "k21@example.com"
+          }
+        }
+      ]
+    },
+    "report": {
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "count": 6,
+      "total": "385000.18",
+      "entries": [
+        {
+          "id": 2,
+          "occurrence": null,
+          "amount": "100000.01",
+          "date": "2026-12-12",
+          "category": "K21 controlled",
+          "note": "K21 manual expense"
+        },
+        {
+          "id": 3,
+          "occurrence": null,
+          "amount": "0.02",
+          "date": "2026-12-12",
+          "category": "K21 controlled",
+          "note": "K21 tiny expense"
+        },
+        {
+          "id": 4,
+          "occurrence": 1,
+          "amount": "50000.03",
+          "date": "2026-12-12",
+          "category": "K21 controlled",
+          "note": "K21 50000.03 · Tagihan 2026-12-05 (#1)"
+        },
+        {
+          "id": 5,
+          "occurrence": null,
+          "amount": "75000.05",
+          "date": "2026-12-12",
+          "category": "Wishlist/Cicilan",
+          "note": "Pembelian cash: K21 cash"
+        },
+        {
+          "id": 6,
+          "occurrence": null,
+          "amount": "120000.07",
+          "date": "2026-12-12",
+          "category": "Wishlist/Cicilan",
+          "note": "Uang muka: K21 installment"
+        },
+        {
+          "id": 7,
+          "occurrence": null,
+          "amount": "40000.00",
+          "date": "2026-12-12",
+          "category": "Wishlist/Cicilan",
+          "note": "Cicilan 1/3: K21 installment"
+        }
+      ]
+    },
+    "cash": {
+      "id_wish": 1,
+      "user_id": 2,
+      "name": "K21 cash",
+      "demo_key": null,
+      "price": "75000.05",
+      "payment_method": "cash",
+      "down_payment": "0.00",
+      "tenor_months": null,
+      "installment_amount": null,
+      "interest_rate": "0.00",
+      "interest_total": "0.00",
+      "status": "paid",
+      "paid_transaction_id": 5,
+      "createdAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "deletedAt": null,
+      "payments": [
+        {
+          "id_wish_payment": 1,
+          "payment_type": "cash",
+          "installment_id": null,
+          "amount": "75000.05",
+          "transaction_id": 5,
+          "createdAt": "2026-12-12T05:00:00.000Z"
+        }
+      ],
+      "installment_schedules": []
+    },
+    "wish": {
+      "id_wish": 2,
+      "user_id": 2,
+      "name": "K21 installment",
+      "demo_key": null,
+      "price": "240000.08",
+      "payment_method": "installment",
+      "down_payment": "120000.07",
+      "tenor_months": 3,
+      "installment_amount": "40000.00",
+      "interest_rate": "0.00",
+      "interest_total": "0.00",
+      "status": "planned",
+      "paid_transaction_id": null,
+      "createdAt": "2026-12-12T05:00:00.000Z",
+      "updatedAt": "2026-12-12T05:00:00.000Z",
+      "deletedAt": null,
+      "installment_schedules": [
+        {
+          "id_installment": 1,
+          "wish_id": 2,
+          "period_number": 1,
+          "due_date": "2026-12-10",
+          "amount_snapshot": "40000.00",
+          "status": "paid",
+          "transaction_id": 7,
+          "createdAt": "2026-12-12T05:00:00.000Z",
+          "updatedAt": "2026-12-12T05:00:00.000Z"
+        },
+        {
+          "id_installment": 2,
+          "wish_id": 2,
+          "period_number": 2,
+          "due_date": "2026-12-20",
+          "amount_snapshot": "40000.00",
+          "status": "planned",
+          "transaction_id": null,
+          "createdAt": "2026-12-12T05:00:00.000Z",
+          "updatedAt": "2026-12-12T05:00:00.000Z"
+        },
+        {
+          "id_installment": 3,
+          "wish_id": 2,
+          "period_number": 3,
+          "due_date": "2027-01-20",
+          "amount_snapshot": "40000.01",
+          "status": "planned",
+          "transaction_id": null,
+          "createdAt": "2026-12-12T05:00:00.000Z",
+          "updatedAt": "2026-12-12T05:00:00.000Z"
+        }
+      ],
+      "payments": [
+        {
+          "id_wish_payment": 2,
+          "payment_type": "down_payment",
+          "installment_id": null,
+          "amount": "120000.07",
+          "transaction_id": 6,
+          "createdAt": "2026-12-12T05:00:00.000Z"
+        },
+        {
+          "id_wish_payment": 3,
+          "payment_type": "installment",
+          "installment_id": 1,
+          "amount": "40000.00",
+          "transaction_id": 7,
+          "createdAt": "2026-12-12T05:00:00.000Z"
+        }
+      ]
+    },
+    "recurring": [
+      {
+        "id_recurring_cost": 1,
+        "user_id": 2,
+        "category_id": 26,
+        "name": "K21 50000.03",
+        "demo_key": null,
+        "amount": "50000.03",
+        "type": "expense",
+        "execution_mode": "confirmation",
+        "interval": "monthly",
+        "interval_every": 1,
+        "start_date": "2026-12-01",
+        "next_due_date": "2027-01-05",
+        "due_day": 5,
+        "status": "active",
+        "stopped_on": null,
+        "end_date": "2026-12-05",
+        "createdAt": "2026-12-12T05:00:00.000Z",
+        "updatedAt": "2026-12-12T05:00:00.000Z",
+        "deletedAt": null,
+        "category": {
+          "id": 26,
+          "name": "K21 controlled",
+          "icon": null
+        },
+        "occurrences": [
+          {
+            "id_occurrence": 1,
+            "recurring_cost_id": 1,
+            "scheduled_for": "2026-12-05",
+            "due_date": "2026-12-05",
+            "category_id_snapshot": 26,
+            "name_snapshot": "K21 50000.03",
+            "type_snapshot": "expense",
+            "recorded_automatically": false,
+            "amount_snapshot": "50000.03",
+            "status": "paid",
+            "transaction_id": 4,
+            "locked_at": "2026-12-12T05:00:00.000Z",
+            "createdAt": "2026-12-12T05:00:00.000Z",
+            "updatedAt": "2026-12-12T05:00:00.000Z",
+            "snapshot_category": {
+              "name": "K21 controlled"
+            }
+          }
+        ],
+        "schedule_label": "Setiap 1 bulan",
+        "automatic": false
+      },
+      {
+        "id_recurring_cost": 2,
+        "user_id": 2,
+        "category_id": 26,
+        "name": "K21 25000.04",
+        "demo_key": null,
+        "amount": "25000.04",
+        "type": "expense",
+        "execution_mode": "confirmation",
+        "interval": "monthly",
+        "interval_every": 1,
+        "start_date": "2026-12-01",
+        "next_due_date": "2027-01-06",
+        "due_day": 6,
+        "status": "active",
+        "stopped_on": null,
+        "end_date": "2026-12-06",
+        "createdAt": "2026-12-12T05:00:00.000Z",
+        "updatedAt": "2026-12-12T05:00:00.000Z",
+        "deletedAt": null,
+        "category": {
+          "id": 26,
+          "name": "K21 controlled",
+          "icon": null
+        },
+        "occurrences": [
+          {
+            "id_occurrence": 2,
+            "recurring_cost_id": 2,
+            "scheduled_for": "2026-12-06",
+            "due_date": "2026-12-06",
+            "category_id_snapshot": 26,
+            "name_snapshot": "K21 25000.04",
+            "type_snapshot": "expense",
+            "recorded_automatically": false,
+            "amount_snapshot": "25000.04",
+            "status": "planned",
+            "transaction_id": null,
+            "locked_at": null,
+            "createdAt": "2026-12-12T05:00:00.000Z",
+            "updatedAt": "2026-12-12T05:00:00.000Z",
+            "snapshot_category": {
+              "name": "K21 controlled"
+            }
+          }
+        ],
+        "schedule_label": "Setiap 1 bulan",
+        "automatic": false
+      }
+    ]
+  },
+  "status": "passed"
+}

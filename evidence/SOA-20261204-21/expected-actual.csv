@@ -1,0 +1,55 @@
+label,expected,actual,pass
+recurring retry transaction_id,4,4,True
+SQL recurring confirmation COUNT,1,1,True
+SQL recurring confirmation SUM,50000.03,50000.03,True
+installment rounding last,40000.01,40000.01,True
+cashflow income,1000000.10,1000000.10,True
+cashflow expense,385000.18,385000.18,True
+cashflow difference,614999.92,614999.92,True
+cashflow count,7,7,True
+UI dashboard income,1000000.10,1000000.10,True
+UI dashboard expense,385000.18,385000.18,True
+UI dashboard difference,614999.92,614999.92,True
+Budget spent,385000.18,385000.18,True
+Budget remaining,114999.82,114999.82,True
+dashboard Budget spent,385000.18,385000.18,True
+tips income,1000000.10,1000000.10,True
+tips expense,385000.18,385000.18,True
+tips unpaid_commitments,65000.04,65000.04,True
+tips projected_surplus,549999.88,549999.88,True
+ORM/raw rows,7,7,True
+PDF source total,385000.18,385000.18,True
+PDF source count,6,6,True
+cash same-key replay,True,True,True
+protected detail flag,True,True,True
+unchanged total after retries,385000.18,385000.18,True
+rollback actual transaction count,7,7,True
+rollback Wish payment count,0,0,True
+rollback Wish status,planned,planned,True
+Wish archive retains source row,True,True,True
+unpaid with disposable Wish,65001.05,65001.05,True
+archived unpaid Wish no longer projected,65000.04,65000.04,True
+archive creates no expense,7,7,True
+run twice does not post expense,385000.18,385000.18,True
+paid snapshot remains,50000.03,50000.03,True
+history still counted after template changes,385000.18,385000.18,True
+boundary summary 2026-11,0.01,0.01,True
+boundary dashboard 2026-11,0.01,0.01,True
+boundary report 2026-11,0.01,0.01,True
+boundary summary 2026-12,0.02,0.02,True
+boundary dashboard 2026-12,0.02,0.02,True
+boundary report 2026-12,0.02,0.02,True
+boundary summary 2027-01,0.01,0.01,True
+boundary dashboard 2027-01,0.01,0.01,True
+boundary report 2027-01,0.01,0.01,True
+max DECIMAL persisted,9999999999999.99,9999999999999.99,True
+max DECIMAL API,9999999999999.99,9999999999999.99,True
+large aggregate summary,10000000385000.17,10000000385000.17,True
+large aggregate dashboard,10000000385000.17,10000000385000.17,True
+large aggregate Budget,10000000385000.17,10000000385000.17,True
+large aggregate report,10000000385000.17,10000000385000.17,True
+operator debit initial replay flag,False,False,True
+operator debit retry replay flag,True,True,True
+operator debit exact balance,970,970,True
+operator release restores only its reservation,970,970,True
+operator no held tokens,0,0,True

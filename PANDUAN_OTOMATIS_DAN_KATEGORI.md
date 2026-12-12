@@ -1,3 +1,5 @@
+> Pembaruan 12 Desember 2026: alur transaksi berulang otomatis dan akun demo mengikuti [PANDUAN_DEMO.md](PANDUAN_DEMO.md). Keterangan konfirmasi recurring dalam dokumen ini menjelaskan kompatibilitas aturan lama.
+
 # Pembayaran otomatis dan kategori pribadi
 
 Fitur ini sudah terintegrasi dalam ZIP lengkap. Panduan mulai ada di README.md. Tidak ada `.env`, Server Key, session, log pengguna, atau dependency vendor/node_modules yang dikirim dalam paket.

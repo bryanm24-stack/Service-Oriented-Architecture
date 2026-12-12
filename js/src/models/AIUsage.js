@@ -22,6 +22,11 @@ module.exports = sequelize.define('AIUsage', {
   dispatch_started_at: { type: DataTypes.DATE, allowNull: true },
   reservation_expires_at: { type: DataTypes.DATE, allowNull: false },
   completed_at: { type: DataTypes.DATE, allowNull: true },
+  resolved_by: { type: DataTypes.INTEGER, allowNull: true },
+  resolution_action: { type: DataTypes.STRING(16), allowNull: true },
+  resolution_reason: { type: DataTypes.STRING(255), allowNull: true },
+  resolution_reference: { type: DataTypes.STRING(160), allowNull: true },
+  resolved_at: { type: DataTypes.DATE, allowNull: true },
 }, {
   tableName: 'ai_usages', timestamps: true,
   indexes: [

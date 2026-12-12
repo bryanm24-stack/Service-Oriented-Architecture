@@ -160,7 +160,7 @@ const usageList = async ({ userId, limit, offset, status, period, startDate, end
   } else if (startDate || endDate) where.createdAt = jakartaDateRange(startDate, endDate);
   return AIUsage.findAndCountAll({
     where, limit, offset, order: [[sortBy, sort], ['id', sort]],
-    attributes: { exclude: ['prompt_hash', 'response_text', 'idempotency_key'] },
+    attributes: { exclude: ['prompt_hash', 'response_text', 'idempotency_key', 'resolution_reason', 'resolution_reference'] },
     include: [{ model: User, as: 'user', attributes: ['id'], required: true }],
   });
 };
@@ -171,4 +171,36 @@ const ledgerList = async ({ userId, limit, offset, type, startDate, endDate }) =
   return { rows, count };
 };
 
-module.exports = { monthRange, reserve, markDispatched, commitUsage, release, grantPurchase, markNeedsReconciliation, recoverExpiredReservations, walletSummary, usageList, ledgerList, MAX_TOKENS };
+// Explicit operator decision only, after checking provider evidence outside this API.
+// The usage lock and the unique ai:* event keys make repeated decisions idempotent.
+const resolveUsage = ({ usageId, actorId, action, inputTokens, outputTokens, reason, reference }) =>
+  sequelize.transaction(async transaction => {
+    const usage = await AIUsage.findByPk(usageId, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!usage) throw httpError(404, 'Permintaan AI tidak ditemukan');
+    if (usage.resolved_at) {
+      const same = usage.resolution_action === action && usage.resolution_reason === reason && usage.resolution_reference === reference &&
+        (action !== 'debit' || (Number(usage.input_tokens) === inputTokens && Number(usage.output_tokens) === outputTokens));
+      if (!same) throw httpError(409, 'Usage sudah diselesaikan dengan keputusan berbeda');
+      return { id: String(usage.id), status: usage.status, replayed: true };
+    }
+    if (usage.status !== 'needs_reconciliation') throw httpError(409, 'Hanya usage perlu rekonsiliasi yang dapat diselesaikan');
+    const account = await ensureWallet(usage.user_id, transaction);
+    const held = safe(usage.reserved_tokens), currentHeld = safe(account.reserved_tokens), available = safe(account.available_tokens);
+    if (currentHeld < held) throw httpError(409, 'Saldo reservasi tidak konsisten');
+    const actual = action === 'debit' ? safe(safe(inputTokens) + safe(outputTokens)) : 0n;
+    if (actual > available + held) throw httpError(409, 'Saldo belum cukup untuk debit terverifikasi');
+    const next = safe(available + held - actual);
+    await account.update({ available_tokens: String(next), balance: String(next), reserved_tokens: String(currentHeld - held) }, { transaction });
+    const status = action === 'debit' ? 'completed' : 'failed';
+    await usage.update({ status, completed_at: new Date(), resolved_at: new Date(), resolved_by: actorId,
+      resolution_action: action, resolution_reason: reason, resolution_reference: reference,
+      error_code: action === 'release' ? 'MANUAL_PROVIDER_NOT_PROCESSED' : null,
+      ...(action === 'debit' ? { input_tokens: inputTokens, output_tokens: outputTokens, actual_tokens: String(actual),
+        response_text: usage.response_text || 'Pemakaian token telah diverifikasi operator. Jawaban asli tidak tersedia untuk ditampilkan kembali.' } : {}),
+    }, { transaction });
+    if (action === 'debit') await writeLedger({ userId: usage.user_id, eventKey: `ai:${usage.id}:debit`, type: 'debit', amount: actual, wallet: account, reason: 'operator_verified_usage' }, transaction);
+    if (action === 'release' || held > actual) await writeLedger({ userId: usage.user_id, eventKey: `ai:${usage.id}:release`, type: 'release', amount: action === 'release' ? held : held - actual, wallet: account, reason: 'operator_verified_resolution' }, transaction);
+    await TokenLedger.update({ status }, { where: { user_id: usage.user_id, event_key: `ai:${usage.id}:reserve` }, transaction });
+    return { id: String(usage.id), status, replayed: false };
+  });
+module.exports = { resolveUsage, monthRange, reserve, markDispatched, commitUsage, release, grantPurchase, markNeedsReconciliation, recoverExpiredReservations, walletSummary, usageList, ledgerList, MAX_TOKENS };

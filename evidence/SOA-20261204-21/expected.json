@@ -1,0 +1,106 @@
+{
+  "id": "SOA-20261204-21",
+  "policy": {
+    "timezone": "Asia/Jakarta",
+    "actual_period": "2026-12",
+    "commitments": "all unpaid due through period end, including arrears",
+    "budget": "expense in allocated categories only",
+    "storage": "UTC timestamp; DATEONLY kept as business calendar date"
+  },
+  "dataset": [
+    {
+      "name": "Income",
+      "type": "income",
+      "amount": "1000000.10"
+    },
+    {
+      "name": "Manual expense",
+      "type": "expense",
+      "amount": "100000.01"
+    },
+    {
+      "name": "Small decimal",
+      "type": "expense",
+      "amount": "0.02"
+    },
+    {
+      "name": "Recurring paid",
+      "type": "expense",
+      "amount": "50000.03"
+    },
+    {
+      "name": "Recurring unpaid",
+      "type": "commitment",
+      "amount": "25000.04"
+    },
+    {
+      "name": "Cash actual",
+      "type": "expense",
+      "amount": "75000.05"
+    },
+    {
+      "name": "Down payment",
+      "type": "expense",
+      "amount": "120000.07"
+    },
+    {
+      "name": "First installment",
+      "type": "expense",
+      "amount": "40000.00"
+    },
+    {
+      "name": "Unpaid second installment due December",
+      "type": "commitment",
+      "amount": "40000.00"
+    }
+  ],
+  "expected": {
+    "income": "1000000.10",
+    "expense": "385000.18",
+    "difference": "614999.92",
+    "unpaid_commitments": "65000.04",
+    "projected_surplus": "549999.88",
+    "transaction_count": 7,
+    "expense_count": 6,
+    "budget_allocated": "500000.00",
+    "budget_spent": "385000.18",
+    "budget_remaining": "114999.82",
+    "wish_price": "240000.08",
+    "wish_interest_rate": "0.00",
+    "wish_down_payment": "120000.07",
+    "wish_installment_base": "40000.00",
+    "wish_installment_last": "40000.01"
+  },
+  "rounding": {
+    "price": "240000.08",
+    "down_payment": "120000.07",
+    "tenor_months": 3,
+    "installments": [
+      "40000.00",
+      "40000.00",
+      "40000.01"
+    ]
+  },
+  "boundaries": [
+    {
+      "utc": "2026-11-30T16:59:59.000Z",
+      "date": "2026-11-30",
+      "period": "2026-11"
+    },
+    {
+      "utc": "2026-11-30T17:00:00.000Z",
+      "date": "2026-12-01",
+      "period": "2026-12"
+    },
+    {
+      "utc": "2026-12-31T16:59:59.000Z",
+      "date": "2026-12-31",
+      "period": "2026-12"
+    },
+    {
+      "utc": "2026-12-31T17:00:00.000Z",
+      "date": "2027-01-01",
+      "period": "2027-01"
+    }
+  ]
+}
