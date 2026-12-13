@@ -12,8 +12,24 @@
                 <p class="field-error">{{ $message }}</p>
             @enderror
         </div>
-        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password"
+        {{-- <div class="field"><label for="password">Password</label><input id="password" name="password" type="password"
                 autocomplete="current-password" required maxlength="100" @error('password') aria-invalid="true" @enderror>
+            @error('password')
+                <p class="field-error">{{ $message }}</p>
+            @enderror
+        </div> --}}
+
+        <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+                <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="100"
+                    @error('password') aria-invalid="true" @enderror>
+                <button type="button" class="password-toggle" data-password-toggle="#password"
+                    aria-label="Tampilkan password" aria-pressed="false">
+                    <span class="icon-show" aria-hidden="true"><x-icon name="eye" /></span>
+                    <span class="icon-hide" aria-hidden="true" hidden><x-icon name="eye-off" /></span>
+                </button>
+            </div>
             @error('password')
                 <p class="field-error">{{ $message }}</p>
             @enderror

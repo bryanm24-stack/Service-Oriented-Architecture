@@ -18,7 +18,8 @@
 
 <body class="auth-page">
     <main class="auth-shell">
-        <section class="auth-intro"><a class="brand" href="{{ route('login') }}"><span class="brand-mark"><x-icon
+        <section class="auth-intro"><a class="brand" href="{{ route('login') }}">
+            <span class="brand-mark"><x-icon
                         name="wallet" /></span><span>ProjectSOA<small>Keuangan pribadi</small></span></a>
             <div>
                 <p class="eyebrow">Mulai lebih teratur</p>
