@@ -15,7 +15,7 @@
                     <div class="field"><label for="profile-name">Nama tampilan</label><input id="profile-name" name="name" value="{{ old('name',$user['name']) }}" required maxlength="255" autocomplete="name" @error('name') aria-invalid="true" @enderror>@error('name')<p class="field-error">{{ $message }}</p>@enderror</div>
                     <div class="field"><label for="profile-email">Email akun</label><input id="profile-email" type="email" value="{{ $user['email'] }}" readonly autocomplete="username"><p class="field-help">Alamat email digunakan untuk masuk ke akun.</p></div>
                     <fieldset class="appearance-field"><legend>Tampilan</legend><p>Pratinjau langsung. Simpan perubahan untuk menerapkan pilihan pada akun.</p><div class="appearance-options">
-                        @foreach(['light'=>['Terang','sun'],'dark'=>['Malam','moon'],'system'=>['Ikuti perangkat','monitor']] as $value=>$option)
+                        @foreach(['light'=>['Siang','sun'],'dark'=>['Malam','moon'],'system'=>['Ikuti perangkat','monitor']] as $value=>$option)
                         <label class="appearance-choice"><input type="radio" name="theme" value="{{ $value }}" @checked(old('theme',$user['theme'] ?? 'system')===$value) data-theme-choice required><span class="appearance-icon"><x-icon :name="$option[1]" /></span><span>{{ $option[0] }}</span></label>
                         @endforeach
                     </div></fieldset>

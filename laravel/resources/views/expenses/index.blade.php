@@ -6,13 +6,22 @@
             <p class="eyebrow">Catatan keuangan</p>
             <h1>Transaksi</h1>
             <p class="subtitle">Pemasukan dan pengeluaran, tersusun dalam satu tempat.</p>
-        </div><a class="button" href="{{ route('expenses.create') }}"><x-icon name="plus" />Tambah transaksi</a>
+        </div>
+        <div class="">
+        <a class="button" href="{{ route('expenses.create') }}"><x-icon name="plus" />Tambah transaksi</a>
+        <a class="button" href="{{ route('expenses.create') }}"><x-icon name="document" />Rekap PDF</a>
+        </div>
     </div>
     @include('partials.cash-flow')
     <section class="panel">
         <form class="transaction-filters" method="get" action="{{ route('expenses.index') }}">
-            <div class="field"><label for="search">Cari catatan</label><input id="search" name="search"
-                    value="{{ $filters['search'] ?? '' }}" maxlength="255" placeholder="Contoh: makan siang"></div>
+            {{-- <div class="field"><label for="search">Cari catatan</label><input id="search" name="search"
+                    value="{{ $filters['search'] ?? '' }}" maxlength="255" placeholder="Contoh: makan siang"></div> --}}
+
+            <div class="field field-search">
+                <label for="search">Cari catatan</label>
+                <input id="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="255" placeholder="Contoh: makan siang">
+            </div>
             <div class="field"><label for="type">Jenis transaksi</label><select id="type" name="type">
                     <option value="">Semua jenis</option>
                     <option value="income" @selected(($filters['type'] ?? '') === 'income')>Pemasukan</option>
@@ -25,10 +34,13 @@
                     @endforeach
                 </select>
             </div>
-            <div class="field"><label for="start_date">Dari tanggal</label><input type="date" name="start_date"
+            <div class="field">
+                <label for="start_date">Dari tanggal</label><input type="date" name="start_date"
                     id="start_date"
                     value="{{ $filters['start_date'] ?? (isset($filters['period']) ? $filters['period'] . '-01' : '') }}"></div>
-            <div class="field"><label for="end_date">Sampai tanggal</label><input type="date" name="end_date"
+            <div class="field">
+                <label for="end_date">Sampai tanggal</label>
+                <input type="date" name="end_date"
                     id="end_date"
                     value="{{ $filters['end_date'] ??(isset($filters['period'])? \Carbon\CarbonImmutable::parse($filters['period'] . '-01')->endOfMonth()->format('Y-m-d'): '') }}">
             </div>
@@ -36,10 +48,23 @@
                     <option value="createdAt" @selected(($filters['sort_by'] ?? 'createdAt') === 'createdAt')>Tanggal</option>
                     <option value="nominal" @selected(($filters['sort_by'] ?? '') === 'nominal')>Nominal</option>
                 </select></div>
-            <div class="field"><label for="sort">Urutan</label><select id="sort" name="sort">
-                    <option value="desc" @selected(($filters['sort'] ?? 'desc') === 'desc')>Menurun / terbaru</option>
-                    <option value="asc" @selected(($filters['sort'] ?? '') === 'asc')>Menaik / terlama</option>
-                </select></div>
+            {{-- <div class="field"><label for="sort">Urutan</label><select id="sort" name="sort">
+                    <option value="desc" @selected(($filters['sort'] ?? 'desc') === 'desc')>Paling besar / terbaru</option>
+                    <option value="asc" @selected(($filters['sort'] ?? '') === 'asc')>Paling kecil / terlama</option>
+                </select>
+            </div> --}}
+            @php $isNominal = ($filters['sort_by'] ?? 'createdAt') === 'nominal'; @endphp
+            <div class="field">
+                <label for="sort">Urutan</label>
+                <select id="sort" name="sort">
+                    <option value="desc" @selected(($filters['sort'] ?? 'desc') === 'desc')>
+                        {{ $isNominal ? 'Paling besar' : 'Terbaru' }}
+                    </option>
+                    <option value="asc" @selected(($filters['sort'] ?? '') === 'asc')>
+                        {{ $isNominal ? 'Paling kecil' : 'Terlama' }}
+                    </option>
+                </select>
+            </div>
             <div class="filter-actions"><button class="button secondary" type="submit"><x-icon
                         name="filter" />Terapkan</button><a class="text-link"
                     href="{{ route('expenses.index') }}">Reset</a></div>
@@ -63,4 +88,23 @@
             </div>
         @endif
     </section>
+        <script>
+            const sortBySelect = document.getElementById('sort_by');
+            const sortSelect = document.getElementById('sort');
+
+            function syncSortLabels() {
+                if (!sortBySelect || !sortSelect) return;
+                const isNominal = sortBySelect.value === 'nominal';
+                const descOption = sortSelect.querySelector('option[value="desc"]');
+                const ascOption = sortSelect.querySelector('option[value="asc"]');
+
+                if (descOption) descOption.textContent = isNominal ? 'Paling besar' : 'Terbaru';
+                if (ascOption) ascOption.textContent = isNominal ? 'Paling kecil' : 'Terlama';
+            }
+
+            if (sortBySelect) {
+                sortBySelect.addEventListener('change', syncSortLabels);
+                syncSortLabels();
+            }
+        </script>
 @endsection

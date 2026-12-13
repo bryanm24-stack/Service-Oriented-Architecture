@@ -1721,6 +1721,43 @@ select:disabled {
 }
 
 
+/* Filtering */
+.transaction-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+
+/* Cari catatan mengambil 2 kolom pertama di baris 1 */
+.transaction-filters .field-search {
+    grid-column: span 2;
+}
+
+/* Tombol Terapkan & Reset di baris 3 rata kanan */
+.transaction-filters .filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.25rem;
+}
+
+@media (max-width: 768px) {
+    .transaction-filters {
+        grid-template-columns: 1fr;
+    }
+    .transaction-filters .field-search {
+        grid-column: span 1;
+    }
+    .transaction-filters .filter-actions {
+        justify-content: stretch;
+    }
+}
+
+/* End */
+
 @media (max-width: 900px) {
     .auth-page {
         padding: 20px;

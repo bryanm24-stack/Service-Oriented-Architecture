@@ -131,6 +131,8 @@
         <p class="muted small">Pemasangan memerlukan HTTPS, atau localhost saat pengembangan.</p><button
             type="button" class="button full" data-close-dialog>Mengerti</button>
     </dialog>
+
+    @stack('scripts')
 </body>
 
 </html>
