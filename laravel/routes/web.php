@@ -71,8 +71,21 @@ Route::middleware(EnsureApiAuthenticated::class)->group(function () {
     Route::post('/app/ai-subscription', [TokenController::class, 'subscribe'])->middleware('throttle:10,1')->name('ai-subscription.store');
     Route::post('/app/ai-subscription/cancel', [TokenController::class, 'cancelSubscription'])->middleware('throttle:10,1')->name('ai-subscription.cancel');
     Route::get('/app/token-wallet', [AiController::class, 'wallet'])->name('tokens.wallet');
-    Route::get('/app/ai-analysis', [AiController::class, 'analysis'])->name('ai.analysis');
-    Route::post('/app/ai-analysis', [AiController::class, 'analyze'])->middleware('throttle:8,1')->name('ai.analyze');
+    
+    Route::get('/app/ai-analysis', [AiController::class, 'analysis'])
+        ->name('ai.analysis');
+
+    Route::post('/app/ai-analysis/new', [AiController::class, 'newChat'])
+        ->name('ai.new-chat');
+
+    Route::post('/app/ai-analysis', [AiController::class, 'analyze'])
+        ->middleware('throttle:8,1')
+        ->name('ai.analyze');
+
+    Route::delete('/app/ai-analysis/{chat}', [AiController::class, 'deleteChat'])
+        ->whereUuid('chat')
+        ->name('ai.delete-chat');
+
     Route::post('/app/token-bundles/{id}/new-order', [TokenController::class, 'newOrder'])->whereNumber('id')->name('tokens.new-order');
     Route::get('/app/token-purchases/updates', [TokenController::class, 'updates'])->name('token-purchases.updates');
     Route::get('/app/token-purchases', [TokenController::class, 'purchases'])->name('token-purchases.index');
