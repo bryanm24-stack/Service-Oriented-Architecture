@@ -214,15 +214,63 @@ test('Snap checkout uses app host for sandbox/production and preserves order sna
                 assert.equal(payload.transaction_details.gross_amount, 25000);
                 assert.equal(payload.callbacks.finish, process.env.MIDTRANS_FINISH_URL+'/SOA-test-order');
                 assert.equal(config.headers.Authorization, 'Basic ' + Buffer.from(process.env.MIDTRANS_SERVER_KEY + ':').toString('base64'));
+                if (payload.recurring) {
+                    assert.deepEqual(payload.enabled_payments, ['credit_card']);
+                    assert.deepEqual(payload.recurring, { required: true, interval_unit: 'month' });
+                }
                 return { status: 201, data: { token: 'test-snap-token', redirect_url: host + '/snap/v4/redirection/test-snap-token' }, config };
             };
             const checkout = await createSnapTransaction({ purchase: {order_id:'SOA-test-order',price_idr_snapshot:'25000.00',token_bundle_id:1,bundle_name_snapshot:'Paket uji'},user:{name:'Fixture',email:'fixture@example.com'} });
             assert.equal(checkout.token, 'test-snap-token');
             assert.equal(checkout.provider_transaction_status, 'pending');
+            const subscriptionCheckout = await createSnapTransaction({
+                purchase: {order_id:'SOA-test-order',price_idr_snapshot:'25000.00',token_bundle_id:1,bundle_name_snapshot:'Paket uji'},
+                user:{name:'Fixture',email:'fixture@example.com'}, subscription:true,
+            });
+            assert.equal(subscriptionCheckout.token, 'test-snap-token');
             assert.equal(getProviderConfig().baseUrl, environment === 'sandbox' ? 'https://api.sandbox.midtrans.com' : 'https://api.midtrans.com');
         }
     } finally {
         axios.defaults.adapter = originalAdapter;
         names.forEach((name, index) => previous[index] === undefined ? delete process.env[name] : process.env[name] = previous[index]);
     }
+});
+
+test('Midtrans recurring: subscription creation, metadata validation and cancel use Core API', async () => {
+    const { createRecurringSubscription, getRecurringSubscription, cancelRecurringSubscription } = require('../src/services/midtrans');
+    let requestBody;
+    await withProvider(async config => {
+        assert.equal(new URL(config.url).origin, 'https://api.sandbox.midtrans.com');
+        assert.equal(config.headers.Authorization, 'Basic ' + Buffer.from(process.env.MIDTRANS_SERVER_KEY + ':').toString('base64'));
+        if (config.method === 'post' && config.url.endsWith('/v1/subscriptions')) {
+            requestBody = JSON.parse(config.data);
+            assert.equal(config.headers['Idempotency-Key'], 'SOA-subscription-test');
+            return { status: 201, data: {
+                id: 'provider-subscription-id', name: requestBody.name, amount: requestBody.amount,
+                currency: 'IDR', status: 'active', schedule: { next_execution_at: '2099-01-15T00:00:00Z' },
+            }, config };
+        }
+        if (config.method === 'get') {
+            assert.equal(config.url.endsWith('/v1/subscriptions/provider-subscription-id'), true);
+            return { status: 200, data: {
+                id: 'provider-subscription-id', name: 'SOA-subscription-test', amount: '14000',
+                currency: 'IDR', status: 'active', schedule: { next_execution_at: '2099-01-15T00:00:00Z' },
+                metadata: { soa_subscription: 'SOA-subscription-test' },
+            }, config };
+        }
+        assert.equal(config.url.endsWith('/v1/subscriptions/provider-subscription-id/cancel'), true);
+        assert.deepEqual(JSON.parse(config.data), {});
+        return { status: 200, data: { status_message: 'Subscription is updated.' }, config };
+    }, async () => {
+        const created = await createRecurringSubscription({
+            name: 'SOA-subscription-test', amount: '14000', token: 'test-saved-token',
+            user: { name: 'Test User', email: 'test@example.com' }, startTime: '2098-12-15 00:00:00 +0700',
+        });
+        assert.equal(created.id, 'provider-subscription-id');
+        assert.equal(requestBody.payment_type, 'credit_card');
+        assert.equal(requestBody.schedule.interval_unit, 'month');
+        assert.equal(requestBody.metadata.soa_subscription, 'SOA-subscription-test');
+        assert.equal((await getRecurringSubscription(created.id)).metadata.soa_subscription, created.name);
+        assert.equal(await cancelRecurringSubscription(created.id), true);
+    });
 });

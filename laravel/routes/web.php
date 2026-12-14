@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminCategoryController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminTokenBundleController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\AuthController;
@@ -67,6 +68,8 @@ Route::middleware(EnsureApiAuthenticated::class)->group(function () {
     Route::post('/kategori', [CategoryController::class, 'store'])->middleware('throttle:20,1')->name('categories.store');
     Route::get('/aplikasi', AppController::class)->name('application');
     Route::get('/app/token-bundles', [TokenController::class, 'index'])->name('tokens.index');
+    Route::post('/app/ai-subscription', [TokenController::class, 'subscribe'])->middleware('throttle:10,1')->name('ai-subscription.store');
+    Route::post('/app/ai-subscription/cancel', [TokenController::class, 'cancelSubscription'])->middleware('throttle:10,1')->name('ai-subscription.cancel');
     Route::get('/app/token-wallet', [AiController::class, 'wallet'])->name('tokens.wallet');
     Route::get('/app/ai-analysis', [AiController::class, 'analysis'])->name('ai.analysis');
     Route::post('/app/ai-analysis', [AiController::class, 'analyze'])->middleware('throttle:8,1')->name('ai.analyze');
@@ -80,6 +83,8 @@ Route::middleware(EnsureApiAuthenticated::class)->group(function () {
     Route::post('/app/token-purchases/{orderId}/status', [TokenController::class, 'autoStatus'])->middleware('throttle:30,1')->where('orderId', 'SOA-[0-9a-f-]{36}')->name('token-purchases.status');
     Route::post('/app/token-purchases/{orderId}/sync', [TokenController::class, 'syncPayment'])->where('orderId', 'SOA-[0-9a-f-]{36}')->name('token-purchases.sync');
     Route::middleware(EnsureAdministrator::class)->prefix('app/admin')->name('admin.')->where(['id' => '[0-9]+'])->group(function () {
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::patch('/users/{id}/ban', [AdminUserController::class, 'ban'])->name('users.ban');
         Route::resource('token-bundles', AdminTokenBundleController::class)->except('show')->parameters(['token-bundles' => 'id'])->names('bundles');
         Route::resource('categories', AdminCategoryController::class)->except('show')->parameters(['categories' => 'id']);
     });

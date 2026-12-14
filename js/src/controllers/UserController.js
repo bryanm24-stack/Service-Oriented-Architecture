@@ -16,6 +16,7 @@ const publicUser = (user) => {
   const data = user.toJSON();
 
   delete data.password;
+  delete data.banned_by;
 
   return data;
 };

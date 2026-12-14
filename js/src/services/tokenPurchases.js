@@ -12,6 +12,7 @@ const location = (purchase) => '/api/v1/token-purchases/' + purchase.order_id;
 const present = (row) => {
   const data = typeof row.toJSON === 'function' ? row.toJSON() : { ...row };
   delete data.idempotency_key;
+  delete data.provider_response;
   return {
     ...data,
     payment_environment: require('./paymentPolicy').paymentEnvironment(),

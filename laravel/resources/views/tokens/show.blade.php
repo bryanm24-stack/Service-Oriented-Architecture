@@ -12,6 +12,9 @@
         <div><dt>Total harga IDR</dt><dd>{{ \App\Support\Money::rupiah(\App\Support\Money::cents($purchase['price_idr_snapshot'])) }}</dd></div>
         <div><dt>Status</dt><dd><x-status-badge :status="$purchase['status']" /></dd></div>
     </dl>
+    @if(($purchase['purchase_type'] ?? 'one_time') === 'subscription')
+        <p class="muted small">Pembayaran ini adalah periode pertama subscription bulanan. Perpanjangan otomatis hanya aktif setelah Midtrans menerima penautan kartu.</p>
+    @endif
     @if(!empty($purchase['bundle']['deletedAt']))<p class="muted small">Paket asal sudah diarsipkan. Detail order ini tetap tersimpan.</p>@endif
 </section>
 <section class="panel"><span class="stat-icon"><x-icon name="shield" /></span><h2 class="catalog-section-title">Status pembayaran</h2>
@@ -25,7 +28,9 @@
     <a class="button secondary full checkout-link" href="{{ route('token-purchases.checkout', $purchase['order_id']) }}">Status checkout <x-icon name="arrow" /></a>
 </section>
 </div>
-@if(!empty($purchase['bundle']['is_active']) && empty($purchase['bundle']['deletedAt']))
+@if(($purchase['purchase_type'] ?? 'one_time') === 'subscription')
+    <a class="button secondary" href="{{ route('tokens.index') }}">Kelola langganan</a>
+@elseif(!empty($purchase['bundle']['is_active']) && empty($purchase['bundle']['deletedAt']))
 <form method="post" action="{{ route('tokens.new-order', $purchase['token_bundle_id']) }}" class="repeat-order">
     @csrf
     <p class="muted small">Ingin membuat order terpisah? Harga order baru mengikuti katalog saat ini.</p>

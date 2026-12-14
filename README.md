@@ -11,7 +11,8 @@ Versi 13 Desember 2026, disiapkan untuk milestone **SOA-20261214-29** pada 14 De
 | Transaksi berulang | Aturan otomatis pemasukan/pengeluaran; interval kustom; edit, jeda, lanjutkan, arsip, dan histori |
 | Wish & cicilan | Rencana cash/cicilan, tenor bulan/tahun, DP, pembayaran aktual, dan sisa pembayaran |
 | Kategori | Kategori bersama dan kategori pribadi per akun |
-| AI & Token | Analisis melalui provider, kuota, pemakaian, pembelian paket dan status pembayaran |
+| AI & Token | Analisis melalui provider, kuota, pemakaian, pembelian paket sekali bayar, dan subscription bulanan |
+| Administrator → Kelola pengguna | Cari nama atau email, lihat status akun dan langganan AI terakhir, blokir atau buka blokir pengguna |
 | Pengaturan akun | Nama tampilan, mode terang/malam/ikuti perangkat, dan ganti password |
 
 **Tips keuangan gratis, Anggaran, serta Rekening & target telah dihapus.** Menu, halaman aktif, demo seed, dan API fungsionalnya tidak lagi tersedia. URL lama merespons **410 Gone** setelah autentikasi. Tabel lama tetap disimpan untuk menjaga data dan migrasi; tabel tersebut tidak lagi menjadi sumber perhitungan dashboard.
@@ -40,9 +41,22 @@ Versi 13 Desember 2026, disiapkan untuk milestone **SOA-20261214-29** pada 14 De
 | --- | --- |
 | `js/.env` | `NODE_ENV=development`, koneksi `DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD`, `PORT=3001`, `HOST=127.0.0.1`, `JWT_ACCESS_SECRET` dari `npm run auth:keys` |
 | `laravel/.env` | `APP_ENV=local`, `APP_KEY` dari `php artisan key:generate`, `SESSION_DRIVER=file`, `CACHE_STORE=file`, `SOA_API_BASE_URL=http://127.0.0.1:3001/api/v1` |
-| Provider opsional | Isi key AI/Midtrans hanya jika hendak menguji provider; mode pembayaran tetap sandbox untuk pengembangan. Kunci backend tidak ditempatkan pada JavaScript browser |
+| Provider opsional | Isi key AI/Midtrans hanya jika hendak menguji provider; mode pembayaran tetap sandbox untuk pengembangan. Subscription otomatis memerlukan fitur Midtrans Recurring/One Click, kartu kredit, endpoint HTTPS publik, dan URL notifikasi recurring di Dashboard. Kunci backend tidak ditempatkan pada JavaScript browser |
+
+Panduan setup dan batasan subscription kuota AI: [docs/AI_SUBSCRIPTION.md](docs/AI_SUBSCRIPTION.md).
 
 Jalankan `npm run db:migrate` dari `js` setelah mengganti source, termasuk bila tetap memakai database Automatic v2. Migrasi menambah `users.theme` dengan default `system`. Data, password, dan riwayat transaksi lama dipertahankan. Setelah mengubah konfigurasi Laravel jalankan `php artisan optimize:clear` dari `laravel`, lalu restart server.
+
+## Kontrol akses admin
+
+Setelah memperbarui kode, jalankan `RUN_SOA.bat --setup` untuk instalasi lokal Sandbox, atau jalankan `npm run db:migrate` dari `js` lalu restart aplikasi. Migrasi menambahkan `users.banned_at` dan `users.banned_by`. Jika diperlukan, daftarkan akun dahulu lalu gunakan `npm run user:admin -- email-akun` dari `js` dengan alamat akun tepercaya.
+
+Buka **Administrator → Kelola pengguna**. Cari akun, periksa status langganan, lalu pilih **Blokir** atau **Buka blokir** dan konfirmasi. Pemblokiran mencabut semua sesi. Pengguna harus masuk ulang setelah blokir dibuka. Admin lain dan akun sendiri dilindungi. Riwayat dan saldo dipertahankan.
+
+**Tagihan otomatis tetap dapat berjalan selama akun diblokir.** Periksa langganan aktif di Midtrans sebelum memblokir. Pengguna yang sudah diblokir membutuhkan bantuan operator untuk menghentikan tagihan.
+
+- `GET /api/v1/admin/users?status=all&search=&limit=15&offset=0` menampilkan pengguna dan langganan terakhir. Filter status akun menerima `active`, `banned` atau `all`.
+- `PATCH /api/v1/admin/users/:id/ban` menerima `{"banned":true}` atau `{"banned":false}`. Kedua endpoint memerlukan JWT admin. Login dengan kredensial benar saat diblokir menghasilkan HTTP 403 dan `ACCOUNT_BANNED`.
 
 ## Akun demo
 

@@ -35,6 +35,9 @@ test('AI wallet models: relasi owner/wallet/ledger dan unique idempotency sesuai
   assert.equal(db.TokenWallet.associations.ledger.target, db.TokenLedger);
   assert.equal(db.User.associations.ai_usages.target, db.AIUsage);
   assert.equal(db.AIUsage.associations.user.target, db.User);
+  assert.equal(db.User.associations.ai_subscriptions.target, db.AISubscription);
+  assert.equal(db.AISubscription.associations.grants.target, db.AISubscriptionGrant);
+  assert.equal(db.TokenLedger.rawAttributes.entry_type.type.values.includes('expire'), true);
   assert.equal(db.TokenWallet.rawAttributes.user_id.primaryKey, true);
   assert.equal(db.TokenLedger.options.paranoid, false);
   assert(db.AIUsage.options.indexes.some((index) => index.unique && index.fields.join(',') === 'user_id,idempotency_key'));
@@ -125,6 +128,45 @@ test('AI wallet MySQL: credit, reserve, commit, release, rollback, idempotency d
     const recovered = await service.walletSummary(user.id);
     assert.equal(recovered.available_tokens, '770');
     assert.equal(recovered.reserved_tokens, '130');
+
+    const subscription = await db.AISubscription.create({
+      user_id: user.id, token_bundle_id: bundle.id, idempotency_key: 'wallet-subscription-001',
+      name: 'SOA-wallet-subscription', first_order_id: 'SOA-' + crypto.randomUUID(),
+      status: 'active', bundle_name_snapshot: 'Monthly test', price_idr_snapshot: '1000.00',
+      token_quota_snapshot: 100,
+    });
+    const expiry = new Date(Date.now() + 60000);
+    await service.grantSubscriptionTokens({
+      userId: user.id, subscriptionId: subscription.id,
+      eventKey: `subscription-initial:${subscription.id}`, amount: 100, expiresAt: expiry,
+    });
+    const monthlyUsage = await service.reserve({
+      userId: user.id, idempotencyKey: 'monthly-reservation-001',
+      promptHash: 'e'.repeat(64), reserveTokens: 50, provider: 'test', model: 'test',
+    });
+    assert.equal(String(monthlyUsage.usage.subscription_reserved_tokens), '50');
+    let grant = await db.AISubscriptionGrant.findOne({ where: { subscription_id: subscription.id } });
+    assert.equal(String(grant.remaining_tokens), '50');
+    await service.commitUsage({
+      usageId: monthlyUsage.usage.id, userId: user.id,
+      inputTokens: 10, outputTokens: 10, providerTotal: 20, responseText: 'monthly result',
+    });
+    grant = await grant.reload();
+    assert.equal(String(grant.remaining_tokens), '80');
+    assert.equal((await service.walletSummary(user.id)).available_tokens, '850');
+
+    const expiringUsage = await service.reserve({
+      userId: user.id, idempotencyKey: 'monthly-expiry-001',
+      promptHash: 'f'.repeat(64), reserveTokens: 30, provider: 'test', model: 'test',
+    });
+    await grant.update({ expires_at: new Date(Date.now() - 1000) });
+    assert.equal((await service.walletSummary(user.id)).available_tokens, '770');
+    assert.equal((await service.release({ usageId: expiringUsage.usage.id, userId: user.id })).released, true);
+    grant = await grant.reload();
+    assert.equal(String(grant.remaining_tokens), '0');
+    assert(grant.expired_at);
+    assert.equal((await service.walletSummary(user.id)).available_tokens, '770');
+    assert.equal(await db.TokenLedger.count({ where: { entry_type: 'expire', user_id: user.id } }), 2);
   } finally {
     await db.sequelize.close();
     await connection.query('DROP DATABASE IF EXISTS ' + mysql.escapeId(name));

@@ -174,7 +174,7 @@ const usages = async (req, res) => {
   });
 };
 const ledger = async (req, res) => {
-  const schema = Joi.object({ limit: Joi.number().integer().min(1).max(50).default(10), offset: Joi.number().integer().min(0).max(1000000).default(0), type: Joi.string().valid('credit','debit','reserve','release'), start_date: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/), end_date: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/) }).unknown(false);
+  const schema = Joi.object({ limit: Joi.number().integer().min(1).max(50).default(10), offset: Joi.number().integer().min(0).max(1000000).default(0), type: Joi.string().valid('credit','debit','reserve','release','expire'), start_date: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/), end_date: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/) }).unknown(false);
   const filters = parse(schema, req.query);
   const { rows, count } = await wallet.ledgerList({ userId: req.user.id, limit: filters.limit, offset: filters.offset, type: filters.type, startDate: filters.start_date, endDate: filters.end_date });
   res.json({ data: rows, meta: { total: count, limit: filters.limit, offset: filters.offset } });

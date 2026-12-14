@@ -6,7 +6,11 @@
 <section class="panel checkout-panel">
     <span class="empty-icon"><x-icon name="shield" /></span>
     <p class="eyebrow">Pembelian token</p><h1>Checkout pembayaran</h1>
-    <p class="muted">Status pembayaran diperiksa otomatis. Kuota bertambah setelah verifikasi resmi Midtrans.</p>
+    <p class="muted">Status pembayaran diperiksa otomatis. Kuota bertambah setelah verifikasi resmi Midtrans.
+        @if(($checkout['purchase']['purchase_type'] ?? 'one_time') === 'subscription')
+            Ini pembayaran pertama subscription. Checkout subscription menggunakan kartu kredit yang didukung recurring.
+        @endif
+    </p>
     <div class="checkout-recap"><strong>{{ $checkout['purchase']['bundle_name_snapshot'] }}</strong>
         <p>{{ number_format($checkout['purchase']['token_quota_snapshot'], 0, ',', '.') }} token · {{ \App\Support\Money::rupiah(\App\Support\Money::cents($checkout['purchase']['price_idr_snapshot'])) }}</p>
         <x-status-badge :status="$checkout['purchase']['status']" />

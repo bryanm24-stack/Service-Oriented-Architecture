@@ -1,5 +1,6 @@
 const { Op, QueryTypes } = require('sequelize');
-const { TokenWallet, RecurringOccurrence, RecurringCost, sequelize } = require('../models');
+const { walletSummary } = require('../services/tokenWallet');
+const { RecurringOccurrence, RecurringCost, sequelize } = require('../models');
 const { plan } = require('../services/transactionQuery');
 const { toCents, fromCents } = require('../utils/money');
 const httpError = require('../utils/httpError');
@@ -57,7 +58,7 @@ async function dashboard(req, res) {
          GROUP BY day_key, t.type, t.id_category, c.name ORDER BY day_key`,
       { replacements, type: QueryTypes.SELECT },
     ),
-    TokenWallet.findByPk(userId, { attributes: ['available_tokens', 'reserved_tokens'] }),
+    walletSummary(userId),
     RecurringOccurrence.findAll({
       where: {
         transaction_id: null, status: { [Op.in]: ['planned', 'locked'] },

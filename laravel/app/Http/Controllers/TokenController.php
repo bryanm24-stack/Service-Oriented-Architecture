@@ -26,9 +26,18 @@ final class TokenController extends Controller
         $keys = array_slice($keys, -120, null, true);
         $request->session()->put('token_order_keys', $keys);
 
+        $subscriptionKeys = $request->session()->get('ai_subscription_keys', []);
+        foreach ($response['data'] as $bundle) {
+            $subscriptionKeys[$bundle['id']] = $subscriptionKeys[$bundle['id']] ?? (string) Str::uuid();
+        }
+        $subscriptionKeys = array_slice($subscriptionKeys, -120, null, true);
+        $request->session()->put('ai_subscription_keys', $subscriptionKeys);
+
         return view('tokens.index', [
             'bundles' => new LengthAwarePaginator($response['data'], $response['meta']['total'], 12, $page, ['path' => route('tokens.index')]),
             'keys' => $keys,
+            'subscriptionKeys' => $subscriptionKeys,
+            'subscription' => $api->subscription(),
             'paymentEnvironment' => $response['meta']['payment_environment'] ?? 'unconfigured',
         ]);
     }
@@ -64,6 +73,35 @@ final class TokenController extends Controller
             'paymentEnvironment' => $response['data'][0]['payment_environment'] ?? 'unconfigured',
             'purchases' => new LengthAwarePaginator($response['data'], $response['meta']['total'], 12, $page, ['path' => route('token-purchases.index'), 'query' => $request->except('page')]),
         ]);
+    }
+
+    public function subscribe(Request $request, TokenApi $api)
+    {
+        $values = $request->validate([
+            'token_bundle_id' => ['required', 'integer', 'min:1', 'max:2147483647'],
+            'idempotency_key' => ['required', 'uuid'],
+        ]);
+        foreach (array_diff(array_keys($request->all()), ['_token', 'token_bundle_id', 'idempotency_key']) as $field) {
+            throw ValidationException::withMessages([$field => 'Harga, kuota, pemilik dan status ditentukan oleh server.']);
+        }
+        $stored = $request->session()->get('ai_subscription_keys.'.$values['token_bundle_id']);
+        abort_unless(is_string($stored) && hash_equals($stored, $values['idempotency_key']), 419, 'Muat ulang katalog paket.');
+        $result = $api->createSubscription((int) $values['token_bundle_id'], $values['idempotency_key']);
+        $request->session()->put('ai_subscription_keys.'.$values['token_bundle_id'], (string) Str::uuid());
+        return to_route('token-purchases.show', $result['purchase']['order_id'])
+            ->with('success', 'Order bulanan dibuat. Perpanjangan aktif setelah Midtrans mengonfirmasi penautan kartu.');
+    }
+
+    public function cancelSubscription(Request $request, TokenApi $api)
+    {
+        $values = $request->validate(['pending_order_id' => ['sometimes', 'required', 'string', 'regex:/^SOA-[0-9a-f-]{36}$/']]);
+        $api->cancelSubscription($values['pending_order_id'] ?? null);
+        if (isset($values['pending_order_id'])) {
+            return to_route('tokens.index')->with('success', 'Order awal dibatalkan. Anda dapat memilih paket lain.');
+        }
+
+        return to_route('tokens.index')
+            ->with('success', 'Perpanjangan otomatis dibatalkan. Kuota yang sudah diberikan tetap berlaku sampai akhir periode.');
     }
 
     public function autoStatus(string $orderId, TokenApi $api)

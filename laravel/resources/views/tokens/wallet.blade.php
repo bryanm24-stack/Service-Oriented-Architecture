@@ -10,6 +10,15 @@
     <article class="panel wallet-stat"><span class="small-label">Saldo ditahan</span><strong>{{ number_format((int) $wallet['reserved_tokens'], 0, ',', '.') }}</strong><span class="muted small">token untuk permintaan yang masih diproses atau diperiksa</span></article>
     <article class="panel wallet-stat"><span class="small-label">Total kuota</span><strong>{{ number_format((int) $wallet['total_tokens'], 0, ',', '.') }}</strong><span class="muted small">tersedia + ditahan</span></article>
 </div>
+@if($subscription)
+<section class="panel wallet-section">
+    <div class="section-heading"><div><p class="eyebrow">Subscription AI</p><h2>{{ $subscription['name'] }}</h2>
+        <p class="muted small">{{ number_format($subscription['monthly_tokens'], 0, ',', '.') }} token/bulan · {{ \App\Support\Money::rupiah(\App\Support\Money::cents($subscription['price_idr'])) }}/bulan</p></div>
+        <x-status-badge :status="$subscription['status']" /></div>
+    @if($subscription['period_ends_at'])<p class="muted small">Periode berakhir {{ \Illuminate\Support\Carbon::parse($subscription['period_ends_at'])->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB.</p>@endif
+    <a class="text-link" href="{{ route('tokens.index') }}">Kelola subscription <x-icon name="arrow" /></a>
+</section>
+@endif
 @if((int) $wallet['available_tokens'] === 0)
     <div class="catalog-notice"><x-icon name="info" /><div><strong>Saldo tersedia sedang nol</strong><p>Tambahkan kuota melalui katalog paket. Token yang sedang ditahan belum dapat digunakan untuk permintaan baru.</p><a class="text-link" href="{{ route('tokens.index') }}">Lihat katalog Beli Token <x-icon name="arrow" /></a></div></div>
 @endif
@@ -34,7 +43,7 @@
     <div class="section-heading"><div><h2>Riwayat kredit dan debit</h2><p class="muted small">{{ !empty($filters['start_date']) || !empty($filters['end_date']) ? 'Rentang tanggal khusus' : $period }} · Waktu pencatatan dalam WIB.</p></div></div>
     <form method="get" action="{{ route('tokens.wallet') }}" class="filter-bar">
         <input type="hidden" name="period" value="{{ $period }}">
-        <label><span class="small-label">Jenis aktivitas</span><select name="type"><option value="">Semua aktivitas</option><option value="credit" @selected(($filters['type'] ?? '') === 'credit')>Token dibeli</option><option value="debit" @selected(($filters['type'] ?? '') === 'debit')>Token digunakan</option><option value="reserve" @selected(($filters['type'] ?? '') === 'reserve')>Token ditahan</option><option value="release" @selected(($filters['type'] ?? '') === 'release')>Reservasi dikembalikan</option></select></label>
+        <label><span class="small-label">Jenis aktivitas</span><select name="type"><option value="">Semua aktivitas</option><option value="credit" @selected(($filters['type'] ?? '') === 'credit')>Token dibeli</option><option value="debit" @selected(($filters['type'] ?? '') === 'debit')>Token digunakan</option><option value="reserve" @selected(($filters['type'] ?? '') === 'reserve')>Token ditahan</option><option value="release" @selected(($filters['type'] ?? '') === 'release')>Reservasi dikembalikan</option><option value="expire" @selected(($filters['type'] ?? '') === 'expire')>Kuota subscription hangus</option></select></label>
         <label><span class="small-label">Dari tanggal</span><input type="date" name="start_date" value="{{ $filters['start_date'] ?? '' }}"></label>
         <label><span class="small-label">Sampai tanggal</span><input type="date" name="end_date" value="{{ $filters['end_date'] ?? '' }}"></label>
         <button class="button secondary" type="submit">Filter</button>
@@ -42,7 +51,7 @@
     </form>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Riwayat kredit dan debit"><table class="data-table"><thead><tr><th>Tanggal</th><th>Aktivitas</th><th>Status</th><th class="amount">Jumlah</th><th class="amount">Saldo tersedia setelah</th></tr></thead><tbody>
     @forelse($ledger as $entry)
-        @php($labels = ['credit' => 'Token dibeli', 'debit' => 'Token digunakan', 'reserve' => 'Token ditahan', 'release' => 'Reservasi dikembalikan'])
+        @php($labels = ['credit' => 'Token dikreditkan', 'debit' => 'Token digunakan', 'reserve' => 'Token ditahan', 'release' => 'Reservasi dikembalikan', 'expire' => 'Kuota subscription hangus'])
         @php($statuses = ['completed' => 'Selesai', 'reserved' => 'Proses', 'failed' => 'Gagal', 'needs_reconciliation' => 'Perlu pemeriksaan'])
         <tr><td>{{ $entry['createdAt'] ? \Illuminate\Support\Carbon::parse($entry['createdAt'])->timezone('Asia/Jakarta')->format('d M Y H:i') : '—' }}</td><td>{{ $labels[$entry['entry_type']] ?? $entry['reason'] }}</td><td><span class="tag {{ $entry['status'] === 'needs_reconciliation' ? 'danger-tag' : '' }}">{{ $statuses[$entry['status']] ?? $entry['status'] }}</span></td><td class="amount">{{ number_format((int) $entry['amount'], 0, ',', '.') }} token</td><td class="amount">{{ number_format((int) $entry['available_after'], 0, ',', '.') }} token</td></tr>
     @empty

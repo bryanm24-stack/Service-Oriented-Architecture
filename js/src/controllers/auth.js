@@ -55,6 +55,7 @@ const login = async (req, res) => {
   const { user, session } = await sequelize.transaction(async transaction => {
     const user = await User.scope('withPassword').findOne({where:{email:values.email},transaction,lock:transaction.LOCK.UPDATE});
     if (!user || !await verifyPassword(values.password,user.password)) throw httpError(401,'Email atau password salah');
+    if (user.banned_at) throw httpError(403, 'Akun diblokir. Hubungi administrator.', 'ACCOUNT_BANNED');
     const session = await AuthSession.create({id:randomUUID(),user_id:user.id,token_hash:digest(refresh),expires_at:new Date(Date.now()+7*86400000)},{transaction});
     return {user,session};
   });
@@ -81,7 +82,7 @@ const refresh = async (req, res) => {
     if (!session || session.revoked_at || new Date(session.expires_at) <= new Date())
       throw httpError(401, 'Sesi sudah berakhir');
     const user = await User.findByPk(session.user_id, { transaction });
-    if (!user) throw httpError(401, 'Akun tidak tersedia');
+    if (!user || user.banned_at) throw httpError(401, 'Akun tidak tersedia');
     await session.update({ token_hash: digest(nextToken) }, { transaction });
     return { accessToken: access(user, session.id), user: publicUser(user) };
   });

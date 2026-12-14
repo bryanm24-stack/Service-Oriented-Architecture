@@ -30,6 +30,7 @@
             'icon' => 'shield',
             'patterns' => ['admin.*'],
             'items' => [
+                ['label' => 'Kelola pengguna', 'route' => 'admin.users.index', 'patterns' => ['admin.users.*']],
                 ['label' => 'Kelola paket', 'route' => 'admin.bundles.index', 'patterns' => ['admin.bundles.*']],
                 ['label' => 'Kelola kategori', 'route' => 'admin.categories.index', 'patterns' => ['admin.categories.*']],
             ],

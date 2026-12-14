@@ -15,6 +15,8 @@ const TokenPurchase = require('./TokenPurchase');
 const TokenWallet = require('./TokenWallet');
 const TokenLedger = require('./TokenLedger');
 const AIUsage = require('./AIUsage');
+const AISubscription = require('./AISubscription');
+const AISubscriptionGrant = require('./AISubscriptionGrant');
 const Wish = require('./Wish');
 const InstallmentSchedule = require('./InstallmentSchedule');
 const WishPayment = require('./WishPayment');
@@ -28,6 +30,8 @@ const db = {
   TokenWallet,
   TokenLedger,
   AIUsage,
+  AISubscription,
+  AISubscriptionGrant,
   Wish,
   InstallmentSchedule,
   WishPayment,
@@ -160,6 +164,10 @@ AuthSession.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'REST
 
 User.hasMany(TokenPurchase, { foreignKey: 'user_id', as: 'token_purchases', onDelete: 'RESTRICT' });
 TokenPurchase.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'RESTRICT' });
+AISubscription.hasMany(TokenPurchase, { foreignKey: 'ai_subscription_id', as: 'purchases', onDelete: 'RESTRICT' });
+TokenPurchase.belongsTo(AISubscription, { foreignKey: 'ai_subscription_id', as: 'ai_subscription', onDelete: 'RESTRICT' });
+TokenBundle.hasMany(AISubscription, { foreignKey: 'token_bundle_id', as: 'subscriptions', onDelete: 'RESTRICT' });
+AISubscription.belongsTo(TokenBundle, { foreignKey: 'token_bundle_id', as: 'bundle', onDelete: 'RESTRICT' });
 TokenBundle.hasMany(TokenPurchase, { foreignKey: 'token_bundle_id', as: 'purchases', onDelete: 'RESTRICT' });
 TokenPurchase.belongsTo(TokenBundle, { foreignKey: 'token_bundle_id', as: 'bundle', onDelete: 'RESTRICT' });
 User.hasOne(TokenWallet, { foreignKey: 'user_id', as: 'token_wallet', onDelete: 'RESTRICT' });
@@ -167,6 +175,12 @@ TokenWallet.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'REST
 User.hasMany(TokenLedger, { foreignKey: 'user_id', as: 'token_ledgers', onDelete: 'RESTRICT' });
 User.hasMany(AIUsage, { foreignKey: 'user_id', as: 'ai_usages', onDelete: 'RESTRICT' });
 AIUsage.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'RESTRICT' });
+User.hasMany(AISubscription, { foreignKey: 'user_id', as: 'ai_subscriptions', onDelete: 'RESTRICT' });
+AISubscription.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'RESTRICT' });
+AISubscription.hasMany(AISubscriptionGrant, { foreignKey: 'subscription_id', as: 'grants', onDelete: 'RESTRICT' });
+AISubscriptionGrant.belongsTo(AISubscription, { foreignKey: 'subscription_id', as: 'subscription', onDelete: 'RESTRICT' });
+User.hasMany(AISubscriptionGrant, { foreignKey: 'user_id', as: 'ai_subscription_grants', onDelete: 'RESTRICT' });
+AISubscriptionGrant.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'RESTRICT' });
 TokenWallet.hasMany(TokenLedger, { foreignKey: 'user_id', sourceKey: 'user_id', as: 'ledger', constraints: false });
 TokenLedger.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'RESTRICT' });
 TokenPurchase.hasOne(TokenLedger, { foreignKey: 'token_purchase_id', as: 'token_ledger', onDelete: 'RESTRICT' });

@@ -36,6 +36,8 @@ app.post('/api/v1/admin/ai/usages/:id/resolve', require('./src/middlewares/auth'
 app.use('/api/v1/ai', require('./src/middlewares/aiApiKey').verifyOwnedApiKey, require('./src/routes/ai'));
 app.use('/api/v1', routes.transactionRouter);
 app.use('/api/v1/users', routes.userRouter);
+app.use('/api/v1/admin/users', require('./src/middlewares/auth').checkRoles(['admin']),
+  require('./src/routes/adminUsers'));
 app.use('/api/v1/categories', routes.categoryRouter);
 
 app.use('/api/v1', require('./src/routes/tokens'));

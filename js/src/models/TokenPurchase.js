@@ -5,6 +5,7 @@ const { MAX_TOKENS, isPrice } = require('../utils/tokenValues');
 const immutable = [
   'order_id', 'user_id', 'token_bundle_id', 'idempotency_key',
   'bundle_name_snapshot', 'price_idr_snapshot', 'token_quota_snapshot', 'currency',
+  'purchase_type', 'ai_subscription_id',
 ];
 
 module.exports = sequelize.define(
@@ -17,6 +18,8 @@ module.exports = sequelize.define(
     },
     user_id: { type: DataTypes.INTEGER, allowNull: false, validate: { isInt: true, min: 1 } },
     token_bundle_id: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, validate: { isInt: true, min: 1 } },
+    purchase_type: { type: DataTypes.ENUM('one_time', 'subscription'), allowNull: false, defaultValue: 'one_time' },
+    ai_subscription_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
     idempotency_key: {
       type: DataTypes.STRING(80), allowNull: false,
       validate: { len: [8, 80], is: /^[A-Za-z0-9][A-Za-z0-9._:-]*$/ },

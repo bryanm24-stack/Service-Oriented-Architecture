@@ -28,7 +28,7 @@ final class AiController extends Controller
             'sort' => ['nullable', 'in:asc,desc'],
             'sort_by' => ['nullable', 'in:createdAt,actual_tokens,input_tokens,output_tokens'],
             'usage_status' => ['nullable', 'in:reserved,completed,failed,needs_reconciliation'],
-            'type' => ['nullable', 'in:credit,debit,reserve,release'],
+            'type' => ['nullable', 'in:credit,debit,reserve,release,expire'],
             'start_date' => ['nullable', 'date_format:Y-m-d'],
             'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'period' => ['nullable', 'date_format:Y-m'],
@@ -57,6 +57,7 @@ final class AiController extends Controller
         $summary = $api->usageSummary($period, $apiKey);
         return view('tokens.wallet', [
             'wallet' => $api->wallet(),
+            'subscription' => $api->subscription(),
             'ledger' => new LengthAwarePaginator($ledger['data'], $ledger['meta']['total'], 10, $page, ['path' => route('tokens.wallet'), 'query' => $request->except('page')]),
             'usages' => new LengthAwarePaginator($usage['data'], $usage['meta']['total'], 10, $usagePage, ['path' => route('tokens.wallet'), 'pageName' => 'usage_page', 'query' => $request->except('usage_page')]), 'summary' => $summary, 'period' => $period, 'filters' => $filters,
         ]);

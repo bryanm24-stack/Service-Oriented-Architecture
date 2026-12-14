@@ -42,6 +42,8 @@ const User = sequelize.define(
       allowNull: false,
       defaultValue: 'user',
     },
+    banned_at: { type: DataTypes.DATE, allowNull: true },
+    banned_by: { type: DataTypes.INTEGER, allowNull: true },
     theme: { type: DataTypes.ENUM('system','light','dark'), allowNull: false, defaultValue: 'system' },
     profile_info: {
       type: DataTypes.VIRTUAL,

@@ -15,7 +15,7 @@ Browser/PWA mengakses Laravel/Blade pada port 8000. Laravel menyimpan access/ref
 | Transaksi berulang | `/recurring-costs`, preview, status, occurrence dan confirm |
 | Wish & cicilan | `/wishes`, simulate, cash pay, down-payment/pay, installments/pay |
 | Pengaturan akun | `/auth/me`, PATCH `/auth/profile`, PATCH `/auth/password` |
-| Analisis/kuota/pembelian | `/ai/*`, token-bundles, token-purchases, token-wallet dan ledger |
+| Analisis/kuota/pembelian | `/ai/*`, token-bundles, token-purchases, ai-subscription, token-wallet dan ledger |
 | Administrator | Paket dan kategori bersama; guard role admin di backend |
 
 Tips gratis, Budget/Anggaran, manual account serta savings goals tidak memiliki halaman/menu fungsional. URL lama merespons 410 setelah autentikasi. Dashboard tidak lagi membaca Budget. Seeder tidak lagi membuat anggaran, rekening atau target. Tidak ada pemindahan saldo dari fitur yang dihapus ke arus kas aktual.
@@ -133,6 +133,9 @@ Daftar berikut berasal dari router Express versi final. Autentikasi selalu diper
 | POST | `/token-purchases/:orderId/checkout` | Owner JWT |
 | POST | `/token-purchases/:orderId/sync` | Owner JWT |
 | GET | `/token-purchases/:orderId` | Owner JWT |
+| POST | `/ai-subscription` | Owner JWT |
+| GET | `/ai-subscription` | Owner JWT |
+| POST | `/ai-subscription/cancel` | Owner JWT |
 | POST | `/wishes/simulate` | Owner JWT |
 | GET | `/wishes` | Owner JWT |
 | POST | `/wishes` | Owner JWT |

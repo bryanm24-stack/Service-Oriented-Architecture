@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS users (
   email VARCHAR(255) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
   role VARCHAR(50) NOT NULL DEFAULT 'user',
+  banned_at DATETIME NULL,
+  banned_by INT NULL,
   theme ENUM('system','light','dark') NOT NULL DEFAULT 'system',
   createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -217,6 +219,8 @@ CREATE TABLE IF NOT EXISTS token_purchases (
   order_id VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   user_id INT NOT NULL,
   token_bundle_id INT UNSIGNED NOT NULL,
+  purchase_type ENUM('one_time','subscription') NOT NULL DEFAULT 'one_time',
+  ai_subscription_id BIGINT UNSIGNED NULL,
   idempotency_key VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   status ENUM('pending','paid','failed','cancelled','expired','needs_review') NOT NULL DEFAULT 'pending',
   bundle_name_snapshot VARCHAR(100) NOT NULL,
@@ -243,6 +247,52 @@ CREATE TABLE IF NOT EXISTS token_purchases (
   CONSTRAINT chk_purchase_quota CHECK (token_quota_snapshot BETWEEN 1 AND 2147483647),
   CONSTRAINT chk_purchase_price CHECK (price_idr_snapshot > 0),
   CONSTRAINT chk_purchase_currency CHECK (currency = 'IDR')
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS ai_subscriptions (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ user_id INT NOT NULL,
+ token_bundle_id INT UNSIGNED NOT NULL,
+ idempotency_key VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ name VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ first_order_id VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ status ENUM('awaiting_payment','provisioning','active','cancelled','past_due','needs_review') NOT NULL DEFAULT 'awaiting_payment',
+ bundle_name_snapshot VARCHAR(100) NOT NULL,
+ price_idr_snapshot DECIMAL(15,2) NOT NULL,
+ token_quota_snapshot INT UNSIGNED NOT NULL,
+ provider_subscription_id VARCHAR(80) NULL,
+ period_ends_at DATETIME NULL,
+ cancelled_at DATETIME NULL,
+ createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_ai_subscription_name (name),
+ UNIQUE KEY uq_ai_subscription_first_order (first_order_id),
+ UNIQUE KEY uq_ai_subscription_provider_id (provider_subscription_id),
+ UNIQUE KEY uq_ai_subscription_owner_key (user_id,idempotency_key),
+ INDEX idx_ai_subscription_owner_status (user_id,status),
+ CONSTRAINT fk_ai_subscription_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+ CONSTRAINT fk_ai_subscription_bundle FOREIGN KEY (token_bundle_id) REFERENCES token_bundles(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+ CONSTRAINT chk_ai_subscription_price CHECK (price_idr_snapshot > 0),
+ CONSTRAINT chk_ai_subscription_quota CHECK (token_quota_snapshot BETWEEN 1 AND 2147483647)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS ai_subscription_grants (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ subscription_id BIGINT UNSIGNED NOT NULL,
+ user_id INT NOT NULL,
+ event_key VARCHAR(120) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ granted_tokens BIGINT UNSIGNED NOT NULL,
+ remaining_tokens BIGINT UNSIGNED NOT NULL,
+ expires_at DATETIME NOT NULL,
+ expired_at DATETIME NULL,
+ createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_ai_subscription_grant_event (event_key),
+ INDEX idx_ai_subscription_grant_owner_expiry (user_id,expires_at,expired_at),
+ INDEX idx_ai_subscription_grant_subscription (subscription_id,expires_at),
+ CONSTRAINT fk_ai_subscription_grant_subscription FOREIGN KEY (subscription_id) REFERENCES ai_subscriptions(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+ CONSTRAINT fk_ai_subscription_grant_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+ CONSTRAINT chk_ai_subscription_grant_tokens CHECK (granted_tokens > 0 AND remaining_tokens <= granted_tokens)
 ) ENGINE=InnoDB;
 
 -- SOA-20261108-06: wish cash/cicilan dan jadwal pembayaran.
@@ -351,7 +401,7 @@ CREATE TABLE IF NOT EXISTS token_ledgers (
   user_id INT NOT NULL,
   token_purchase_id INT UNSIGNED NULL,
   event_key VARCHAR(120) NULL,
-  entry_type ENUM('credit','debit','reserve','release') NOT NULL DEFAULT 'credit',
+  entry_type ENUM('credit','debit','reserve','release','expire') NOT NULL DEFAULT 'credit',
   status ENUM('completed','reserved','failed','needs_reconciliation') NOT NULL DEFAULT 'completed',
   amount BIGINT UNSIGNED NOT NULL,
   available_after BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -379,6 +429,8 @@ CREATE TABLE IF NOT EXISTS ai_usages (
   model VARCHAR(120) NULL,
   status ENUM('reserved','completed','failed','needs_reconciliation') NOT NULL DEFAULT 'reserved',
   reserved_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+  subscription_grant_id BIGINT UNSIGNED NULL,
+  subscription_reserved_tokens BIGINT UNSIGNED NOT NULL DEFAULT 0,
   input_tokens INT UNSIGNED NULL,
   output_tokens INT UNSIGNED NULL,
   provider_total_tokens INT UNSIGNED NULL,

@@ -33,7 +33,7 @@ const verifyJWT = async (req, res, next) => {
       AuthSession.findByPk(decoded.sid),
     ]);
     if (
-      !user ||
+      !user || user.banned_at ||
       !session ||
       session.user_id !== user.id ||
       session.revoked_at ||

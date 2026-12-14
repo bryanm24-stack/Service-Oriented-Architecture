@@ -154,8 +154,9 @@ const optionalText = (value) => (typeof value === 'string' && value.trim() ? val
 
 // Snap orders also use the Core Status API. No MIDTRANS_ORDER_IDS mapping is
 // needed: callers take the order ID from the local purchase, never a client price.
-const getTransactionStatus = async ({ orderId, transactionId = null }) => {
-  if (!validIdentifier(orderId) || (transactionId && !validIdentifier(transactionId))) {
+const getTransactionStatus = async ({ orderId = null, transactionId = null }) => {
+  if ((!orderId && !transactionId) || (orderId && !validIdentifier(orderId)) ||
+      (transactionId && !validIdentifier(transactionId))) {
     throw httpError(400, 'Identitas order Midtrans tidak valid');
   }
   const { baseUrl, serverKey } = getProviderConfig();
@@ -183,7 +184,7 @@ const getTransactionStatus = async ({ orderId, transactionId = null }) => {
   const fraud = data.fraud_status == null || data.fraud_status === '' ? null : String(data.fraud_status).toLowerCase();
   // The documented Core API amount is IDR; some older responses omit currency.
   const currency = data.currency === undefined ? 'IDR' : data.currency;
-  if (data.order_id !== orderId || !validIdentifier(data.transaction_id) ||
+  if (!validIdentifier(data.order_id) || (orderId && data.order_id !== orderId) || !validIdentifier(data.transaction_id) ||
       (transactionId && data.transaction_id !== transactionId) ||
       !transactionStatuses.has(status) || !/^\d{3}$/.test(String(data.status_code)) ||
       Number(data.status_code) >= 500 || typeof data.gross_amount !== 'string' ||
@@ -198,7 +199,8 @@ const getTransactionStatus = async ({ orderId, transactionId = null }) => {
     fraud_status: fraud, payment_type: optionalText(data.payment_type),
     transaction_time: optionalText(data.transaction_time),
   };
-  return { ...selected, selected_response: selected };
+  const savedToken = optionalText(data.saved_token_id);
+  return { ...selected, ...(savedToken ? { saved_token_id: savedToken } : {}), selected_response: selected };
 };
 
 const getUserPaymentStatus = async (userId) => {
@@ -254,7 +256,7 @@ const getUserPaymentStatus = async (userId) => {
   };
 };
 
-const createSnapTransaction = async ({ purchase, user }) => {
+const createSnapTransaction = async ({ purchase, user, subscription = false }) => {
   const { environment, serverKey } = getProviderConfig();
   const notify = notificationUrl();
   const response = await requestUpstream({
@@ -267,6 +269,7 @@ const createSnapTransaction = async ({ purchase, user }) => {
       ...(notify ? { 'X-Override-Notification': notify } : {}),
     },
     data: {
+      ...(subscription ? { enabled_payments: ['credit_card'], recurring: { required: true, interval_unit: 'month' } } : {}),
       transaction_details: {
         order_id: purchase.order_id,
         gross_amount: Number(purchase.price_idr_snapshot),
@@ -293,6 +296,87 @@ const createSnapTransaction = async ({ purchase, user }) => {
     redirect_url: data.redirect_url,
     provider_transaction_status: 'pending',
   };
+};
+
+const createRecurringSubscription = async ({ name, amount, token, user, startTime }) => {
+  if (!validIdentifier(name) || !/^[1-9]\d{0,12}$/.test(String(amount)) ||
+      typeof token !== 'string' || !token.trim() || !user ||
+      typeof user.name !== 'string' || typeof user.email !== 'string') {
+    throw httpError(400, 'Data subscription Midtrans tidak valid');
+  }
+  const { baseUrl, serverKey } = getProviderConfig();
+  const response = await requestUpstream({
+    method: 'POST',
+    url: `${baseUrl}/v1/subscriptions`,
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`,
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'Idempotency-Key': name,
+    },
+    data: {
+      name, amount: String(amount), currency: 'IDR', payment_type: 'credit_card', token,
+      schedule: { interval: 1, interval_unit: 'month', start_time: startTime },
+      retry_schedule: { interval: 1, interval_unit: 'day', max_interval: 3 },
+      metadata: { soa_subscription: name },
+      customer_details: { first_name: user.name, email: user.email },
+    },
+  }, mapMidtransError);
+  const data = response.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data) ||
+      !validIdentifier(data.id) || data.name !== name || String(data.amount) !== String(amount) ||
+      data.currency !== 'IDR' || data.status !== 'active' ||
+      !data.schedule || typeof data.schedule.next_execution_at !== 'string' ||
+      !Number.isFinite(Date.parse(data.schedule.next_execution_at))) {
+    throw httpError(502, 'Respons pembuatan subscription Midtrans tidak valid');
+  }
+  return {
+    id: data.id, name: data.name, status: data.status, amount: String(data.amount),
+    currency: data.currency, next_execution_at: data.schedule.next_execution_at,
+  };
+};
+
+const getRecurringSubscription = async (subscriptionId) => {
+  if (!validIdentifier(subscriptionId)) throw httpError(400, 'ID subscription Midtrans tidak valid');
+  const { baseUrl, serverKey } = getProviderConfig();
+  const response = await requestUpstream({
+    method: 'GET', url: `${baseUrl}/v1/subscriptions/${encodeURIComponent(subscriptionId)}`,
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`,
+      Accept: 'application/json', 'Content-Type': 'application/json',
+    },
+  }, mapMidtransError);
+  const data = response.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data) ||
+      data.id !== subscriptionId || !validIdentifier(data.name) ||
+      !['active', 'inactive'].includes(data.status) || String(data.currency) !== 'IDR' ||
+      !/^[1-9]\d{0,12}$/.test(String(data.amount)) ||
+      !data.schedule || typeof data.schedule.next_execution_at !== 'string' ||
+      !Number.isFinite(Date.parse(data.schedule.next_execution_at))) {
+    throw httpError(502, 'Respons subscription Midtrans tidak valid');
+  }
+  return {
+    id: data.id, name: data.name, status: data.status, amount: String(data.amount),
+    currency: data.currency, next_execution_at: data.schedule.next_execution_at,
+    metadata: data.metadata && typeof data.metadata === 'object' && !Array.isArray(data.metadata) ? data.metadata : {},
+  };
+};
+
+const cancelRecurringSubscription = async (subscriptionId) => {
+  if (!validIdentifier(subscriptionId)) throw httpError(400, 'ID subscription Midtrans tidak valid');
+  const { baseUrl, serverKey } = getProviderConfig();
+  const response = await requestUpstream({
+    method: 'POST', url: `${baseUrl}/v1/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`,
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`,
+      Accept: 'application/json', 'Content-Type': 'application/json',
+    },
+    data: {},
+  }, mapMidtransError);
+  if (!response.data || response.data.status_message !== 'Subscription is updated.') {
+    throw httpError(502, 'Midtrans tidak mengonfirmasi pembatalan subscription');
+  }
+  return true;
 };
 
 const verifyNotificationSignature = (payload, env = process.env) => {
@@ -323,5 +407,6 @@ const authenticateNotification = (payload, env = process.env) => {
 
 module.exports = {
   getUserPaymentStatus, getMidtransConfig, getProviderConfig,
-  createSnapTransaction, verifyNotificationSignature, authenticateNotification, getTransactionStatus,
+  createSnapTransaction, createRecurringSubscription, getRecurringSubscription, cancelRecurringSubscription,
+  verifyNotificationSignature, authenticateNotification, getTransactionStatus,
 };

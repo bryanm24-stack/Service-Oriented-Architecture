@@ -18,6 +18,8 @@ Wallet atomik dan AI usage aktif pada milestone [SOA-20261118-09](SOA-20261118-0
 
 Pembelian token aktif memakai snapshot `token_purchases` dan `Idempotency-Key`. `POST /token-purchases` mengembalikan `201` + `Location` untuk order baru, sedangkan replay aman mengembalikan `200`; checkout Snap memakai order DB dan harga snapshot. `POST /payments/midtrans/notifications` tidak memakai JWT: signature SHA-512 Midtrans, order, currency, dan gross amount wajib cocok. Hanya settlement/capture dengan fraud yang diterima yang mengubah order menjadi paid dan menambah wallet dalam transaksi yang sama; ledger unik mencegah replay. Pending/expire/deny tidak mengkredit, dan refund/chargeback menjadi `needs_review` tanpa debit otomatis.
 
+Subscription AI memakai `POST/GET /ai-subscription` dan `POST /ai-subscription/cancel`. Order awal tetap memakai snapshot pembelian, lalu saved token kartu hanya diteruskan langsung dari Status API ke Subscription API Midtrans. Kredit kuota periodik mengikuti verifikasi subscription dan transaksi lewat API provider; kuota tersisa hangus pada `expires_at`, sementara saldo paket sekali beli tidak kedaluwarsa. Set URL **Recurring Notification** Midtrans ke endpoint notifikasi HTTPS publik yang sama.
+
 
 ## Wallet dan AI (SOA-20261118-09)
 

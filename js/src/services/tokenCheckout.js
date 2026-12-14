@@ -1,5 +1,5 @@
 const httpError = require('../utils/httpError');
-const { User, TokenPurchase, TokenLedger, sequelize } = require('../models');
+const { User, TokenPurchase, TokenLedger, AISubscription, sequelize } = require('../models');
 const tokenWallet = require('./tokenWallet');
 const { findOwnedOrder, present } = require('./tokenPurchases');
 const { createSnapTransaction, getTransactionStatus, getProviderConfig } = require('./midtrans');
@@ -71,7 +71,9 @@ const startCheckout = async ({ userId, orderId }) => {
     if (synced.provider_found) {
       throw httpError(409, 'Order sudah tercatat di Midtrans. Status pembayaran akan diperbarui otomatis.');
     }
-    const checkout = await createSnapTransaction({ purchase, user });
+    const checkout = await createSnapTransaction({
+      purchase, user, subscription: purchase.purchase_type === 'subscription',
+    });
     await purchase.update({
       provider_transaction_status: checkout.provider_transaction_status,
       provider_response: { ...responseData(purchase.provider_response), checkout },
@@ -89,7 +91,7 @@ const grantPaidPurchase = async (input) => {
   // for the owner lock can otherwise retain an obsolete payment snapshot.
   const identity = await TokenPurchase.findOne({ where: { order_id: orderId } });
   if (!identity) throw httpError(404, 'Order tidak ditemukan');
-  return sequelize.transaction(async (transaction) => {
+  const result = await sequelize.transaction(async (transaction) => {
     const owner = await User.findByPk(identity.user_id, {
       transaction,
       lock: transaction.LOCK.UPDATE,
@@ -117,7 +119,9 @@ const grantPaidPurchase = async (input) => {
         lock: transaction.LOCK.UPDATE,
     });
     const wasCredited = Boolean(ledger) || ['paid', 'needs_review'].includes(purchase.status);
-    if (purchase.status === 'paid' && !ledger) {
+    const isSubscription = purchase.purchase_type === 'subscription';
+    if (isSubscription && !purchase.ai_subscription_id) throw httpError(409, 'Subscription order tidak ditemukan');
+    if (purchase.status === 'paid' && !ledger && !isSubscription) {
       await purchase.update({ status: 'needs_review' }, { transaction });
       return { granted: false, purchase, requires_review: true };
     }
@@ -128,11 +132,29 @@ const grantPaidPurchase = async (input) => {
       provider_response: { ...responseData(purchase.provider_response), payment_status: provider.selected_response },
       status: wasCredited && !refund ? purchase.status : nextStatus,
     }, { transaction });
+    if (isSubscription && !wasCredited && ['expired', 'cancelled', 'failed'].includes(nextStatus)) {
+      const localSubscription = await AISubscription.findByPk(purchase.ai_subscription_id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (localSubscription?.status === 'awaiting_payment') {
+        await localSubscription.update({ status: 'cancelled', cancelled_at: new Date() }, { transaction });
+      }
+    }
     if (!paid || refund || wasCredited) return { granted: false, purchase };
 
+    if (isSubscription) return require('./aiSubscriptions').creditInitial(purchase, transaction);
     const grant = await tokenWallet.grantPurchase(purchase.id, transaction);
     return { ...grant, purchase };
   });
+  if (result.purchase?.purchase_type === 'subscription' &&
+      result.purchase.status === 'needs_review' &&
+      ['refund', 'partial_refund', 'chargeback', 'partial_chargeback'].includes(provider.transaction_status)) {
+    await require('./aiSubscriptions').cancelSubscription(result.purchase.user_id, result.purchase.ai_subscription_id);
+  }
+  if (result.provisionSubscription) {
+    const { provisionSubscription, ...payment } = result;
+    const setup = await require('./aiSubscriptions').activateInitialCharge(provisionSubscription, provider);
+    return { ...payment, ...setup };
+  }
+  return result;
 };
 
 module.exports = { inspectCheckout, startCheckout, grantPaidPurchase, syncOwnedPayment, reconcileByOrder };

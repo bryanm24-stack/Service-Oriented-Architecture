@@ -53,6 +53,23 @@ final class TokenApi
         return $this->request('POST', '/token-purchases', ['token_bundle_id' => $bundleId], ['Idempotency-Key' => $key])['data'];
     }
 
+    public function createSubscription(int $bundleId, string $key): array
+    {
+        return $this->request('POST', '/ai-subscription', ['token_bundle_id' => $bundleId], ['Idempotency-Key' => $key])['data'];
+    }
+
+    public function subscription(): ?array
+    {
+        return $this->request('GET', '/ai-subscription')['data']['subscription'] ?? null;
+    }
+
+    public function cancelSubscription(?string $pendingOrder = null): ?array
+    {
+        $body = $pendingOrder === null ? [] : ['pending_order_id' => $pendingOrder];
+
+        return $this->request('POST', '/ai-subscription/cancel', $body)['data']['subscription'] ?? null;
+    }
+
     public function purchases(array $filters = []): array
     {
         return $this->request('GET', '/token-purchases', $filters);

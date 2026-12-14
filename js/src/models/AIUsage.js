@@ -10,6 +10,8 @@ module.exports = sequelize.define('AIUsage', {
   model: { type: DataTypes.STRING(120), allowNull: true },
   status: { type: DataTypes.ENUM('reserved', 'completed', 'failed', 'needs_reconciliation'), allowNull: false, defaultValue: 'reserved' },
   reserved_tokens: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+  subscription_grant_id: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
+  subscription_reserved_tokens: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, defaultValue: 0 },
   input_tokens: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
   output_tokens: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
   provider_total_tokens: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },

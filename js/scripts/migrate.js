@@ -104,7 +104,15 @@ const main = async () => {
       const [found] = await connection.query(`SHOW COLUMNS FROM ${mysql.escapeId(table)} LIKE ?`, [name]);
       if (!found.length) await connection.query(`ALTER TABLE ${mysql.escapeId(table)} ADD COLUMN ${mysql.escapeId(name)} ${definition}`);
     };
+    await addColumn('token_purchases', 'purchase_type', "ENUM('one_time','subscription') NOT NULL DEFAULT 'one_time'");
+    await addColumn('token_purchases', 'ai_subscription_id', 'BIGINT UNSIGNED NULL');
+    const [ledgerType] = await connection.query("SHOW COLUMNS FROM token_ledgers LIKE 'entry_type'");
+    if (ledgerType.length && !String(ledgerType[0].Type).includes("'expire'")) {
+      await connection.query("ALTER TABLE token_ledgers MODIFY entry_type ENUM('credit','debit','reserve','release','expire') NOT NULL DEFAULT 'credit'");
+    }
     await addColumn('wishes', 'deletedAt', 'DATETIME NULL');
+    await addColumn('users', 'banned_at', 'DATETIME NULL');
+    await addColumn('users', 'banned_by', 'INT NULL');
     await addColumn('users', 'theme', "ENUM('system','light','dark') NOT NULL DEFAULT 'system'");
     await addColumn('recurring_costs', 'stopped_on', 'DATE NULL');
     // Existing schedules keep their old confirmation policy until explicitly edited.
@@ -152,6 +160,10 @@ const main = async () => {
     await connection.query('UPDATE token_wallets SET available_tokens = balance WHERE available_tokens = 0 AND balance > 0');
     await addColumn('token_ledgers', 'event_key', 'VARCHAR(120) NULL');
     await addColumn('token_ledgers', 'entry_type', "ENUM('credit','debit','reserve','release') NOT NULL DEFAULT 'credit'");
+    const [updatedLedgerType] = await connection.query("SHOW COLUMNS FROM token_ledgers LIKE 'entry_type'");
+    if (updatedLedgerType.length && !String(updatedLedgerType[0].Type).includes("'expire'")) {
+      await connection.query("ALTER TABLE token_ledgers MODIFY entry_type ENUM('credit','debit','reserve','release','expire') NOT NULL DEFAULT 'credit'");
+    }
     await addColumn('token_ledgers', 'status', "ENUM('completed','reserved','failed','needs_reconciliation') NOT NULL DEFAULT 'completed'");
     await addColumn('token_ledgers', 'available_after', 'BIGINT UNSIGNED NOT NULL DEFAULT 0');
     await addColumn('token_ledgers', 'reserved_after', 'BIGINT UNSIGNED NOT NULL DEFAULT 0');
@@ -184,6 +196,8 @@ const main = async () => {
       await addColumn('ai_usages', field, 'INT UNSIGNED NULL');
     }
     await addColumn('ai_usages', 'dispatch_started_at', 'DATETIME NULL');
+    await addColumn('ai_usages', 'subscription_grant_id', 'BIGINT UNSIGNED NULL');
+    await addColumn('ai_usages', 'subscription_reserved_tokens', 'BIGINT UNSIGNED NOT NULL DEFAULT 0');
     for (const [field, definition] of [
       ['resolved_by', 'INT NULL'], ['resolution_action', 'VARCHAR(16) NULL'],
       ['resolution_reason', 'VARCHAR(255) NULL'], ['resolution_reference', 'VARCHAR(160) NULL'],

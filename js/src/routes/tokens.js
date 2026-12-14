@@ -19,6 +19,10 @@ router.route('/admin/token-bundles/:id').get(wrap(bundles.show)).put(wrap(bundle
   .all(methodNotAllowed('GET', 'PUT', 'PATCH', 'DELETE'));
 router.route('/token-purchases').get(wrap(purchases.list)).post(wrap(purchases.create))
   .all(methodNotAllowed('GET', 'POST'));
+router.route('/ai-subscription').get(wrap(purchases.subscriptionStatus)).post(wrap(purchases.createSubscription))
+  .all(methodNotAllowed('GET', 'POST'));
+router.route('/ai-subscription/cancel').post(wrap(purchases.cancelSubscription))
+  .all(methodNotAllowed('POST'));
 router.route('/token-wallet').get(wrap(purchases.wallet)).all(methodNotAllowed('GET'));
 router.route('/token-ledger').get(wrap(purchases.ledger)).all(methodNotAllowed('GET'));
 router.route('/token-purchases/:orderId/checkout').get(wrap(purchases.inspectCheckout))

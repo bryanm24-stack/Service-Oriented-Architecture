@@ -29,6 +29,7 @@ final class TokenCatalogTest extends TestCase
             '*/admin/token-bundles/1' => Http::response(['data' => $this->bundle]),
             '*/admin/token-bundles*' => Http::response(['data' => [$this->bundle], 'meta' => ['total' => 1, 'payment_environment' => 'sandbox']]),
             '*/token-bundles*' => Http::response(['data' => [$this->bundle], 'meta' => ['total' => 1, 'payment_environment' => 'sandbox']]),
+            '*/ai-subscription' => Http::response(['data' => ['subscription' => null]]),
             '*/token-wallet' => Http::response(['data'=>['balance'=>'0','available_tokens'=>'0','reserved_tokens'=>'0','total_tokens'=>'0']]),
             '*/categories/1' => Http::response(['data' => ['id' => 1, 'name' => 'Food', 'icon' => 'food']]),
             '*/categories' => Http::response(['data' => [['id' => 1, 'name' => 'Food', 'icon' => 'food']]]),
@@ -53,10 +54,21 @@ final class TokenCatalogTest extends TestCase
         $this->signed()->get('/app/token-bundles')->assertOk()
             ->assertSee('Rp25.000,50')->assertSee('2.000')->assertSee('Beli paket')
             ->assertSee('Pembayaran sandbox Midtrans')
+            ->assertSee('Subscription memerlukan harga Rupiah bulat')
             ->assertDontSee('/app/admin/', false)->assertDontSee('Kelola paket')
             ->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
         $this->assertNotEmpty(session('token_order_keys.1'));
         Http::assertSent(fn ($r) => str_contains($r->url(), '/token-bundles?') && $r->hasHeader('Authorization', 'Bearer test-token'));
+    }
+
+    public function test_monthly_subscription_option_uses_its_own_idempotency_key(): void
+    {
+        $this->bundle['price_idr'] = '25000.00';
+        $this->fakeApi();
+        $this->signed()->get('/app/token-bundles')->assertOk()
+            ->assertSee('Langganan Rp25.000/bulan')
+            ->assertSee('name="idempotency_key"', false);
+        $this->assertNotEmpty(session('ai_subscription_keys.1'));
     }
 
     public function test_admin_routes_use_fresh_server_role_even_if_session_claimed_admin(): void

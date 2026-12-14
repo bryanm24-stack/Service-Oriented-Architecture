@@ -1,0 +1,53 @@
+.user-directory .user-field,
+.user-directory .table-hint {
+    display: none;
+}
+
+.user-directory td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .user-directory .data-table-scroll {
+        border: none;
+    }
+
+    .user-directory .data-table,
+    .user-directory tbody,
+    .user-directory tr,
+    .user-directory td {
+        display: block;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .user-directory thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .user-directory tr + tr {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+    }
+
+    .user-directory td {
+        padding: 6px 0;
+        border: none;
+    }
+
+    .user-directory .user-field {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .user-directory .button {
+        width: 100%;
+        min-height: 44px;
+    }
+}

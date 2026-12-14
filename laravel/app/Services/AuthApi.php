@@ -69,6 +69,9 @@ final class AuthApi
     public function login(array $values): void
     {
         $response = $this->send('POST', '/auth/login', $values);
+        if ($response->status() === 403 && $response->json('code') === 'ACCOUNT_BANNED') {
+            throw ValidationException::withMessages(['email' => 'Akun diblokir. Hubungi administrator.']);
+        }
         $this->validateResponse($response);
         Session::regenerate();
         Session::forget('soa.ai_api_key');

@@ -37,6 +37,7 @@ final class RepairsTest extends TestCase
         Http::preventStrayRequests();
         Http::fake([
             '*/auth/me' => Http::response(['user' => ['id' => 2, 'name' => 'Pembeli lain', 'role' => 'user']]),
+            '*/ai-subscription' => Http::response(['data' => ['subscription' => null]]),
             '*/token-bundles*' => Http::response(['data' => [['id' => 1, 'name' => 'Paket bersama', 'token_quota' => 1000, 'price_idr' => '15000.00', 'is_active' => true]], 'meta' => ['total' => 1]]),
             '*/token-wallet' => Http::response(['msg' => 'Wallet unavailable'], 503),
             '*/wishes/7*' => Http::response(['data' => $wish]),
@@ -51,7 +52,7 @@ final class RepairsTest extends TestCase
     public function test_other_user_can_open_catalog_even_when_wallet_service_is_unavailable(): void
     {
         $this->fakeApi();
-        $this->signed()->get('/app/token-bundles')->assertOk()->assertSee('Paket bersama')->assertSee('Rp15.000')->assertSee('Beli paket')->assertDontSee('Kelola paket');
+        $this->signed()->get('/app/token-bundles')->assertOk()->assertSee('Paket bersama')->assertSee('Rp15.000')->assertSee('Beli paket')->assertSee('Langganan Rp15.000/bulan')->assertDontSee('Kelola paket');
         Http::assertNotSent(fn ($request) => str_contains($request->url(), '/token-wallet') || str_contains($request->url(), '/ai/'));
     }
 
