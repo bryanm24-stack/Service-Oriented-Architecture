@@ -37,6 +37,9 @@ Route::middleware(EnsureApiAuthenticated::class)->group(function () {
     Route::get('/app/transactions/{id}/edit', [ExpenseController::class, 'edit'])->whereNumber('id')->name('expenses.edit');
     Route::patch('/app/transactions/{id}', [ExpenseController::class, 'update'])->whereNumber('id')->name('expenses.update');
     Route::delete('/app/transactions/{id}', [ExpenseController::class, 'destroy'])->whereNumber('id')->name('expenses.destroy');
+    Route::post('/app/wishes/preview', [WishController::class, 'preview'])->name('wishes.preview');
+    Route::post('/app/wishes/{id}/savings', [WishController::class, 'saveMoney'])->whereNumber('id')->name('wishes.savings');
+    Route::patch('/app/wishes/{id}/installments/{installmentId}', [WishController::class, 'editInstallment'])->whereNumber('id')->whereNumber('installmentId')->name('wishes.installments.update');
     Route::get('/app/wishes', [WishController::class, 'index'])->name('wishes.index');
     Route::get('/app/wishes/create', [WishController::class, 'create'])->name('wishes.create');
     Route::post('/app/wishes', [WishController::class, 'store'])->name('wishes.store');

@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "checks": [
+    "Customer logs into real Laravel and Express",
+    "Six simulated chats visible",
+    "Conversation opens without provider call",
+    "Available quota visible",
+    "Demo label and usage history visible",
+    "Seeded page renders /app/wishes",
+    "Seeded page renders /app/transactions",
+    "Seeded page renders /app/recurring-costs",
+    "Customer has no administrator access",
+    "History remains available across requests"
+  ],
+  "browser_visual": "HTTP and rendered Blade only, no browser layout engine"
+}

@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "checks": [
+    "Six chat delete buttons have visible SVG icons",
+    "Dashboard period actions share a row",
+    "Transaction recap link returns a real PDF for selected dates"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "stats": {
+    "iterations": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    },
+    "items": {
+      "total": 15,
+      "pending": 0,
+      "failed": 0
+    },
+    "scripts": {
+      "total": 16,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequests": {
+      "total": 15,
+      "pending": 0,
+      "failed": 0
+    },
+    "requests": {
+      "total": 15,
+      "pending": 0,
+      "failed": 0
+    },
+    "tests": {
+      "total": 15,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 21,
+      "pending": 0,
+      "failed": 0
+    },
+    "testScripts": {
+      "total": 15,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequestScripts": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    }
+  },
+  "failures": []
+}

@@ -30,7 +30,11 @@
     "db:seed:demo": "node scripts/seed-demo.js",
     "test:recurring:auto": "node scripts/test-mysql.js --automatic",
     "qa:postman:auto": "node scripts/verify-postman.js --automatic",
-    "test:kenneth29": "node scripts/test-mysql.js --kenneth29"
+    "test:kenneth29": "node scripts/test-mysql.js --kenneth29",
+    "test:wish": "node --test tests/wish-revision.test.js",
+    "test:wish:mysql": "node scripts/test-mysql.js --wish",
+    "db:seed:customer": "node scripts/seed-customer-demo.js",
+    "test:customer:mysql": "node scripts/test-mysql.js --customer"
   },
   "engines": {
     "node": ">=24"

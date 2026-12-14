@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "fd190378-4355-454b-8217-ed5a3827b53f",
-    "name": "ProjectSOA · Final Kenneth 29",
+    "name": "ProjectSOA \u00b7 Final Kenneth 29",
     "description": "Current contract: transactions, recurring, wishes, PDF, AI/token, profile and appearance. Tips/Budget/planning are retired (410) and tested only for retirement. Run sequentially on a disposable local DB. Provider-real cases are separate. Financial expected constants for the Kenneth29 dataset are fixed before execution.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -2630,7 +2630,7 @@
       "description": "Segmen ini login ulang untuk menghindari access JWT 15 menit kedaluwarsa. Semua pembayaran memakai Idempotency-Key dan hanya resource runner yang dibuat yang disentuh.",
       "item": [
         {
-          "name": "Login ulang A — Wish",
+          "name": "Login ulang A \u2014 Wish",
           "request": {
             "method": "POST",
             "header": [
@@ -2717,7 +2717,7 @@
           ]
         },
         {
-          "name": "Create Wish cash — 201 + Location",
+          "name": "Create Wish cash \u2014 201 + Location",
           "request": {
             "method": "POST",
             "header": [
@@ -2764,7 +2764,7 @@
           ]
         },
         {
-          "name": "Login ulang B — Wish ownership",
+          "name": "Login ulang B \u2014 Wish ownership",
           "request": {
             "method": "POST",
             "header": [
@@ -2838,7 +2838,67 @@
           ]
         },
         {
-          "name": "Pay cash — idempotency key",
+          "name": "Fund cash Wish before purchase \u2014 allocation only",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{wish_cash_saving_key}}"
+              }
+            ],
+            "url": "{{baseUrl}}/wishes/{{wish_cash_id}}/savings",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_a}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\": \"750000.00\", \"direction\": \"deposit\", \"note\": \"Dana pembelian tunai\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('wish_cash_saving_key','saving-'+pm.variables.replaceIn('{{$guid}}')); "
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Allocation recorded',()=>pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pay cash \u2014 idempotency key",
           "request": {
             "method": "POST",
             "header": [
@@ -2898,7 +2958,7 @@
           ]
         },
         {
-          "name": "Replay pembayaran cash — tidak double debit",
+          "name": "Replay pembayaran cash \u2014 tidak double debit",
           "request": {
             "method": "POST",
             "header": [
@@ -2949,7 +3009,7 @@
           ]
         },
         {
-          "name": "Pembayaran kedua dengan key baru — 409",
+          "name": "Pembayaran kedua dengan key baru \u2014 409",
           "request": {
             "method": "POST",
             "header": [
@@ -3223,7 +3283,7 @@
       "description": "Preview, create, owner isolation, occurrences, pause/resume, 405 dan archive hanya untuk template yang dibuat runner.",
       "item": [
         {
-          "name": "Login ulang A — Recurring",
+          "name": "Login ulang A \u2014 Recurring",
           "request": {
             "method": "POST",
             "header": [
@@ -3319,7 +3379,7 @@
           ]
         },
         {
-          "name": "Create recurring — 201 + Location",
+          "name": "Create recurring \u2014 201 + Location",
           "request": {
             "method": "POST",
             "header": [
@@ -3366,7 +3426,7 @@
           ]
         },
         {
-          "name": "Login ulang B — Recurring ownership",
+          "name": "Login ulang B \u2014 Recurring ownership",
           "request": {
             "method": "POST",
             "header": [
@@ -3568,7 +3628,7 @@
           ]
         },
         {
-          "name": "Recurring method salah — 405 + Allow",
+          "name": "Recurring method salah \u2014 405 + Allow",
           "request": {
             "method": "PUT",
             "header": [
@@ -3698,7 +3758,7 @@
       "description": "Pembelian memakai paket aktif pertama dan status awal provider; belum ada klaim pembayaran Midtrans settlement. AI provider asli hanya hijau bila provider sungguhan terkonfigurasi dan wallet mencukupi.",
       "item": [
         {
-          "name": "Login ulang A — Token dan AI",
+          "name": "Login ulang A \u2014 Token dan AI",
           "request": {
             "method": "POST",
             "header": [
@@ -3772,7 +3832,7 @@
           ]
         },
         {
-          "name": "Buat pembelian token — 201 + Location",
+          "name": "Buat pembelian token \u2014 201 + Location",
           "request": {
             "method": "POST",
             "header": [
@@ -3832,7 +3892,7 @@
           ]
         },
         {
-          "name": "Replay purchase key sama — tidak membuat order kedua",
+          "name": "Replay purchase key sama \u2014 tidak membuat order kedua",
           "request": {
             "method": "POST",
             "header": [
@@ -3917,7 +3977,7 @@
           ]
         },
         {
-          "name": "Login ulang B — Purchase ownership",
+          "name": "Login ulang B \u2014 Purchase ownership",
           "request": {
             "method": "POST",
             "header": [
@@ -4025,7 +4085,7 @@
           ]
         },
         {
-          "name": "Issue AI API key — satu kali",
+          "name": "Issue AI API key \u2014 satu kali",
           "request": {
             "method": "POST",
             "header": [
@@ -4110,7 +4170,7 @@
           ]
         },
         {
-          "name": "AI API key user A ditolak untuk user B — 403",
+          "name": "AI API key user A ditolak untuk user B \u2014 403",
           "request": {
             "method": "GET",
             "header": [
@@ -4262,7 +4322,7 @@
           ]
         },
         {
-          "name": "AI analyze provider asli — jangan anggap 503 sukses",
+          "name": "AI analyze provider asli \u2014 jangan anggap 503 sukses",
           "request": {
             "method": "POST",
             "header": [
@@ -4360,7 +4420,7 @@
           ]
         },
         {
-          "name": "AI retry same idempotency key — no second debit",
+          "name": "AI retry same idempotency key \u2014 no second debit",
           "request": {
             "method": "POST",
             "header": [
@@ -4464,7 +4524,7 @@
       "description": "Ekspektasi 400/401/404/405/403; 409 diuji pada pembayaran wish kedua.",
       "item": [
         {
-          "name": "Register spoof role/isAdmin — must reject unknown fields",
+          "name": "Register spoof role/isAdmin \u2014 must reject unknown fields",
           "request": {
             "method": "POST",
             "header": [
@@ -4513,7 +4573,7 @@
           ]
         },
         {
-          "name": "Register invalid fields — 400 multiple Joi details",
+          "name": "Register invalid fields \u2014 400 multiple Joi details",
           "request": {
             "method": "POST",
             "header": [
@@ -4553,7 +4613,7 @@
           ]
         },
         {
-          "name": "Protected route without token — 401",
+          "name": "Protected route without token \u2014 401",
           "request": {
             "method": "GET",
             "header": [
@@ -4580,7 +4640,7 @@
           ]
         },
         {
-          "name": "Missing wish ID — 404",
+          "name": "Missing wish ID \u2014 404",
           "request": {
             "method": "GET",
             "header": [
@@ -4614,7 +4674,7 @@
           ]
         },
         {
-          "name": "Wrong method on wish — 405 + Allow",
+          "name": "Wrong method on wish \u2014 405 + Allow",
           "request": {
             "method": "PATCH",
             "header": [
@@ -4661,7 +4721,7 @@
           ]
         },
         {
-          "name": "Not found unknown API route — 404",
+          "name": "Not found unknown API route \u2014 404",
           "request": {
             "method": "GET",
             "header": [
@@ -4695,7 +4755,7 @@
           ]
         },
         {
-          "name": "Login spoof account sesudah register ditolak — 401",
+          "name": "Login spoof account sesudah register ditolak \u2014 401",
           "request": {
             "method": "POST",
             "header": [
@@ -5130,7 +5190,7 @@
       ]
     },
     {
-      "name": "Kenneth29 · angka final dan anti-duplikasi",
+      "name": "Kenneth29 \u00b7 angka final dan anti-duplikasi",
       "item": [
         {
           "name": "K29 Register isolated account",

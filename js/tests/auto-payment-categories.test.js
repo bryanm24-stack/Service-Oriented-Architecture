@@ -75,8 +75,9 @@ test('Automatic payments and personal categories: real DB, owners, migrations an
       await call('DELETE','/categories/'+own.id,undefined,a.token,409);
     });
     await t.test('migration preserves private ownership and used category IDs on retry',async()=>{
+      const before = await db.Transaction.count({where:{id_category:own.id}});
       await migrate();const saved=await db.Category.findByPk(own.id);assert.equal(saved.user_id,a.id);assert.equal(saved.name,own.name);
-      assert.equal(await db.Transaction.count({where:{id_category:own.id}}),1);
+      assert.equal(await db.Transaction.count({where:{id_category:own.id}}),before);
     });
     const bundle=await db.TokenBundle.create({name:'Automatic DEMO',token_quota:1000,price_idr:'15000.00',is_active:true});
     const purchase=await db.TokenPurchase.create({order_id:'SOA-'+randomUUID(),user_id:a.id,token_bundle_id:bundle.id,idempotency_key:randomUUID(),status:'pending',price_idr_snapshot:'15000.00',token_quota_snapshot:1000,bundle_name_snapshot:bundle.name,currency:'IDR',provider_response:{checkout:{token:'test-session',redirect_url:'https://app.sandbox.midtrans.com/snap/v4/redirection/test'}}});

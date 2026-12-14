@@ -26,6 +26,7 @@
     <script src="{{ asset('assets/payment-watch.v1.js') }}" defer></script>
     @stack('head')
     <link rel="stylesheet" href="{{ asset('assets/theme.v1.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/professional.v1.css') }}?v=20261215-2">
 </head>
 
 <body @if(session('recurring_recorded')) data-recurring-recorded @endif>

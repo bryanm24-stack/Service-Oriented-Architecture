@@ -1,5 +1,5 @@
 const Joi = require('joi');
-const { Wish, InstallmentSchedule, WishPayment, Transaction, Category, sequelize } = require('../models');
+const { Wish, InstallmentSchedule, WishPayment, WishSaving, Transaction, Category, sequelize } = require('../models');
 const { parse, idSchema } = require('../utils/validation/resourceSchemas');
 const httpError = require('../utils/httpError');
 const { quote, buildSchedules } = require('../services/wishCalculator');
@@ -18,6 +18,8 @@ const wishSchema = Joi.object({
   down_payment: amount.default('0'),
   tenor_months: Joi.number().integer().min(1).max(120),
   tenor_years: Joi.number().integer().min(1).max(10),
+  interest_method: Joi.string().valid('flat', 'effective', 'annuity', 'manual').default('flat'),
+  manual_schedule: Joi.array().min(1).max(120).items(Joi.object({due_date: require('../utils/validation/recurringCostSchemas').date.required(), principal: positiveAmount.required(), interest: amount.default('0')}).unknown(false)),
   interest_rate: Joi.number().min(0).max(100).precision(2).default(0),
 }).custom((value, helpers) => {
   if (value.payment_method === 'cash') {
@@ -28,6 +30,8 @@ const wishSchema = Joi.object({
     if (toCents(value.down_payment || '0') >= toCents(value.price)) return helpers.error('any.invalid', { message: 'Uang muka harus lebih kecil dari harga barang' });
     if (Boolean(value.tenor_months) === Boolean(value.tenor_years)) return helpers.error('any.invalid', { message: 'Isi salah satu: tenor bulan atau tenor tahun' });
   }
+  if (value.payment_method === 'cash' && (value.manual_schedule || value.interest_method !== 'flat')) return helpers.error('any.invalid');
+  if (value.payment_method === 'installment' && value.interest_method !== 'manual' && value.manual_schedule) return helpers.error('any.invalid');
   return value;
 }).unknown(false);
 
@@ -41,12 +45,21 @@ const ownedWish = async (req, id, options = {}) => {
   if (!wish) throw httpError(404, 'Wish tidak ditemukan');
   return wish;
 };
-const serialized = (wish) => wish.toJSON ? wish.toJSON() : wish;
+const savingsBalance = rows => rows.reduce((n, row) => n + (row.direction === 'deposit' ? toCents(row.amount) : -toCents(row.amount)), 0n);
+const serialized = wish => {
+  const value = wish.toJSON ? wish.toJSON() : wish;
+  if (value.price === undefined) return value;
+  const saved = savingsBalance(value.savings || []);
+  return { ...value, saved_amount: fromCents(saved),
+    savings_remaining: fromCents(saved < toCents(value.price) ? toCents(value.price) - saved : 0n),
+    savings_ready: saved >= toCents(value.price), savings_closed: value.status === 'paid' };
+};
+const savingInclude = {model:WishSaving, as:'savings', separate:true, order:[['id','ASC']]};
 
 const list = async (req, res) => {
   const rows = await Wish.findAll({
     where: owner(req),
-    include: [
+    include: [savingInclude,
       { model: InstallmentSchedule, as: 'installment_schedules', separate: true, order: [['period_number', 'ASC']] },
       { model: WishPayment, as: 'payments', attributes: ['id_wish_payment','payment_type','installment_id','amount','transaction_id','createdAt'], separate: true, order: [['createdAt','ASC']] },
     ],
@@ -57,7 +70,7 @@ const list = async (req, res) => {
 
 const getOne = async (req, res) => {
   const wish = await ownedWish(req, req.params.id, {
-    include: [
+    include: [savingInclude,
       { model: InstallmentSchedule, as: 'installment_schedules', separate: true, order: [['period_number', 'ASC']] },
       { model: WishPayment, as: 'payments', attributes: ['id_wish_payment','payment_type','installment_id','amount','transaction_id','createdAt'], separate: true, order: [['createdAt','ASC']] },
     ],
@@ -81,10 +94,10 @@ const create = async (req, res) => {
     const wish = await Wish.create({
       user_id: userId, name: input.name, price: data.price, payment_method: input.payment_method,
       down_payment: data.down_payment, tenor_months: data.tenor_months,
-      installment_amount: data.installment_amount, interest_rate: data.interest_rate, interest_total: data.interest_total, status: 'planned',
+      installment_amount: data.installment_amount, interest_method: data.interest_method, interest_rate: data.interest_rate, interest_total: data.interest_total, status: 'planned',
     }, { transaction });
     if (input.payment_method === 'installment') {
-      const schedules = buildSchedules(wish.id_wish, data.tenor_months, cents(data.total_installment));
+      const schedules = buildSchedules(wish.id_wish, data.tenor_months, data);
       await InstallmentSchedule.bulkCreate(schedules, { transaction });
     }
     return Wish.findByPk(wish.id_wish, {
@@ -106,16 +119,20 @@ const update = async (req, res) => {
     if (payments.length === 0 && schedules.some((schedule) => schedule.status === 'paid')) {
       throw httpError(409, 'Riwayat cicilan lama belum tersinkron. Jalankan migrasi terbaru sebelum mengubah rencana');
     }
+    const savings = await WishSaving.findAll({where:{wish_id:wish.id_wish},transaction});
+    if (savings.length && input.payment_method !== 'cash') throw httpError(409, 'Tarik seluruh tabungan dan arsipkan rencana ini sebelum berganti metode.');
+    if (payments.length && (wish.interest_method !== 'flat' || input.interest_method !== 'flat'))
+      throw httpError(409, 'Rencana yang sudah dibayar tidak dihitung ulang. Ubah bunga periode mendatang melalui jadwal sesuai tagihan.');
     if (payments.length === 0) {
       const data = quote(input);
       await InstallmentSchedule.destroy({ where: { wish_id: wish.id_wish }, transaction });
       await wish.update({
         name: input.name, price: data.price, payment_method: input.payment_method,
         down_payment: data.down_payment, tenor_months: data.tenor_months,
-        installment_amount: data.installment_amount, interest_rate: data.interest_rate, interest_total: data.interest_total, status: 'planned',
+        installment_amount: data.installment_amount, interest_method: data.interest_method, interest_rate: data.interest_rate, interest_total: data.interest_total, status: 'planned',
       }, { transaction });
       if (input.payment_method === 'installment') {
-        const rows = buildSchedules(wish.id_wish, data.tenor_months, cents(data.total_installment));
+        const rows = buildSchedules(wish.id_wish, data.tenor_months, data);
         await InstallmentSchedule.bulkCreate(rows, { transaction });
       }
     } else {
@@ -165,7 +182,7 @@ const update = async (req, res) => {
       await InstallmentSchedule.bulkCreate(newRows, { transaction });
     }
     return Wish.findByPk(wish.id_wish, { include: [
-      { model: InstallmentSchedule, as: 'installment_schedules', separate: true, order:[['period_number','ASC']] },
+      savingInclude, { model: InstallmentSchedule, as: 'installment_schedules', separate: true, order:[['period_number','ASC']] },
       { model: WishPayment, as: 'payments', separate: true },
     ], transaction });
   });
@@ -177,6 +194,7 @@ const remove = async (req, res) => {
     const wish = await ownedWish(req, req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
     const paid = await InstallmentSchedule.count({ where: { wish_id: wish.id_wish, status: 'paid' }, transaction });
     const payments = await WishPayment.count({ where: { wish_id: wish.id_wish }, transaction });
+    if (savingsBalance(await WishSaving.findAll({where:{wish_id:wish.id_wish},transaction})) > 0n) throw httpError(409, 'Tarik tabungan terlebih dahulu sebelum mengarsipkan rencana.');
     if (paid || payments || wish.status === 'paid') throw httpError(409, 'Wish yang sudah memiliki pembayaran tidak dapat dihapus');
     await wish.destroy({ transaction });
   });
@@ -202,7 +220,7 @@ const actualAmountSchema = Joi.object({
   actual_amount: positiveAmount.required(),
 }).unknown(false);
 const paymentResult = async (payment, wish) => ({
-  wish: serialized(wish),
+  wish: serialized(await Wish.findByPk(wish.id_wish, {include:[savingInclude]})),
   payment: {
     id: payment.id_wish_payment,
     type: payment.payment_type,
@@ -229,6 +247,8 @@ const payCash = async (req, res) => {
     if (wish.status === 'paid') throw httpError(409, 'Wish sudah dibayar');
     const actual = cents(input.actual_amount);
     if (actual <= 0) throw httpError(400, 'Harga aktual harus lebih dari nol');
+    const savings = await WishSaving.findAll({where:{wish_id:wish.id_wish},transaction});
+    if (savingsBalance(savings) < BigInt(actual)) throw httpError(409, 'Tabungan belum cukup untuk harga beli aktual. Tambahkan tabungan terlebih dahulu.');
     const expense = await recordExpense(wish.user_id, actual, `Pembelian cash: ${wish.name}`, transaction);
     const payment = await WishPayment.create({
       wish_id: wish.id_wish, user_id: wish.user_id, payment_type: 'cash',
@@ -302,4 +322,49 @@ const payInstallment = async (req, res) => {
   } });
 };
 
-module.exports = { list, getOne, simulate, create, update, remove, payCash, payDownPayment, payInstallment };
+const savingSchema = Joi.object({
+  direction: Joi.string().valid('deposit','withdrawal').default('deposit'),
+  amount: positiveAmount.required(), note: Joi.string().trim().max(255).allow('').default(''),
+}).unknown(false);
+const saveMoney = async (req,res) => {
+  const key = idempotencyKey(req), input = parse(savingSchema,req.body);
+  const result = await sequelize.transaction(async transaction => {
+    // One owner lock also protects keys reused concurrently across two wishes.
+    await require('../models').User.findByPk(req.user.id,{transaction,lock:transaction.LOCK.UPDATE});
+    const wish = await ownedWish(req,req.params.id,{transaction,lock:transaction.LOCK.UPDATE});
+    const replay = await WishSaving.findOne({where:{user_id:req.user.id,idempotency_key:key},transaction});
+    if (replay) {
+      if (replay.wish_id !== wish.id_wish || replay.direction !== input.direction || toCents(replay.amount) !== toCents(input.amount) || (replay.note || '') !== input.note)
+        throw httpError(409,'Kunci permintaan sudah digunakan untuk setoran berbeda.');
+      return {row:replay,replayed:true};
+    }
+    if (wish.payment_method !== 'cash' || wish.status === 'paid') throw httpError(409,'Tabungan hanya untuk rencana tunai yang belum dibeli.');
+    const balance = savingsBalance(await WishSaving.findAll({where:{wish_id:wish.id_wish},transaction}));
+    const next = balance + (input.direction === 'deposit' ? toCents(input.amount) : -toCents(input.amount));
+    if (next < 0n || next > 999999999999999n) throw httpError(409,'Nominal penarikan melebihi tabungan atau saldo melampaui batas.');
+    return {row:await WishSaving.create({...input,wish_id:wish.id_wish,user_id:req.user.id,idempotency_key:key},{transaction}),replayed:false};
+  });
+  res.status(result.replayed?200:201).json({data:result.row,replayed:result.replayed});
+};
+const updateManualSchedule = async (req,res) => {
+  const input = parse(Joi.object({interest: amount.required(), due_date: require('../utils/validation/recurringCostSchemas').date}).unknown(false),req.body);
+  const result = await sequelize.transaction(async transaction => {
+    const wish = await ownedWish(req,req.params.id,{transaction,lock:transaction.LOCK.UPDATE});
+    if (wish.interest_method !== 'manual' || wish.status === 'paid') throw httpError(409,'Perubahan ini hanya untuk jadwal sesuai tagihan yang belum lunas.');
+    const rows = await InstallmentSchedule.findAll({where:{wish_id:wish.id_wish},order:[['period_number','ASC']],transaction,lock:transaction.LOCK.UPDATE});
+    const index = rows.findIndex(row=>row.id_installment===parse(idSchema,req.params.installmentId));
+    const row = rows[index];
+    if (!row) throw httpError(404,'Jadwal tidak ditemukan.');
+    if (row.status === 'paid' || row.transaction_id) throw httpError(409,'Pembayaran yang sudah dicatat tidak dapat diubah.');
+    if (input.due_date && ((rows[index-1] && input.due_date<=rows[index-1].due_date) || (rows[index+1] && input.due_date>=rows[index+1].due_date)))
+      throw httpError(400,'Tanggal jatuh tempo harus tetap berurutan.');
+    const totalInterest=rows.reduce((sum,item)=>sum+toCents(item.id_installment===row.id_installment?input.interest:item.interest_snapshot),0n);
+    const totalPayment=toCents(wish.price)+totalInterest;
+    if(totalPayment>999999999999999n)throw httpError(400,'Total pembayaran melebihi batas penyimpanan.');
+    await row.update({interest_snapshot:input.interest,amount_snapshot:fromCents(toCents(row.principal_snapshot)+toCents(input.interest)),...(input.due_date?{due_date:input.due_date}:{})},{transaction});
+    await wish.update({interest_total:fromCents(totalInterest),installment_amount:rows[0].amount_snapshot},{transaction});
+    return row;
+  });
+  res.json({data:result});
+};
+module.exports = { saveMoney, updateManualSchedule, list, getOne, simulate, create, update, remove, payCash, payDownPayment, payInstallment };

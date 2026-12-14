@@ -35,6 +35,7 @@ test('Kenneth 29: independent expected totals, HTTP+InnoDB, PDF, recurring and w
   const legacy=await rule('Tagihan konfirmasi','expense','25000.04','2026-12-06','confirmation');
   const cash=(await call('POST','/wishes',{name:'K29 cash',price:'75000.05',payment_method:'cash'},201)).data;
   const wish=(await call('POST','/wishes',{name:'K29 cicilan',price:'240000.08',down_payment:'120000.07',payment_method:'installment',tenor_months:3,interest_rate:0},201)).data;
+  await call('POST','/wishes/'+cash.id_wish+'/savings',{amount:'75000.05'},201,{'Idempotency-Key':randomUUID()});
   let cashTx;
   await scenario('Wish failure rolls back then concurrent identical cash payments create one expense',async()=>{
    const before=await db.Transaction.count({where:{id_user:owner.id}});

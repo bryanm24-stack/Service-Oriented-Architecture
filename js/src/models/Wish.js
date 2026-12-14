@@ -11,6 +11,7 @@ const Wish = sequelize.define('Wish', {
   down_payment: { type: DataTypes.DECIMAL(15, 2), allowNull: false, defaultValue: 0 },
   tenor_months: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
   installment_amount: { type: DataTypes.DECIMAL(15, 2), allowNull: true },
+  interest_method: { type: DataTypes.ENUM('flat', 'effective', 'annuity', 'manual'), allowNull: false, defaultValue: 'flat' },
   interest_rate: { type: DataTypes.DECIMAL(5, 2), allowNull: false, defaultValue: 0 },
   interest_total: { type: DataTypes.DECIMAL(15, 2), allowNull: false, defaultValue: 0 },
   status: { type: DataTypes.ENUM('planned', 'paid'), allowNull: false, defaultValue: 'planned' },

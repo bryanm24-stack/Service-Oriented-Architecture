@@ -14,6 +14,7 @@
     <link rel="icon" href="{{ asset('icons/icon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/app.v1.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/theme.v1.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/professional.v1.css') }}?v=20261215-2">
 </head>
 
 <body class="auth-page">
@@ -22,14 +23,14 @@
             <span class="brand-mark"><x-icon
                         name="wallet" /></span><span>ProjectSOA<small>Keuangan pribadi</small></span></a>
             <div>
-                <p class="eyebrow">Mulai lebih teratur</p>
-                <h1>Kenali arus kas.<br>Rencanakan langkah berikutnya.</h1>
+                <p class="eyebrow">ProjectSOA</p>
+                <h1>Catatan keuangan.<br>Rencana yang terukur.</h1>
                 <p>Catat pemasukan, pahami pengeluaran, dan lihat perkembangannya dalam satu ruang keuangan.</p>
                 <div class="auth-points"><span><x-icon name="check" />Catatan dalam satu tempat</span><span><x-icon
                             name="check" />Ringkasan sesuai periode</span><span><x-icon name="check" />Nyaman di
                         desktop dan ponsel</span></div>
             </div>
-            <p class="small">Satu kebiasaan kecil untuk keputusan yang lebih baik.</p>
+            <p class="small">Transaksi · Tabungan pembelian · Cicilan</p>
         </section>
         <section class="auth-form-panel">
             <div class="auth-form-inner">

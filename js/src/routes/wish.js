@@ -20,6 +20,9 @@ router.route('/:id/installments/:installmentId/pay')
   .post(asyncHandler(controller.payInstallment))
   .all(methodNotAllowed('POST'));
 
+router.route('/:id/savings').post(asyncHandler(controller.saveMoney)).all(methodNotAllowed('POST'));
+router.route('/:id/installments/:installmentId').patch(asyncHandler(controller.updateManualSchedule)).all(methodNotAllowed('PATCH'));
+
 router.route('/:id/pay')
   .post(asyncHandler(controller.payCash))
   .all(methodNotAllowed('POST'));

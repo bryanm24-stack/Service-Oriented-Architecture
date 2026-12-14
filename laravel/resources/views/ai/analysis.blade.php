@@ -3,7 +3,7 @@
 @section('title', 'Analisis AI')
 
 @push('head')
-<link rel="stylesheet" href="{{ asset('assets/ai-chat.v1.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/ai-chat.v1.css') }}?v=20261215-2">
 @endpush
 
 @section('content')
@@ -62,7 +62,7 @@
                     title="{{ $item['title'] }}"
                 >
                     <span class="ai-history-icon">▤</span>
-                    <span class="ai-history-title">{{ $item['title'] }}</span>
+                    <span class="ai-history-title">{{ $item['title'] }}@if(!empty($item['is_demo'])) <small>· Demo</small>@endif</span>
                 </a>
 
                 <form
@@ -78,11 +78,10 @@
                         type="submit"
                         class="ai-delete-chat"
                         title="Hapus percakapan"
-                        aria-label="Hapus percakapan"
+                        aria-label="Hapus percakapan {{ $item['title'] }}"
                     >
-                        <svg viewBox="0 0 24 24">
-                            <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3"/>
-                        </svg>
+                        <x-icon name="trash" />
+                        <span class="sr-only">Hapus percakapan</span>
                     </button>
                 </form>
 
@@ -125,6 +124,7 @@
     {{-- MAIN CHAT --}}
     <section class="ai-chat-main">
 
+
         <header class="ai-chat-topbar">
 
             <div>
@@ -146,6 +146,7 @@
 
         {{-- AREA PERCAKAPAN --}}
         <div class="ai-conversation" id="aiConversation">
+        @if(!empty($activeChat['is_demo']))<div class="alert notice" role="status">Contoh percakapan simulasi. Mengirim pertanyaan baru tetap memakai provider dan kuota akun.</div>@endif
 
             @if(!$hasChat)
 

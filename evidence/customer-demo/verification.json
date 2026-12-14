@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-15",
+  "checks": [
+    {
+      "name": "Production refuses execution, including a misleading test flag",
+      "status": "passed"
+    },
+    {
+      "name": "An existing real account with the same email is never overwritten",
+      "status": "passed"
+    },
+    {
+      "name": "Failure at the final wallet write rolls the entire fixture back",
+      "status": "passed"
+    },
+    {
+      "name": "Create a new ordinary customer with the requested scrypt password and rich data",
+      "status": "passed"
+    },
+    {
+      "name": "AI credit minus usage matches the wallet and every completed usage debit",
+      "status": "passed"
+    },
+    {
+      "name": "Login loads only this owner simulated chats, with no password in its response",
+      "status": "passed"
+    },
+    {
+      "name": "Repeated and concurrent seed requests preserve changed password and modified data",
+      "status": "passed"
+    }
+  ],
+  "provider_calls": 0,
+  "status": "passed",
+  "fixture": {
+    "created": true,
+    "email": "customer.demo@example.com",
+    "initial_password": "12345678",
+    "user_id": 5,
+    "as_of": "2026-12-15",
+    "transactions": 40,
+    "wishes": 7,
+    "savings": 7,
+    "recurring_rules": 3,
+    "simulated_ai_completed": 6,
+    "simulated_ai_failed": 1,
+    "token_credit": 50000,
+    "token_used": 3390,
+    "token_available": 46610,
+    "provider_calls": 0
+  }
+}

@@ -305,6 +305,7 @@ CREATE TABLE IF NOT EXISTS wishes (
   down_payment DECIMAL(15,2) NOT NULL DEFAULT 0,
   tenor_months INT UNSIGNED NULL,
   installment_amount DECIMAL(15,2) NULL,
+  interest_method ENUM('flat','effective','annuity','manual') NOT NULL DEFAULT 'flat',
   interest_rate DECIMAL(5,2) NOT NULL DEFAULT 0,
   interest_total DECIMAL(15,2) NOT NULL DEFAULT 0,
   status ENUM('planned','paid') NOT NULL DEFAULT 'planned',
@@ -326,6 +327,8 @@ CREATE TABLE IF NOT EXISTS installment_schedules (
   period_number INT UNSIGNED NOT NULL,
   due_date DATE NOT NULL,
   amount_snapshot DECIMAL(15,2) NOT NULL,
+  principal_snapshot DECIMAL(15,2) NULL,
+  interest_snapshot DECIMAL(15,2) NULL,
   status ENUM('planned','paid') NOT NULL DEFAULT 'planned',
   transaction_id INT UNSIGNED NULL,
   createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -561,4 +564,22 @@ CREATE TABLE IF NOT EXISTS savings_goals (
   target_month CHAR(7) NOT NULL,
   INDEX idx_savings_owner (user_id, id),
   CONSTRAINT fk_savings_goal_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- Wish savings are allocations only, never Transaction expenses.
+CREATE TABLE IF NOT EXISTS wish_savings (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  wish_id INT UNSIGNED NOT NULL,
+  user_id INT NOT NULL,
+  direction ENUM('deposit','withdrawal') NOT NULL,
+  amount DECIMAL(15,2) NOT NULL,
+  note VARCHAR(255) NULL,
+  idempotency_key VARCHAR(100) NOT NULL,
+  createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_wish_saving_owner_key (user_id,idempotency_key),
+  KEY idx_wish_saving_history (wish_id,id),
+  CONSTRAINT fk_wish_saving_wish FOREIGN KEY (wish_id) REFERENCES wishes(id_wish) ON DELETE RESTRICT,
+  CONSTRAINT fk_wish_saving_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+  CONSTRAINT chk_wish_saving_amount CHECK (amount > 0)
 ) ENGINE=InnoDB;

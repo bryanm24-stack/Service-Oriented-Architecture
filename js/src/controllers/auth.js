@@ -59,6 +59,7 @@ const login = async (req, res) => {
     const session = await AuthSession.create({id:randomUUID(),user_id:user.id,token_hash:digest(refresh),expires_at:new Date(Date.now()+7*86400000)},{transaction});
     return {user,session};
   });
+  const demoChats = await require('../services/demoCustomer').conversationsFor(user);
   res.cookie('refreshToken', refresh, { ...cookieOptions(), maxAge: 7 * 86400000 });
   res
     .set('Cache-Control', 'no-store')
@@ -67,6 +68,7 @@ const login = async (req, res) => {
       tokenType: 'Bearer',
       expiresIn: 900,
       user: publicUser(user),
+      ...(demoChats.length ? { demo_chats: demoChats } : {}),
     });
 };
 const refresh = async (req, res) => {

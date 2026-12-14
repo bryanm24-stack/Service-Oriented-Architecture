@@ -1,0 +1,584 @@
+{
+  "info": {
+    "name": "SOA Wish Savings \u2014 revised 15 Dec 2026",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3001/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Register disposable test owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Wish Runner\", \"email\": \"{{wish_email}}\", \"password\": \"WishRunner2026!\", \"konfirmasi_password\": \"WishRunner2026!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('wish_email','wish-'+pm.variables.replaceIn('{{$guid}}')+'@example.com');pm.collectionVariables.set('saving_key','saving-'+pm.variables.replaceIn('{{$guid}}'));pm.collectionVariables.set('purchase_key','purchase-'+pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{wish_email}}\", \"password\": \"WishRunner2026!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('wish_access',pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create cash target",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Laptop runner\", \"price\": \"1000.00\", \"payment_method\": \"cash\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('wish_id',pm.response.json().data.id_wish);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Allocate first deposit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{saving_key}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes/{{wish_id}}/savings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": \"400.00\", \"direction\": \"deposit\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replay deposit safely",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{saving_key}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes/{{wish_id}}/savings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": \"400.00\", \"direction\": \"deposit\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Replay',()=>pm.expect(pm.response.json().replayed).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Insufficient funding rejects purchase",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{purchase_key}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes/{{wish_id}}/pay",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"actual_amount\": \"1000.00\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fund remaining target",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "saving-{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes/{{wish_id}}/savings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": \"600.00\", \"direction\": \"deposit\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Savings leave actual expense unchanged",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          }
+        ],
+        "url": "{{baseUrl}}/transactions/summary"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('No expense from allocations',()=>pm.expect(pm.response.json().data.expense).to.eql('0.00'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm actual purchase",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{purchase_key}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes/{{wish_id}}/pay",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"actual_amount\": \"1000.00\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replay purchase safely",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{purchase_key}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes/{{wish_id}}/pay",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"actual_amount\": \"1000.00\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Only one actual expense",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          }
+        ],
+        "url": "{{baseUrl}}/transactions/summary"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Expense counted once',()=>pm.expect(pm.response.json().data.expense).to.eql('1000.00'));pm.test('One transaction',()=>pm.expect(pm.response.json().data.total_transactions).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compare effective interest",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes/simulate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Effective runner\", \"price\": \"1200.00\", \"down_payment\": \"0\", \"payment_method\": \"installment\", \"tenor_months\": 12, \"interest_rate\": 12, \"interest_method\": \"effective\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Interest 78',()=>pm.expect(pm.response.json().data.interest_total).to.eql('78.00'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compare annuity interest",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes/simulate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Annuity runner\", \"price\": \"1200.00\", \"down_payment\": \"0\", \"payment_method\": \"installment\", \"tenor_months\": 12, \"interest_rate\": 12, \"interest_method\": \"annuity\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Interest 79.42',()=>pm.expect(pm.response.json().data.interest_total).to.eql('79.42'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manual schedule",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Manual runner\", \"price\": \"1000\", \"payment_method\": \"installment\", \"tenor_months\": 2, \"interest_method\": \"manual\", \"manual_schedule\": [{\"due_date\": \"2027-01-31\", \"principal\": \"500\", \"interest\": \"50\"}, {\"due_date\": \"2027-02-28\", \"principal\": \"500\", \"interest\": \"40\"}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const d=pm.response.json().data;pm.collectionVariables.set('manual_id',d.id_wish);pm.collectionVariables.set('manual_period',d.installment_schedules[1].id_installment);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Change unpaid manual interest",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{wish_access}}"
+          }
+        ],
+        "url": "{{baseUrl}}/wishes/{{manual_id}}/installments/{{manual_period}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"interest\": \"25.00\", \"due_date\": \"2027-02-28\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

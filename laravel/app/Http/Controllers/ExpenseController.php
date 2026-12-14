@@ -40,12 +40,24 @@ class ExpenseController extends Controller
 
     public function pdf(Request $request, \App\Services\AuthApi $auth)
     {
-        $values = $request->validate(['period' => ['nullable', 'date_format:Y-m']]);
+        $values = $request->validate([
+            'period' => ['nullable', 'date_format:Y-m'],
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d', ...($request->filled('start_date') ? ['after_or_equal:start_date'] : [])],
+            'sort' => ['nullable', 'in:asc,desc'],
+        ]);
         $month = \Carbon\CarbonImmutable::parse(($values['period'] ?? now('Asia/Jakarta')->format('Y-m')).'-01', 'Asia/Jakarta');
-        $pdf = $auth->authorized('GET', '/reports/expenses/pdf', ['startDate' => $month->toDateString(), 'endDate' => $month->endOfMonth()->toDateString()]);
+        $start = $values['start_date'] ?? $month->toDateString();
+        $end = $values['end_date'] ?? $month->endOfMonth()->toDateString();
+        if ($start > $end) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['end_date' => 'Tanggal akhir PDF harus setelah atau sama dengan tanggal awal.']);
+        }
+        $query = ['startDate' => $start, 'endDate' => $end];
+        if (isset($values['sort'])) $query['sort'] = $values['sort'];
+        $pdf = $auth->authorized('GET', '/reports/expenses/pdf', $query);
         $auth->validateResponse($pdf);
         return response($pdf->body(), 200, ['Content-Type' => 'application/pdf',
-            'Cache-Control' => 'private, no-store', 'Content-Disposition' => 'inline; filename="pengeluaran-'.$month->format('Y-m').'.pdf"']);
+            'Cache-Control' => 'private, no-store', 'Content-Disposition' => 'inline; filename="pengeluaran-'.$start.'-'.$end.'.pdf"']);
     }
 
     public function create(FinanceApi $api)

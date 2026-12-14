@@ -1,6 +1,6 @@
 # Rancangan final ProjectSOA
 
-Versi 13 Desember 2026 untuk SOA-20261214-29. Sumber awal revisi: Automatic v2. Dokumen ini menjadi kontrak aktif bersama README dan panduan demo; rancangan versi sebelumnya ada di `docs/history/v2/`.
+Versi 13 Desember 2026 untuk SOA-20261214-29. Sumber awal revisi: Automatic v2. Dokumen ini menjadi kontrak aktif bersama README dan panduan demo; dokumentasi lama yang bertentangan telah dihapus.
 
 ## Arsitektur
 
@@ -48,6 +48,7 @@ erDiagram
 ```mermaid
 erDiagram
     User ||--o{ Wish : merencanakan
+    Wish ||--o{ WishSaving : menabung
     Wish ||--o{ InstallmentSchedule : menjadwalkan
     Wish ||--o{ WishPayment : membayar
     InstallmentSchedule o|--o| WishPayment : menautkan
@@ -73,6 +74,12 @@ erDiagram
 ```
 
 Model/tabel Budget–Category N:M, ManualAccount, SavingsGoal dan impor bank disimpan untuk data historis dan kompatibilitas migrasi. Mereka tidak menjadi fitur aktif atau sumber hitungan UI final. Penghapusan fitur tidak menjalankan DROP/TRUNCATE; kategori yang masih dirujuk data historis tetap dilindungi foreign key.
+
+## Wish tabungan dan cicilan — revisi 15 Desember 2026
+
+Cash memakai WishSaving sebagai alokasi tabungan. Setoran dan penarikan tidak membentuk Transaction. Konfirmasi pembelian memerlukan tabungan cukup untuk harga aktual; satu WishPayment cash dan satu Transaction expense dibuat atomik. Klik ulang dengan key sama mengembalikan pembayaran yang sama. Setelah dibeli, tabungan ditutup; selisih alokasi dilepas. Pembelian historis yang sudah lunas tidak diubah.
+
+Cicilan mendukung `flat`, `effective`, `annuity` dan `manual`. Nilai suku bunga otomatis adalah nominal per tahun, dibagi 12 untuk periode bulanan. Jadwal baru menyimpan pokok/bunga dan total per periode. Manual menerima tanggal, pokok, dan bunga; total pokok harus tepat harga dikurangi DP. Hanya bunga/tanggal jadwal manual yang belum dibayar dapat diubah. Histori paid tidak dihitung ulang. Lihat [alur dan contoh](docs/WISH_DAN_CICILAN.md).
 
 ## Endpoint aktif
 
@@ -136,6 +143,10 @@ Daftar berikut berasal dari router Express versi final. Autentikasi selalu diper
 | POST | `/ai-subscription` | Owner JWT |
 | GET | `/ai-subscription` | Owner JWT |
 | POST | `/ai-subscription/cancel` | Owner JWT |
+| GET | `/admin/users` | Admin |
+| PATCH | `/admin/users/:id/ban` | Admin |
+| POST | `/wishes/:id/savings` | Owner JWT + Idempotency-Key |
+| PATCH | `/wishes/:id/installments/:installmentId` | Owner JWT; manual, belum dibayar |
 | POST | `/wishes/simulate` | Owner JWT |
 | GET | `/wishes` | Owner JWT |
 | POST | `/wishes` | Owner JWT |
@@ -165,6 +176,12 @@ Daftar berikut berasal dari router Express versi final. Autentikasi selalu diper
 
 Metadata root, implicit HEAD/OPTIONS dan worker internal tidak dicantumkan sebagai endpoint bisnis. Worker internal memakai kapabilitas proses acak, terpisah dari JWT pengguna. Endpoint retired mengembalikan 410, termasuk `/recommendations/free`, `/budgets`, `/users/:id/budgets`, `/planning`, `/manual-account` dan `/savings-goals` beserta detailnya.
 
-## Pembuktian
+## Customer demo lokal
 
-Gunakan [panduan Kenneth 29](docs/SOA-20261214-29.md) untuk dataset tetap, formula, expected/actual dan lokasi tes. [VERIFIKASI.md](evidence/SOA-20261214-29/VERIFIKASI.md) mencatat jumlah pengujian yang benar-benar dijalankan dan batas lingkungan. Kehadiran request Postman tidak berarti provider asli sudah berhasil; status pengujian provider nyata dipisahkan dari mock/DB lokal.
+`js/scripts/seed-customer-demo.js` membuat customer terpisah dengan email khusus dan penanda ledger `customer_demo_seed`. Seluruh fixture atomik, tidak menimpa akun existing, dan idempotent pada pengulangan. Kredensial awal ada di README. Peran tetap user; tidak membuat pembayaran sukses atau subscription provider. Riwayat order terminal tidak diambil worker sinkronisasi pending.
+
+`js/src/services/demoCustomer.js` hanya memuat percakapan simulasi untuk pemilik email fixture yang juga memiliki penanda ledger miliknya. Login menyertakan `demo_chats` hanya untuk akun tersebut; respons tetap no-store. Laravel menginisialisasi chat pada sesi akun yang login. Refresh mempertahankan chat/key hanya bila ID pemilik sama. Respons penggunaan AI menyertakan flag `is_demo`; ledger dan penggunaan tetap mengikuti rumus token yang sama. Data chat dummy tidak diklaim sebagai respons provider asli.
+
+## Pengujian
+
+`npm test`, `npm run test:mysql`, `npm run test:wish:mysql`, dan `php artisan test`. Tes database menggunakan nama acak `soa_test_*` yang terpisah dari database pengguna. Hasil revisi terbaru ada di `evidence/wish-revision/verification.json`; hasil milestone sebelumnya tidak mewakili revisi ini. Tidak ada klaim provider Midtrans/Gemini nyata dari pengujian lokal.

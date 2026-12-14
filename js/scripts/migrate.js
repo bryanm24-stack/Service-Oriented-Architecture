@@ -110,6 +110,9 @@ const main = async () => {
     if (ledgerType.length && !String(ledgerType[0].Type).includes("'expire'")) {
       await connection.query("ALTER TABLE token_ledgers MODIFY entry_type ENUM('credit','debit','reserve','release','expire') NOT NULL DEFAULT 'credit'");
     }
+    await addColumn('wishes', 'interest_method', "ENUM('flat','effective','annuity','manual') NOT NULL DEFAULT 'flat'");
+    await addColumn('installment_schedules', 'principal_snapshot', 'DECIMAL(15,2) NULL');
+    await addColumn('installment_schedules', 'interest_snapshot', 'DECIMAL(15,2) NULL');
     await addColumn('wishes', 'deletedAt', 'DATETIME NULL');
     await addColumn('users', 'banned_at', 'DATETIME NULL');
     await addColumn('users', 'banned_by', 'INT NULL');

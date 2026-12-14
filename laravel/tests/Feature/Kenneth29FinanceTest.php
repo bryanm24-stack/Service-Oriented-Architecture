@@ -33,7 +33,7 @@ final class Kenneth29FinanceTest extends TestCase
         foreach(['/app/dashboard?period=2026-12','/app/transactions?period=2026-12'] as $url){
             $r=$this->get($url)->assertOk(); foreach(['1200000.22','410000.22','790000.00'] as $a)$r->assertSee(Money::displayDecimal($a));
         }
-        $this->get('/app/wishes/'.$s['cash']['id_wish'])->assertOk()->assertSee('Rp75.000,05')->assertSee('Lunas')->assertSee('Rp0');
+        $this->get('/app/wishes/'.$s['cash']['id_wish'])->assertOk()->assertSee('Rp75.000,05')->assertSee('Sudah dibeli')->assertSee('Rp0');
         $this->get('/app/wishes/'.$s['wish']['id_wish'])->assertOk()->assertSee('Rp160.000,07')->assertSee('Rp80.000,01')->assertSee('Rp40.000,01')->assertSee('Berjalan');
         $this->get('/app/recurring-costs')->assertOk()->assertSee('Rp50.000,03')->assertSee('Rp25.000,04')->assertSee('Selesai');
         $this->get('/app/recurring-costs?tab=history')->assertOk()->assertSee('Rp50.000,03')->assertSee('Otomatis')->assertSee('14 Des 2026')->assertDontSee('06 Des 2026');

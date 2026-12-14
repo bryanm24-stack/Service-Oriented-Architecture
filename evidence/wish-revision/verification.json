@@ -1,0 +1,54 @@
+{
+  "release": "Wish savings, installments and isolated customer demo",
+  "date": "2026-12-15",
+  "source": "Final Kenneth29, current project ZIP",
+  "unit": {
+    "passed": 66,
+    "skipped_sql_suites": 17,
+    "failed": 0
+  },
+  "mysql": {
+    "passed": 111,
+    "failed": 0,
+    "mode": "Real local MariaDB/InnoDB and Express HTTP; temporary soa_test_* databases"
+  },
+  "laravel": {
+    "tool": "phpunit",
+    "result": "passed",
+    "tests": 77,
+    "passed": 77,
+    "assertions": 583,
+    "duration_ms": 1395
+  },
+  "http_ui": {
+    "passed": 28,
+    "failed": 0,
+    "mode": "Real Laravel/Blade + Express + MySQL HTTP, without browser layout engine"
+  },
+  "postman": {
+    "requests": 15,
+    "assertions": 21,
+    "failed": 0
+  },
+  "browser_visual": {
+    "status": "not_executed",
+    "reason": "Chromium requires Unix sockets blocked by this environment. No responsive screenshot pass is claimed."
+  },
+  "provider_real": {
+    "status": "not_executed"
+  },
+  "windows_launcher": {
+    "status": "reviewed, not executed on Linux"
+  },
+  "removed_markdown": 53,
+  "customer_demo": {
+    "fixture_checks": 7,
+    "http_ui_checks": 10,
+    "provider_calls": 0,
+    "status": "passed"
+  },
+  "layout_fix": {
+    "verification": "evidence/layout-fix/verification.json",
+    "http_ui_checks": 3
+  }
+}

@@ -118,6 +118,21 @@ final class FinanceApi
         return $response->json('data') ?? [];
     }
 
+    public function simulateWishPlan(array $values): array
+    {
+        return $this->request('POST', '/wishes/simulate', $values)['data'];
+    }
+
+    public function saveWishMoney(int $id, array $values, string $key): array
+    {
+        return $this->wishPayment('/wishes/'.$id.'/savings', $values, $key);
+    }
+
+    public function updateWishInstallment(int $id, int $installmentId, array $values): void
+    {
+        $this->request('PATCH', '/wishes/'.$id.'/installments/'.$installmentId, $values);
+    }
+
     public function payCashWish(int $id, string $actualAmount, string $key): array
     {
         return $this->wishPayment('/wishes/'.$id.'/pay', ['actual_amount' => $actualAmount], $key);

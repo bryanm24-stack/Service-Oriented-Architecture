@@ -78,6 +78,7 @@ test('Kenneth 21: expected constants, real InnoDB, cross-module totals, rollback
     });
     const cash = (await call('POST', '/wishes', { name: 'K21 cash', price: '75000.05', payment_method: 'cash' }, 201)).data;
     const cashKey = randomUUID();
+    await call('POST','/wishes/'+cash.id_wish+'/savings',{amount:'75000.05'},201,{'Idempotency-Key':randomUUID()});
     const cashResult = await call('POST', '/wishes/' + cash.id_wish + '/pay', { actual_amount: '75000.05' }, 200, { 'Idempotency-Key': cashKey });
     const wish = (await call('POST', '/wishes', { name: 'K21 installment', price: '240000.08', down_payment: '120000.07', payment_method: 'installment', tenor_months: 3, interest_rate: 0 }, 201)).data;
     check('installment rounding last', wish.installment_schedules[2].amount_snapshot, '40000.01');
@@ -133,6 +134,7 @@ test('Kenneth 21: expected constants, real InnoDB, cross-module totals, rollback
       const rollbackWish = (await call('POST', '/wishes', { name: 'K21 rollback', price: '1.23', payment_method: 'cash' }, 201)).data;
       const before = await db.Transaction.count({ where: { id_user: owner } });
       db.WishPayment.addHook('beforeCreate', 'k21-insert-failure', () => { throw Error('K21 simulated insert failure'); });
+      await call('POST','/wishes/'+rollbackWish.id_wish+'/savings',{amount:'1.23'},201,{'Idempotency-Key':randomUUID()});
       try { await call('POST', '/wishes/' + rollbackWish.id_wish + '/pay', { actual_amount: '1.23' }, 500, { 'Idempotency-Key': randomUUID() }); }
       finally { db.WishPayment.removeHook('beforeCreate', 'k21-insert-failure'); }
       check('rollback actual transaction count', await db.Transaction.count({ where: { id_user: owner } }), before);

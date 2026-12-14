@@ -63,7 +63,23 @@ final class AuthApi
         if (! $refresh) {
             throw new ApiUnavailable('Cookie sesi belum diterima dari API.');
         }
-        Session::put('soa', ['access_token' => $body['accessToken'], 'refresh_token' => $refresh, 'user' => $body['user']]);
+        $previous = Session::get('soa', []);
+        $state = ['access_token' => $body['accessToken'], 'refresh_token' => $refresh, 'user' => $body['user']];
+        // Refresh must not mix histories between owners or discard this owner's chat state.
+        if ((int) ($previous['user']['id'] ?? 0) === (int) ($body['user']['id'] ?? -1)) {
+            foreach (['ai_chats', 'ai_api_key'] as $key) {
+                if (array_key_exists($key, $previous)) $state[$key] = $previous[$key];
+            }
+        }
+        if (is_array($body['demo_chats'] ?? null) && !isset($state['ai_chats'])) {
+            $state['ai_chats'] = [];
+            foreach (array_slice($body['demo_chats'], 0, 12) as $chat) {
+                if (is_array($chat) && \Illuminate\Support\Str::isUuid($chat['id'] ?? '') && ($chat['is_demo'] ?? false) === true) {
+                    $state['ai_chats'][$chat['id']] = $chat;
+                }
+            }
+        }
+        Session::put('soa', $state);
     }
 
     public function login(array $values): void

@@ -193,7 +193,7 @@ const analyze = async (req, res) => {
   if (committed.needsReconciliation) return res.status(202).json({ data: { status: 'needs_reconciliation', message: 'Penggunaan telah diproses provider dan sedang menunggu pemeriksaan saldo.', usage: presentUsage(committed.usage), wallet: await wallet.walletSummary(req.user.id) } });
   return res.json({ data: { answer, usage: presentUsage(committed.usage), wallet: await wallet.walletSummary(req.user.id), replayed: false } });
 };
-const presentUsage = (usage) => ({ id: String(usage.id), status: usage.status, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens, provider_total_tokens: usage.provider_total_tokens, actual_tokens: usage.actual_tokens, reserved_tokens: usage.reserved_tokens, thinking_tokens: usage.thinking_tokens, cache_tokens: usage.cache_tokens, tool_tokens: usage.tool_tokens, createdAt: usage.createdAt, completed_at: usage.completed_at });
+const presentUsage = (usage) => ({ is_demo: usage.provider === 'demo', id: String(usage.id), status: usage.status, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens, provider_total_tokens: usage.provider_total_tokens, actual_tokens: usage.actual_tokens, reserved_tokens: usage.reserved_tokens, thinking_tokens: usage.thinking_tokens, cache_tokens: usage.cache_tokens, tool_tokens: usage.tool_tokens, createdAt: usage.createdAt, completed_at: usage.completed_at });
 const walletGet = async (req, res) => res.json({ data: await wallet.walletSummary(req.user.id) });
 const usages = async (req, res) => {
   const filters = parse(pagination, req.query);

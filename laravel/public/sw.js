@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'projectsoa-pwa-shell-v14-final29-profile-theme';
+const CACHE_NAME = 'projectsoa-pwa-shell-v16-layout-pdf';
 const STATIC_ASSETS = [
     '/offline.html',
     '/assets/app.v1.css',
@@ -12,6 +12,10 @@ const STATIC_ASSETS = [
     '/assets/navigation.v1.css',
     '/assets/navigation.v1.js',
     '/assets/wishes.v1.css',
+    '/assets/wishes.v2.js',
+    '/assets/professional.v1.css',
+    '/assets/ai-chat.v1.css',
+    '/assets/ai-chat.v1.js',
     '/assets/recurring.v2.css',
     '/assets/recurring.v2.js',
     '/icons/icon.svg',
