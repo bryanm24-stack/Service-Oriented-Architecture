@@ -1,4 +1,4 @@
-# Rancangan final ProjectSOA
+# Rancangan final Belanjaga
 
 Versi 13 Desember 2026 untuk SOA-20261214-29. Sumber awal revisi: Automatic v2. Dokumen ini menjadi kontrak aktif bersama README dan panduan demo; dokumentasi lama yang bertentangan telah dihapus.
 

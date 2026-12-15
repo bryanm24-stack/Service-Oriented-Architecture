@@ -1,7 +1,7 @@
 {
     "id": "/",
-    "name": "ProjectSOA — Keuangan Pribadi",
-    "short_name": "ProjectSOA",
+    "name": "Belanjaga — Keuangan Pribadi",
+    "short_name": "Belanjaga",
     "description": "Catatan pengeluaran dan anggaran pribadi.",
     "lang": "id",
     "start_url": "/?source=pwa",

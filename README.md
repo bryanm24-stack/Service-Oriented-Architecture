@@ -1,4 +1,4 @@
-# ProjectSOA — Wish, Tabungan & Cicilan
+# Belanjaga — Wish, Tabungan & Cicilan
 
 Revisi 15 Desember 2026, berbasis Final Kenneth 29. Backend Express/Sequelize/MySQL dan web Laravel/Blade. Fitur aktif: transaksi, dashboard, recurring, Wish/tabungan/cicilan, PDF, analisis AI, token/Midtrans, subscription AI, profil dan admin. Bank, Tips Gratis, Anggaran, serta Rekening & Target tetap dihentikan; URL lama mengembalikan 410.
 

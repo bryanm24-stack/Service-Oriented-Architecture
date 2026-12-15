@@ -30,7 +30,7 @@
 
                 <span>
                     Asisten AI
-                    <small>ProjectSOA</small>
+                    <small>Belanjaga</small>
                 </span>
             </a>
 

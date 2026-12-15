@@ -1,4 +1,4 @@
-# Mengaktifkan Gemini untuk ProjectSOA
+# Mengaktifkan Gemini untuk Belanjaga
 
 Paket ini menghubungkan **AI & Token → Analisis AI** ke Gemini Developer API. Pertanyaan memakai transaksi akun yang login. Kuota aplikasi dicatat melalui wallet dan ledger yang sudah tersedia.
 
@@ -7,7 +7,7 @@ Model bawaan **gemini-3.5-flash-lite** memiliki input dan output gratis pada Sta
 ## 1. Buat API key Gemini
 
 1. Buka [Google AI Studio API keys](https://aistudio.google.com/apikey), lalu masuk dengan akun Google.
-2. Setujui persyaratan jika diminta. Klik **Create API key** dan pilih atau buat project, misalnya **ProjectSOA**. Jika sudah ada key bawaan yang bisa dipakai, salin key tersebut.
+2. Setujui persyaratan jika diminta. Klik **Create API key** dan pilih atau buat project, misalnya **Belanjaga**. Jika sudah ada key bawaan yang bisa dipakai, salin key tersebut.
 3. Periksa tier project di halaman **Projects** atau **Usage**. Untuk memakai kuota gratis, gunakan project dengan **Free Tier** yang tersedia di akunmu.
 4. Salin key ke file konfigurasi pada langkah berikut. Simpan key di komputer yang menjalankan server Node.
 
@@ -41,7 +41,7 @@ cd ..
 
 Migrasi ini menjalankan perubahan tambahan pada database pengembangan. Buat cadangan data kelompok sebelum upgrade.
 
-Buka [ProjectSOA lokal](http://127.0.0.1:8000). Launcher sekarang menerima Node.js **24 atau lebih baru**, termasuk versi **25.2.1** pada screenshot. Node 24 adalah runtime yang dipakai saat pengujian kode. Pemeriksaan versi launcher memberi informasi untuk runtime lain dan melanjutkan persiapan. Berkas BAT perlu dijalankan di Windows/Laragon untuk verifikasi pada komputer pengguna.
+Buka [Belanjaga lokal](http://127.0.0.1:8000). Launcher sekarang menerima Node.js **24 atau lebih baru**, termasuk versi **25.2.1** pada screenshot. Node 24 adalah runtime yang dipakai saat pengujian kode. Pemeriksaan versi launcher memberi informasi untuk runtime lain dan melanjutkan persiapan. Berkas BAT perlu dijalankan di Windows/Laragon untuk verifikasi pada komputer pengguna.
 
 ## 3. Periksa key tanpa menyalin perintah panjang
 

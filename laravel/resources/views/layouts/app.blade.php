@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <script src="{{ asset('assets/theme.v1.js') }}"></script>
-    <title>@yield('title', 'Keuangan') · ProjectSOA</title>
+    <title>@yield('title', 'Keuangan') · Belanjaga</title>
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="icon" href="{{ asset('icons/icon.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
@@ -26,7 +26,7 @@
     <script src="{{ asset('assets/payment-watch.v1.js') }}" defer></script>
     @stack('head')
     <link rel="stylesheet" href="{{ asset('assets/theme.v1.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/professional.v1.css') }}?v=20261215-2">
+    <link rel="stylesheet" href="{{ asset('assets/professional.v1.css') }}?v=20261215-3">
 </head>
 
 <body @if(session('recurring_recorded')) data-recurring-recorded @endif>
@@ -34,7 +34,7 @@
     <div class="app-shell">
         <aside class="sidebar">
             <a class="brand" href="{{ route('dashboard') }}"><span class="brand-mark"><x-icon
-                        name="wallet" /></span><span>ProjectSOA<small>Keuangan pribadi</small></span></a>
+                        name="wallet" /></span><span>Belanjaga<small>Keuangan pribadi</small></span></a>
             <p class="sidebar-caption">Menu utama</p>
             <x-sidebar-navigation context="desktop" />
         </aside>
@@ -45,7 +45,7 @@
                         aria-controls="navigation-dialog" aria-expanded="false" aria-haspopup="dialog" aria-label="Buka menu navigasi">
                         <x-icon name="menu" />
                     </button>
-                    <a class="mobile-brand" href="{{ route('dashboard') }}"><span class="brand-mark"><x-icon name="wallet" /></span>ProjectSOA</a>
+                    <a class="mobile-brand" href="{{ route('dashboard') }}"><span class="brand-mark"><x-icon name="wallet" /></span>Belanjaga</a>
                 </div>
                 <span class="desktop-label">Ruang keuangan pribadi</span>
                 <div class="topbar-actions"><a href="{{ route('profile.edit') }}" class="profile-link" aria-label="Pengaturan akun {{ session('soa.user.name') }}"><span aria-hidden="true">{{ mb_strtoupper(mb_substr(session('soa.user.name','U'),0,1)) }}</span><strong>{{ session('soa.user.name') }}</strong></a>
@@ -87,7 +87,7 @@
                 @endif
                 @yield('content')
             </main>
-            <footer class="page-footer">ProjectSOA <span>·</span> Keuangan pribadi · Asia/Jakarta</footer>
+            <footer class="page-footer">Belanjaga <span>·</span> Keuangan pribadi · Asia/Jakarta</footer>
         </div>
     </div>
     @php

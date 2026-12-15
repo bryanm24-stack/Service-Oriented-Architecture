@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title ProjectSOA - Persiapan
+title Belanjaga - Persiapan
 rem Simpan file ini sejajar dengan folder js dan laravel. Windows/Laragon.
 rem Aktifkan MySQL di Laragon sebelum menjalankan file ini.
 rem node_modules adalah dependency; server API dijalankan lewat npm run dev.
@@ -8,7 +8,7 @@ set "SOA_ROOT=%~dp0"
 
 echo.
 echo ========================================
-echo   ProjectSOA - Jalankan JS dan Laravel
+echo   Belanjaga - Jalankan JS dan Laravel
 echo ========================================
 echo.
 
@@ -132,9 +132,9 @@ echo [3/3] Membuka dua terminal server...
 echo Tutup server dengan Ctrl+C di masing-masing terminal.
 echo Buka aplikasi: http://127.0.0.1:8000
 echo.
-start "ProjectSOA - JS API" /D "%SOA_ROOT%js" "%ComSpec%" /d /k "npm.cmd run dev"
+start "Belanjaga - JS API" /D "%SOA_ROOT%js" "%ComSpec%" /d /k "npm.cmd run dev"
 if errorlevel 1 goto failed
-start "ProjectSOA - Laravel 8000" /D "%SOA_ROOT%laravel" "%ComSpec%" /d /k "php artisan serve --host=127.0.0.1 --port=8000"
+start "Belanjaga - Laravel 8000" /D "%SOA_ROOT%laravel" "%ComSpec%" /d /k "php artisan serve --host=127.0.0.1 --port=8000"
 if errorlevel 1 goto failed
 exit /b 0
 

@@ -1,4 +1,4 @@
-# Tampilan ProjectSOA
+# Tampilan Belanjaga
 
 Laravel 13 + Blade/PWA, terhubung ke API Express yang sama. Login/register/logout aktif. Ikuti [README root](../README.md) untuk instalasi, konfigurasi MySQL Node, migrasi, login dan pemeriksaan SQLyog.
 

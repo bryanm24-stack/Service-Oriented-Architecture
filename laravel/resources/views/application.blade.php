@@ -5,12 +5,12 @@
         <div>
             <p class="eyebrow">Selalu dekat</p>
             <h1>Keuangan di genggaman.</h1>
-            <p class="subtitle">Akses ProjectSOA langsung dari layar utama.</p>
+            <p class="subtitle">Akses Belanjaga langsung dari layar utama.</p>
         </div>
     </div>
     <div class="two-columns">
         <section class="panel install-panel"><span class="app-icon"><x-icon name="wallet" /></span>
-            <h2>Pasang ProjectSOA</h2>
+            <h2>Pasang Belanjaga</h2>
             <p class="muted">Tampilan yang nyaman di HP, tanpa membuka tab baru setiap kali.</p><button class="button"
                 type="button" data-install><x-icon name="download" />Pasang aplikasi</button>
             <p class="field-help" data-installed hidden>Aplikasi sudah dibuka dalam mode mandiri.</p>
