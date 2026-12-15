@@ -6,7 +6,7 @@
             <p class="eyebrow">Ruang keuangan pribadi</p>
             <h1>Ringkasan keuangan.</h1>
             <p class="subtitle">Lihat arus kas tercatat Anda pada {{ $periodLabel }}.</p>
-        </div><a class="button" href="{{ route('expenses.create') }}"><x-icon name="plus" />Tambah transaksi</a>
+        </div><a class="button" href="{{ route('expenses.create') }}"><x-icon name="plus" />Tambah Transaksi</a>
     </div>
     <form method="get" action="{{ route('dashboard') }}" class="period-picker dashboard-period-toolbar">
         <div class="field"><label for="period">Periode</label><input id="period" name="period" type="month"

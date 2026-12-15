@@ -8,7 +8,7 @@
             <p class="subtitle">Pemasukan dan pengeluaran, tersusun dalam satu tempat.</p>
         </div>
         <div class="page-actions">
-        <a class="button" href="{{ route('expenses.create') }}"><x-icon name="plus" />Tambah transaksi</a>
+        <a class="button" href="{{ route('expenses.create') }}"><x-icon name="plus" />Tambah Transaksi</a>
         <a class="button secondary" data-expense-pdf href="{{ route('expenses.pdf', array_intersect_key($filters, array_flip(['period', 'start_date', 'end_date', 'sort']))) }}" target="_blank" rel="noopener" title="Buka rekap pengeluaran PDF sesuai periode tanggal"><x-icon name="download" />Rekap PDF</a>
         </div>
     </div>
