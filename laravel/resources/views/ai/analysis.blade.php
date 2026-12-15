@@ -89,7 +89,7 @@
 
         @empty
             <p class="ai-history-empty">
-                Belum ada percakapan.
+                Belum ada percakapan. <br>
                 Mulai chat baru untuk bertanya tentang kondisi keuanganmu.
             </p>
         @endforelse
@@ -168,9 +168,9 @@
                     </h1>
 
                     <p class="ai-welcome-description">
-                        Tanyakan kondisi keuanganmu.
+                        Tanyakan kondisi keuanganmu. <br>
 
-                        AI akan membantu menganalisis pemasukan,
+                        Biar AI yang membantu menganalisis pemasukan dan
                         pengeluaran, dan memberikan insight
                         berdasarkan transaksi akunmu.
                     </p>

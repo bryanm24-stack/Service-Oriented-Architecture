@@ -1846,8 +1846,10 @@ select:disabled {
 .bundle-quota span { font-size: 14px; letter-spacing: 0; font-weight: 500; color: var(--muted); }
 .bundle-price { font-size: 23px; font-weight: 650; overflow-wrap: anywhere; }
 .bundle-price span { display: block; font-size: 12px; font-weight: 400; margin-top: 4px; color: var(--muted); }
-.catalog-notice { display: flex; gap: 14px; align-items: flex-start; padding: 20px; border: 1px solid #edd4a6; border-radius: var(--radius); background: #fff9ef; margin-bottom: 24px; }
-.catalog-notice p { color: #6e582f; font-size: 13px; margin-top: 6px; }
+.catalog-notice { 
+    display: flex; gap: 14px; align-items: flex-start; padding: 20px; border: 1px solid #edd4a6; border-radius: var(--radius); background: #115e59; margin-bottom: 24px;
+ }
+.catalog-notice p { color: #f0eadf; font-size: 13px; margin-top: 6px; }
 .catalog-filter { display: flex; align-items: end; gap: 12px; margin-bottom: 24px; }
 .catalog-filter .field { width: min(100%, 300px); }
 .catalog-form { display: grid; align-content: start; gap: 24px; }

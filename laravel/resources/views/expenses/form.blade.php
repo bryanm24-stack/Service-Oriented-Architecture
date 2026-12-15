@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $expense ? 'Edit transaksi' : 'Tambah transaksi')
+@section('title', $expense ? 'Edit transaksi' : 'Tambah Transaksi')
 @section('content')
     <div class="page-heading">
         <div><a class="back-link" href="{{ route('expenses.index') }}"><x-icon name="left" />Kembali ke transaksi</a>

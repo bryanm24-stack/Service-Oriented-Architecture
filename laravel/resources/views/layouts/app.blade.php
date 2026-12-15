@@ -99,7 +99,7 @@
             @if(request()->routeIs('dashboard')) aria-current="page" @endif><x-icon name="home" /><span>Ringkasan</span></a>
         <a href="{{ route('expenses.index') }}" class="{{ $financeActive && !request()->routeIs('expenses.create') ? 'active' : '' }}"
             @if($financeActive && !request()->routeIs('expenses.create')) aria-current="page" @endif><x-icon name="wallet" /><span>Keuangan</span></a>
-        <a class="add-nav" href="{{ route('expenses.create') }}" aria-label="Tambah transaksi"
+        <a class="add-nav" href="{{ route('expenses.create') }}" aria-label="Tambah Transaksi"
             @if(request()->routeIs('expenses.create')) aria-current="page" @endif><span class="add-nav-icon"><x-icon name="plus" /></span><span>Tambah</span></a>
         <a href="{{ route('ai.analysis') }}" class="{{ $aiActive ? 'active' : '' }}"
             @if($aiActive) aria-current="page" @endif><x-icon name="sparkle" /><span>AI</span></a>
