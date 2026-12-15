@@ -1,0 +1,217 @@
+{
+  "checks": [
+    {
+      "name": "Production environment is rejected without any fixture writes",
+      "status": "passed"
+    },
+    {
+      "name": "Collision with an ordinary account halfway through the batch preserves it and rolls back earlier owners",
+      "status": "passed"
+    },
+    {
+      "name": "Failure after several completed fixtures rolls back the entire batch",
+      "status": "passed"
+    },
+    {
+      "name": "Ten hashed-password customer accounts contain all local feature examples with balanced tokens",
+      "status": "passed"
+    },
+    {
+      "name": "All ten accounts can log in, see owner-only AI history, and retrieve their dashboard/PDF",
+      "status": "passed"
+    },
+    {
+      "name": "Repeated and concurrent batches preserve password edits and do not duplicate any financial rows",
+      "status": "passed"
+    }
+  ],
+  "provider_calls": 0,
+  "status": "passed",
+  "accounts": {
+    "accounts": [
+      {
+        "created": true,
+        "email": "customer01@example.com",
+        "initial_password": "12345678",
+        "user_id": 14,
+        "as_of": "2026-12-15",
+        "transactions": 43,
+        "wishes": 9,
+        "savings": 9,
+        "recurring_rules": 6,
+        "simulated_ai_completed": 6,
+        "simulated_ai_failed": 1,
+        "token_credit": 60000,
+        "token_used": 3390,
+        "token_available": 56610,
+        "provider_calls": 0
+      },
+      {
+        "created": true,
+        "email": "customer02@example.com",
+        "initial_password": "12345678",
+        "user_id": 15,
+        "as_of": "2026-12-15",
+        "transactions": 43,
+        "wishes": 9,
+        "savings": 9,
+        "recurring_rules": 6,
+        "simulated_ai_completed": 6,
+        "simulated_ai_failed": 1,
+        "token_credit": 60000,
+        "token_used": 3390,
+        "token_available": 56610,
+        "provider_calls": 0
+      },
+      {
+        "created": true,
+        "email": "customer03@example.com",
+        "initial_password": "12345678",
+        "user_id": 16,
+        "as_of": "2026-12-15",
+        "transactions": 43,
+        "wishes": 9,
+        "savings": 9,
+        "recurring_rules": 6,
+        "simulated_ai_completed": 6,
+        "simulated_ai_failed": 1,
+        "token_credit": 60000,
+        "token_used": 3390,
+        "token_available": 56610,
+        "provider_calls": 0
+      },
+      {
+        "created": true,
+        "email": "customer04@example.com",
+        "initial_password": "12345678",
+        "user_id": 17,
+        "as_of": "2026-12-15",
+        "transactions": 43,
+        "wishes": 9,
+        "savings": 9,
+        "recurring_rules": 6,
+        "simulated_ai_completed": 6,
+        "simulated_ai_failed": 1,
+        "token_credit": 60000,
+        "token_used": 3390,
+        "token_available": 56610,
+        "provider_calls": 0
+      },
+      {
+        "created": true,
+        "email": "customer05@example.com",
+        "initial_password": "12345678",
+        "user_id": 18,
+        "as_of": "2026-12-15",
+        "transactions": 43,
+        "wishes": 9,
+        "savings": 9,
+        "recurring_rules": 6,
+        "simulated_ai_completed": 6,
+        "simulated_ai_failed": 1,
+        "token_credit": 60000,
+        "token_used": 3390,
+        "token_available": 56610,
+        "provider_calls": 0
+      },
+      {
+        "created": true,
+        "email": "customer06@example.com",
+        "initial_password": "12345678",
+        "user_id": 19,
+        "as_of": "2026-12-15",
+        "transactions": 43,
+        "wishes": 9,
+        "savings": 9,
+        "recurring_rules": 6,
+        "simulated_ai_completed": 6,
+        "simulated_ai_failed": 1,
+        "token_credit": 60000,
+        "token_used": 3390,
+        "token_available": 56610,
+        "provider_calls": 0
+      },
+      {
+        "created": true,
+        "email": "customer07@example.com",
+        "initial_password": "12345678",
+        "user_id": 20,
+        "as_of": "2026-12-15",
+        "transactions": 43,
+        "wishes": 9,
+        "savings": 9,
+        "recurring_rules": 6,
+        "simulated_ai_completed": 6,
+        "simulated_ai_failed": 1,
+        "token_credit": 60000,
+        "token_used": 3390,
+        "token_available": 56610,
+        "provider_calls": 0
+      },
+      {
+        "created": true,
+        "email": "customer08@example.com",
+        "initial_password": "12345678",
+        "user_id": 21,
+        "as_of": "2026-12-15",
+        "transactions": 43,
+        "wishes": 9,
+        "savings": 9,
+        "recurring_rules": 6,
+        "simulated_ai_completed": 6,
+        "simulated_ai_failed": 1,
+        "token_credit": 60000,
+        "token_used": 3390,
+        "token_available": 56610,
+        "provider_calls": 0
+      },
+      {
+        "created": true,
+        "email": "customer09@example.com",
+        "initial_password": "12345678",
+        "user_id": 22,
+        "as_of": "2026-12-15",
+        "transactions": 43,
+        "wishes": 9,
+        "savings": 9,
+        "recurring_rules": 6,
+        "simulated_ai_completed": 6,
+        "simulated_ai_failed": 1,
+        "token_credit": 60000,
+        "token_used": 3390,
+        "token_available": 56610,
+        "provider_calls": 0
+      },
+      {
+        "created": true,
+        "email": "customer10@example.com",
+        "initial_password": "12345678",
+        "user_id": 23,
+        "as_of": "2026-12-15",
+        "transactions": 43,
+        "wishes": 9,
+        "savings": 9,
+        "recurring_rules": 6,
+        "simulated_ai_completed": 6,
+        "simulated_ai_failed": 1,
+        "token_credit": 60000,
+        "token_used": 3390,
+        "token_available": 56610,
+        "provider_calls": 0
+      }
+    ],
+    "created": 10,
+    "preserved": 0,
+    "initial_password": "12345678",
+    "provider_calls": 0,
+    "note": "Password awal berlaku untuk akun baru. Akun dummy yang sudah dibuat beserta perubahan datanya dipertahankan. Pembayaran dan percakapan bertanda DEMO adalah simulasi lokal."
+  },
+  "execution": {
+    "database": "Disposable MySQL/MariaDB, never application database",
+    "new_integration_tests_passed": 7,
+    "existing_customer_tests_passed": 8,
+    "login_checks": 10,
+    "provider_calls": 0,
+    "windows_bat": "Reviewed statically on Linux; not executed in Windows"
+  }
+}

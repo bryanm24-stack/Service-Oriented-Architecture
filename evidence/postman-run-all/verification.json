@@ -1,0 +1,29 @@
+{
+  "collection": "ProjectSOA-Run-All.postman_collection.json",
+  "requests_defined": 196,
+  "ordering": "Numbered flat list preserving dependencies. No folder-order dependency.",
+  "variables": "Namespaced collection variables. Generated run state reset on each iteration.",
+  "local": {
+    "iterations": 2,
+    "requests": 370,
+    "assertions": 486,
+    "failures": 0,
+    "skipped_per_iteration": 11
+  },
+  "with_admin": {
+    "iterations": 2,
+    "requests": 388,
+    "assertions": 504,
+    "failures": 0,
+    "skipped_per_iteration": 2
+  },
+  "engine": "Newman with real local Express + MariaDB/InnoDB",
+  "browser_postman_ui": "not executed",
+  "real_ai_provider": "not executed, explicit default skip",
+  "real_midtrans_settlement": "not executed",
+  "preconditions": [
+    "MySQL and Express available",
+    "Database migrated",
+    "Token catalog seeded"
+  ]
+}

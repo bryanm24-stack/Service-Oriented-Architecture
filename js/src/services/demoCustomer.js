@@ -2,10 +2,12 @@
 const { Op } = require('sequelize');
 const { TokenLedger, AIUsage } = require('../models');
 const EMAIL = 'customer.demo@example.com';
+const CUSTOMER_PROFILES = ['Ardi Pratama','Bella Putri','Citra Lestari','Dimas Saputra','Eva Maharani','Farhan Akbar','Gita Permata','Hadi Wijaya','Intan Sari','Joko Santoso'].map((name,index)=>({email:`customer${String(index+1).padStart(2,'0')}@example.com`,name:`[DUMMY] ${name}`,salary:String(6500000+index*500000),sideIncome:String(750000+index*100000),theme:['system','light','dark'][index%3]}));
+const demoEmails = new Set([EMAIL,...CUSTOMER_PROFILES.map(p=>p.email)]);
 const marker = userId => `customer-demo:v1:welcome:${userId}`;
-// Only this fixture owner receives demo conversations; no provider is contacted.
+// Demo conversations require both an allowed fixture email and an owner-specific ledger marker.
 async function conversationsFor(user) {
-  if (user.email !== EMAIL || user.role !== 'user' || user.banned_at || user.deletedAt) return [];
+  if (!demoEmails.has(user.email) || user.role !== 'user' || user.banned_at || user.deletedAt) return [];
   const proof = await TokenLedger.findOne({where:{user_id:user.id,event_key:marker(user.id),reason:'customer_demo_seed'}});
   if (!proof) return [];
   const rows = await AIUsage.findAll({where:{user_id:user.id,provider:'demo',model:'customer-fixture-v1',status:'completed',idempotency_key:{[Op.like]:'customer-demo:v1:%'}},order:[['createdAt','DESC'],['id','DESC']],limit:12});
@@ -19,4 +21,4 @@ async function conversationsFor(user) {
   }
   return result;
 }
-module.exports={EMAIL,marker,conversationsFor};
+module.exports={EMAIL,CUSTOMER_PROFILES,marker,conversationsFor};

@@ -56,7 +56,7 @@ async function renderExpenses(data) {
   });
   function newPage() {
     page = pdf.addPage([595, 842]);
-    draw('Belanjaga', 42, 792, 11, bold, teal);
+    draw('ProjectSOA', 42, 792, 11, bold, teal);
     aligned(data.startDate + '  –  ' + data.endDate + '   /   WIB', 792, 10, font, muted);
     draw('Laporan pengeluaran', 42, 753, 21, bold);
     draw(data.count + ' transaksi', 42, 733, 10, font, muted);

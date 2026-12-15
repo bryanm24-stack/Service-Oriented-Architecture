@@ -34,7 +34,10 @@
     "test:wish": "node --test tests/wish-revision.test.js",
     "test:wish:mysql": "node scripts/test-mysql.js --wish",
     "db:seed:customer": "node scripts/seed-customer-demo.js",
-    "test:customer:mysql": "node scripts/test-mysql.js --customer"
+    "test:customer:mysql": "node scripts/test-mysql.js --customer",
+    "qa:postman:run-all": "node scripts/verify-postman.js --run-all",
+    "db:seed:customer:dummy": "node scripts/seed-customer-dummy.js",
+    "test:customer:dummy:mysql": "node scripts/test-mysql.js --customer-dummy"
   },
   "engines": {
     "node": ">=24"

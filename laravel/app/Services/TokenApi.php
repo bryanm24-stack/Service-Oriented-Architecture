@@ -117,7 +117,7 @@ final class TokenApi
 
     public function issueAiKey(): string
     {
-        $data = $this->request('POST', '/ai/api-key', ['name' => 'Belanjaga Laravel'])['data'];
+        $data = $this->request('POST', '/ai/api-key', ['name' => 'ProjectSOA Laravel'])['data'];
         if (! is_string($data['api_key'] ?? null)) {
             throw new ApiUnavailable('Kunci akses AI tidak berhasil dibuat.');
         }

@@ -4,27 +4,30 @@ require('dotenv').config({path:path.join(__dirname,'../.env')});
 const {createHash}=require('node:crypto');
 const db=require('../src/models');
 const {hashPassword}=require('../src/utils/password');
-const {EMAIL,marker}=require('../src/services/demoCustomer');
+const {EMAIL,CUSTOMER_PROFILES,marker}=require('../src/services/demoCustomer');
 const {todayJakarta,addPeriod}=require('../src/services/recurringCalendar');
 const {quote,buildSchedules}=require('../src/services/wishCalculator');
 const {toCents}=require('../src/utils/money');
 const PASSWORD='12345678';
 const uuid=text=>{const h=createHash('sha256').update(text).digest('hex');return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-8'+h.slice(17,20)+'-'+h.slice(20,32);};
-async function seedCustomerDemo({allowTest=false,asOf=todayJakarta()}={}) {
+async function seedCustomerDemo({allowTest=false,asOf=todayJakarta(),profile=null,transaction:outerTransaction=null}={}) {
+  if(profile && !CUSTOMER_PROFILES.some(p=>p.email===profile.email))throw Error('Profil customer dummy tidak dikenal.');
+  const fixture=profile ? CUSTOMER_PROFILES.find(p=>p.email===profile.email) : null;
+  const email=fixture?.email || EMAIL;
   const isolatedTest=allowTest && process.env.NODE_ENV==='test' && /^soa_test_/.test(process.env.DB_NAME||'');
   if(process.env.NODE_ENV!=='development' && !isolatedTest)throw Error('Customer dummy hanya untuk development atau database pengujian terisolasi.');
   if((process.env.MIDTRANS_ENVIRONMENT||'sandbox')!=='sandbox')throw Error('Seeder dummy hanya boleh dijalankan pada environment pembayaran sandbox.');
   const parsed=new Date(asOf+'T00:00:00Z');
   if(!/^20\d{2}-\d{2}-\d{2}$/.test(asOf)||!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==asOf)throw Error('Tanggal dummy tidak valid.');
   const hash=await hashPassword(PASSWORD);
-  const execute=()=>db.sequelize.transaction(async transaction=>{
-    const existing=await db.User.scope('withPassword').findOne({where:{email:EMAIL},paranoid:false,transaction,lock:transaction.LOCK.UPDATE});
+  const work=async transaction=>{
+    const existing=await db.User.scope('withPassword').findOne({where:{email},paranoid:false,transaction,lock:transaction.LOCK.UPDATE});
     if(existing){
       const proof=await db.TokenLedger.findOne({where:{user_id:existing.id,event_key:marker(existing.id),reason:'customer_demo_seed'},transaction});
       if(!proof||existing.role!=='user'||existing.deletedAt||existing.banned_at)throw Error('Email customer dummy sudah digunakan atau akun dibatasi. Akun tersebut tidak diubah.');
-      return {created:false,email:EMAIL,user_id:existing.id,note:'Data dan password yang sudah ada dipertahankan. Tidak ada tambahan data.'};
+      return {created:false,email,user_id:existing.id,note:'Data dan password yang sudah ada dipertahankan. Tidak ada tambahan data.'};
     }
-    const user=await db.User.create({name:'Customer Demo Baru',email:EMAIL,password:hash,role:'user',theme:'system'},{transaction});
+    const user=await db.User.create({name:fixture?.name || 'Customer Demo Baru',email,password:hash,role:'user',theme:fixture?.theme || 'system'},{transaction});
     const options={transaction};
     const category={};
     for(const name of ['Gaji','Usaha sampingan','Konsumsi','Transportasi','Hunian','Belanja','Kesehatan','Wishlist/Cicilan','Langganan'])category[name]=await db.Category.create({name,user_id:user.id,icon:'grid'},options);
@@ -42,8 +45,8 @@ async function seedCustomerDemo({allowTest=false,asOf=todayJakarta()}={}) {
     };
     for(let m=-2;m<=0;m++){
       const period=date(m,1).slice(0,7);
-      await record(period+':salary','income','7500000.00','Gaji','Gaji bulanan',date(m,1));
-      await record(period+':business','income','1250000.00','Usaha sampingan','Pendapatan desain lepas',date(m,7));
+      await record(period+':salary','income',fixture?.salary || '7500000.00','Gaji','Gaji bulanan',date(m,1));
+      await record(period+':business','income',fixture?.sideIncome || '1250000.00','Usaha sampingan','Pendapatan desain lepas',date(m,7));
       for(const [key,day,amount,cat,note] of [
         ['rent',2,'1600000.00','Hunian','Sewa tempat tinggal'],['groceries',3,'450500.50','Konsumsi','Belanja kebutuhan bulanan'],
         ['transport',5,'175000.00','Transportasi','Transportasi kerja'],['lunch',8,'65000.00','Konsumsi','Makan siang'],
@@ -52,10 +55,10 @@ async function seedCustomerDemo({allowTest=false,asOf=todayJakarta()}={}) {
         ['transport2',23,'150000.00','Transportasi','Transportasi akhir bulan'],['dinner',26,'180000.00','Konsumsi','Makan bersama keluarga']])
         await record(period+':'+key,'expense',amount,cat,note,date(m,day));
     }
-    const createWish=async(key,name,price,method='cash',extra={})=>{
+    const createWish=async(key,name,price,method='cash',extra={},scheduleStart=date(-1,1))=>{
       const q=quote({name,price,payment_method:method,down_payment:'0',...extra});
       const wish=await db.Wish.create({user_id:user.id,demo_key:'customer-v1:'+key,name,price:q.price,payment_method:method,down_payment:q.down_payment,tenor_months:q.tenor_months,installment_amount:q.installment_amount,interest_method:q.interest_method,interest_rate:q.interest_rate,interest_total:q.interest_total,status:'planned',createdAt:stamp(date(-2,1))},options);
-      const schedules=method==='installment'?await db.InstallmentSchedule.bulkCreate(buildSchedules(wish.id_wish,q.tenor_months,q,date(-1,1)),options):[];
+      const schedules=method==='installment'?await db.InstallmentSchedule.bulkCreate(buildSchedules(wish.id_wish,q.tenor_months,q,scheduleStart),options):[];
       return {wish,schedules};
     };
     let savings=0;
@@ -92,6 +95,28 @@ async function seedCustomerDemo({allowTest=false,asOf=todayJakarta()}={}) {
         await first.update({status:'paid',transaction_id:tx.id_transaction},options);
       }
     }
+    if(fixture){
+      // Zero-interest and fully paid examples complement the four interest methods.
+      await createWish('zero-interest','Tablet belajar tanpa bunga','1800000','installment',{tenor_months:6,interest_method:'flat',interest_rate:0});
+      const paid=await createWish('installment-complete','Printer usaha lunas','1200000','installment',{tenor_months:2,interest_method:'flat',interest_rate:0},date(-3,1));
+      for(const installment of paid.schedules){
+        const tx=await record('printer:'+installment.period_number,'expense',installment.amount_snapshot,'Wishlist/Cicilan','Angsuran printer lunas',installment.due_date);
+        await db.WishPayment.create({wish_id:paid.wish.id_wish,user_id:user.id,payment_type:'installment',installment_id:installment.id_installment,transaction_id:tx.id_transaction,amount:installment.amount_snapshot,idempotency_key:'customer-demo:printer:'+installment.id_installment,createdAt:tx.createdAt},options);
+        await installment.update({status:'paid',transaction_id:tx.id_transaction},options);
+      }
+      await paid.wish.update({status:'paid'},options);
+      await save(laptop,'withdrawal','200000',date(-1,10),'withdrawal');
+      await save(laptop,'replacement','200000',date(-1,11));
+      // Historical paid and skipped templates never trigger a payment provider.
+      const past=date(-1,14);
+      const rule=await db.RecurringCost.create({user_id:user.id,category_id:category['Langganan'].id,demo_key:'customer-v1:past-internet',name:'[DEMO] Internet tercatat otomatis',type:'expense',amount:'350000',interval:'monthly',execution_mode:'automatic',interval_every:1,start_date:past,next_due_date:addPeriod(asOf,'monthly',1,14),due_day:14,status:'active'},options);
+      const occurrence=await db.RecurringOccurrence.create({recurring_cost_id:rule.id_recurring_cost,scheduled_for:past,due_date:past,category_id_snapshot:category['Langganan'].id,name_snapshot:rule.name,type_snapshot:'expense',recorded_automatically:true,amount_snapshot:'350000',status:'paid',locked_at:stamp(past)},options);
+      const tx=await record('past-internet','expense','350000','Langganan','Internet dari aturan berulang',past);
+      await tx.update({recurring_occurrence_id:occurrence.id_occurrence},options);await occurrence.update({transaction_id:tx.id_transaction},options);
+      await db.RecurringCost.create({user_id:user.id,category_id:category['Kesehatan'].id,demo_key:'customer-v1:paused',name:'[DEMO] Keanggotaan olahraga dijeda',type:'expense',amount:'150000',interval:'monthly',execution_mode:'confirmation',interval_every:1,start_date:past,next_due_date:addPeriod(asOf,'monthly',1,14),due_day:14,status:'paused',stopped_on:asOf},options);
+      const archived=await db.RecurringCost.create({user_id:user.id,category_id:category['Langganan'].id,demo_key:'customer-v1:archived',name:'[DEMO] Langganan lama diarsipkan',type:'expense',amount:'49000',interval:'monthly',execution_mode:'confirmation',interval_every:1,start_date:past,next_due_date:addPeriod(asOf,'monthly',1,14),due_day:14,status:'paused',stopped_on:asOf},options);
+      await archived.destroy(options);
+    }
     // Future templates cannot add due transactions during this seed run.
     const upcoming=addPeriod(asOf,'monthly',1,Number(asOf.slice(-2)));
     for(const [key,name,type,amount,cat,mode] of [
@@ -101,11 +126,17 @@ async function seedCustomerDemo({allowTest=false,asOf=todayJakarta()}={}) {
       await db.RecurringCost.create({user_id:user.id,category_id:category[cat].id,demo_key:'customer-v1:'+key,name,type,amount,interval:'monthly',execution_mode:mode,interval_every:1,start_date:upcoming,next_due_date:upcoming,due_day:Number(upcoming.slice(-2)),status:'active'},options);
     }
     const bundle=await db.TokenBundle.create({name:'[DEMO] Paket customer lokal',price_idr:'15000',token_quota:10000,is_active:false},options);
-    for(const [index,status] of ['cancelled','expired','failed'].entries())await db.TokenPurchase.create({order_id:'SOA-'+uuid('customer-demo:v1:'+user.id+':'+status),user_id:user.id,token_bundle_id:bundle.id,idempotency_key:'customer-demo:v1:order:'+index,status,bundle_name_snapshot:bundle.name,price_idr_snapshot:bundle.price_idr,token_quota_snapshot:bundle.token_quota,currency:'IDR'},options);
-    let available=50000n;
+    for(const [index,status] of ['cancelled','expired','failed'].entries()){
+      const orderId='SOA-'+uuid('customer-demo:v1:'+user.id+':'+status);
+      const sub=fixture && status==='cancelled' ? await db.AISubscription.create({user_id:user.id,token_bundle_id:bundle.id,idempotency_key:'customer-demo:cancelled-subscription',name:'DM-'+uuid('subscription:'+user.id),first_order_id:orderId,status:'cancelled',bundle_name_snapshot:'[DEMO SIMULASI] Subscription dibatalkan',price_idr_snapshot:bundle.price_idr,token_quota_snapshot:bundle.token_quota,cancelled_at:stamp(asOf)},options) : null;
+      await db.TokenPurchase.create({order_id:orderId,user_id:user.id,token_bundle_id:bundle.id,idempotency_key:'customer-demo:v1:order:'+index,status,purchase_type:sub?'subscription':'one_time',ai_subscription_id:sub?.id || null,bundle_name_snapshot:sub?sub.bundle_name_snapshot:bundle.name,price_idr_snapshot:bundle.price_idr,token_quota_snapshot:bundle.token_quota,currency:'IDR'},options);
+    }
+    let available=50000n;let demoPaid=null;
+    if(fixture)demoPaid=await db.TokenPurchase.create({order_id:'SOA-'+uuid('customer-paid:'+user.id),user_id:user.id,token_bundle_id:bundle.id,idempotency_key:'customer-demo:v1:paid',status:'paid',bundle_name_snapshot:'[DEMO SIMULASI] Kredit paket lokal',price_idr_snapshot:bundle.price_idr,token_quota_snapshot:10000,currency:'IDR',provider_response:{is_demo:true,note:'Kredit fixture lokal. Tidak ada pembayaran Midtrans.'}},options);
     const ledger=async(event,type,amount,held,time,reason)=>db.TokenLedger.create({user_id:user.id,event_key:event,entry_type:type,status:'completed',amount:String(amount),available_after:String(available),balance_after:String(available),reserved_after:String(held),reason,createdAt:time,updatedAt:time},options);
     const start=stamp(date(-2,1));
     await ledger(marker(user.id),'credit',available,0n,start,'customer_demo_seed');
+    if(demoPaid){available+=10000n;await db.TokenLedger.create({user_id:user.id,token_purchase_id:demoPaid.id,event_key:'customer-demo:paid:'+user.id,entry_type:'credit',status:'completed',amount:'10000',available_after:String(available),balance_after:String(available),reserved_after:'0',reason:'customer_dummy_simulated_purchase',createdAt:start,updatedAt:start},options);}
     const chats=[
       ['Bagaimana cara mulai menabung untuk laptop kerja?', 'Contoh simulasi: tetapkan target Rp6.000.000, catat setoran bertahap, lalu konfirmasi pembelian setelah dana cukup. Setoran bukan pengeluaran. Pada data contoh, laptop memiliki tabungan Rp3.000.000 dan kekurangan Rp3.000.000.',420,180],
       ['Apa perbedaan tabungan Wish dan pengeluaran?', 'Contoh simulasi: tabungan Wish mencatat alokasi dana. Pengeluaran baru masuk saat barang sudah dibeli dan dikonfirmasi. Membeli kursi Rp1.800.000 dicatat satu kali walaupun tabungannya berasal dari dua setoran.',360,160],
@@ -131,8 +162,10 @@ async function seedCustomerDemo({allowTest=false,asOf=todayJakarta()}={}) {
     await ledger(`ai:${failed.id}:release`,'release',hold,0,new Date(failedTime.getTime()+1000),'demo_rejected_release');
     await db.TokenLedger.update({status:'failed'},{where:{event_key:`ai:${failed.id}:reserve`},transaction});
     await db.TokenWallet.create({user_id:user.id,balance:String(available),available_tokens:String(available),reserved_tokens:'0'},options);
-    return {created:true,email:EMAIL,initial_password:PASSWORD,user_id:user.id,as_of:asOf,transactions,wishes:7,savings,recurring_rules:3,simulated_ai_completed:chats.length,simulated_ai_failed:1,token_credit:50000,token_used:totalUsage,token_available:Number(available),provider_calls:0};
-  });
+    return {created:true,email,initial_password:PASSWORD,user_id:user.id,as_of:asOf,transactions,wishes:fixture?9:7,savings,recurring_rules:fixture?6:3,simulated_ai_completed:chats.length,simulated_ai_failed:1,token_credit:fixture?60000:50000,token_used:totalUsage,token_available:Number(available),provider_calls:0};
+  };
+  if(outerTransaction)return work(outerTransaction);
+  const execute=()=>db.sequelize.transaction(work);
   for(let attempt=0;attempt<3;attempt++){
     try{return await execute();}catch(error){
       const retry=error.name==='SequelizeUniqueConstraintError'||['ER_LOCK_DEADLOCK','ER_LOCK_WAIT_TIMEOUT'].includes(error.original?.code);

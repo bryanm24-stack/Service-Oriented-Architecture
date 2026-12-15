@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'projectsoa-pwa-shell-v18-belanjaga';
+const CACHE_NAME = 'projectsoa-pwa-shell-v16-layout-pdf';
 const STATIC_ASSETS = [
     '/offline.html',
     '/assets/app.v1.css',
